@@ -46,6 +46,28 @@ agent-browser snapshot
 agent-browser close
 ```
 
+### Additional skill: Humanizer
+
+`.agents/skills/humanizer/` holds the `humanizer` skill from [blader/humanizer](https://github.com/blader/humanizer) (MIT, v4.0.0, commit `b48c832`). It rewrites AI-sounding prose so it reads like the writer without changing what it says. Run it with `/humanizer`. It was installed with `npx skills add blader/humanizer` and is tracked in `skills-lock.json`. The skill is the whole upstream repository, so the folder also contains the upstream README, changelog, `.github/` files and validation script.
+
+### Additional skills: Caveman
+
+`.agents/skills/` holds all 22 skills from the `skills/` folder of [JuliusBrussee/caveman](https://github.com/JuliusBrussee/caveman) (Apache-2.0, commit `3dc497a`). They were installed with `npx skills add JuliusBrussee/caveman --skill '*' --agent opencode -y` and are tracked in `skills-lock.json`, so `npx skills update` refreshes them. `--agent opencode` writes only to `.agents/skills` and does not create a project `.claude/` folder. Claude Code reaches the skills through the global junctions from `setup-claude-code.ps1`.
+
+| Group | Skills | Needs |
+|---|---|---|
+| Terse reply voice | `caveman`, `ultracave`, `megacave` | Nothing. `ultracave` and `megacave` start only when typed. Say `stop caveman` to end the voice. |
+| Workflow skills | `cavecrew`, `caveman-commit`, `caveman-explore`, `caveman-help`, `caveman-optimize`, `caveman-review`, `investigate-first`, `lean-build`, `migration`, `safe-refactor`, `surgical-patch`, `verify-and-stop` | Nothing extra, except `cavecrew`: it delegates to the `cavecrew-*` subagents in the upstream `agents/` folder, which are not installed. |
+| Caveman tooling | `caveman-compress`, `caveman-discover`, `caveman-evidence-review`, `caveman-learn`, `caveman-manage`, `caveman-setup`, `caveman-stats` | The caveman CLI, its hooks, Caveman Cloud, or Python. `caveman-compress` sends the chosen file's text to a model provider and overwrites it (with a backup). `caveman-setup` routes an app's LLM calls through the Caveman Cloud gateway. |
+
+### Additional skills: Marketing
+
+`.agents/skills/` holds all 53 skills from [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) (MIT, commit `1f83744`). They cover CRO, copywriting, SEO, analytics, paid ads, email, pricing, launches, sales and growth. They were installed with `npx skills add coreyhaines31/marketingskills --skill '*' --agent opencode -y` and are tracked in `skills-lock.json`. Claude Code reaches them through junctions in `~/.claude/skills`.
+
+- Several names are generic (`image`, `video`, `ads`, `schema`, `launch`, `pricing`, `events`, `social`), and the model can invoke all 53 when a request matches their descriptions.
+- `reverse-engineer-marketing/scripts/teardown.mjs` is a Node script the skill runs to research a competitor through public sources (Wayback Machine, SEC, job boards, ad libraries). It writes CSV only when given `--out`, and reads `GITHUB_TOKEN` or `SCRAPECREATORS_API_KEY` from the environment when set.
+- Some skills link to third-party tools with `?ref=marketingskills` referral tags, and reference integration docs in the upstream `tools/` folder, which is not installed.
+
 The snapshot recorded in this workspace included 38 selected Matt Pocock skills, 25 selected Hugging Face skills, and the Agent Browser skill under `.agents/skills/`. Counts can change as skills are added or removed; check `skills-lock.json` for the current selected-skill inventory.
 
 ## How the components differ

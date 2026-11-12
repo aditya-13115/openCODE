@@ -53,3 +53,72 @@
 - **Errors:** None (one sed escaping miss on a single line was corrected with Edit).
 - **Remaining risks / unverified behavior:** The index removal and the rename are staged but not committed. After the next commit, a fresh clone of this repo needs `setup-opencode.ps1` to fetch the upstream repos. `.gitignore` also ignores `**/build/`, `**/dist/` and `*.log`, but already-tracked `.agents` files are unaffected.
 - **Outcome:** COMPLETE
+
+## [2026-11-13] Task: Add the blader/humanizer skill to Claude Code, OpenCode and this repo (time unavailable)
+
+- **User request / acceptance criteria:** The `humanizer` skill is available in global Claude Code, in global OpenCode, and in this repo.
+- **Starting state:** `main`, clean working tree. No `humanizer` in `~/.claude/skills`, `.agents/skills` or Claude plugins.
+- **Investigation:** Cloned `blader/humanizer` (commit `b48c832`, v4.0.0) to a scratch folder and read all of `SKILL.md`. It has prose-editing instructions only, with no scripts or tool calls. Global skills are junctions from `~/.claude/skills/<name>` into this repo (see `setup-claude-code.ps1`). `~/.config/opencode/opencode.jsonc` already lists `.agents/skills` as a skill source. The `skills-lock.json` `computedHash` is a folder hash, not the SHA256 of `SKILL.md`.
+- **Plan:** Put the skill in `.agents/skills/humanizer` so both tools share one copy. Add one Claude junction. Leave the OpenCode config unchanged because its path already covers the folder.
+- **Changes made:**
+  - `.agents/skills/humanizer/` (new): upstream `SKILL.md`, `LICENSE`, `agents/openai.yaml`.
+  - `README.md`: short "Additional skill: Humanizer" section that gives the source and notes the missing lock entry.
+  - `links.txt`: added the upstream URL.
+  - Outside the repo: `~/.claude/skills/humanizer` junction to `.agents/skills/humanizer` (same method as `setup-claude-code.ps1`).
+- **Checks run:**
+  - Junction target and SHA256 of `SKILL.md` compared with the clone: PASS.
+  - Claude Code skill list in the live session shows `humanizer`: PASS.
+  - `opencode debug config` lists `D:/CODIN PLAYGROUND/openCODE/.agents/skills` under `skills`: PASS. A live OpenCode session listing the skill: NOT RUN.
+  - `npx skills add blader/humanizer --list`: BLOCKED (ERR-001).
+- **Errors:** ERR-001.
+- **Remaining risks / unverified behavior:** No `skills-lock.json` entry, so `npx skills update` will not refresh this skill. OpenCode's discovery of the skill was not seen in a running session.
+- **Outcome:** COMPLETE (lock registration pending, ERR-001)
+- **Follow-up:** The user ran `npx skills add blader/humanizer`, which registered the lock entry. The side effects are recorded under ERR-001. Updated the README note to match. The user chose to remove the redundant project `.claude/skills/humanizer` link (it was a junction). Deleted only that link and the empty `.claude/` folder. The skill folder and the global junction still resolve: PASS.
+
+## [2026-11-13] Task: Add the JuliusBrussee/caveman skills to Claude Code, OpenCode and this repo (time unavailable)
+
+- **User request / acceptance criteria:** The caveman skills are available in global Claude Code, in global OpenCode, and in this repo.
+- **Starting state:** `main`, with the uncommitted humanizer changes from the previous task.
+- **Investigation:** Cloned the repo (commit `3dc497a`, Apache-2.0). It ships 22 skills in `skills/`, plus a CLI, proxy, hooks, a Go browser and subagents. Read `caveman`, `ultracave` and the start of `megacave` in full. Scanned all 22 `SKILL.md` files for installs, network calls, deletes and edits to config. Found 7 skills that need the caveman CLI, hooks, Caveman Cloud or Python. `caveman-compress` sends a file to a model provider and overwrites it with a backup outside the tree. `caveman-setup` routes LLM calls through the Caveman Cloud gateway. `cavecrew` needs subagents that are not part of the skills. Only `ultracave` and `megacave` set `disable-model-invocation`. No name clashes with existing skills or commands.
+- **Approval gate:** Asked which skills to install (voice only, 15 instruction-only skills, or all 22). The user chose all 22.
+- **Plan:** Copy each skill folder into `.agents/skills/` and junction it into `~/.claude/skills`, as for humanizer. OpenCode already reads `.agents/skills`.
+- **Changes made:**
+  - `.agents/skills/<22 caveman skills>/` (new): 52 upstream files.
+  - `README.md`: "Additional skills: Caveman" section with the source, license, groups and requirements.
+  - `links.txt`: added the upstream URL.
+  - Outside the repo: 22 junctions in `~/.claude/skills`.
+- **Checks run:**
+  - Copied 52 of 52 files; the `SKILL.md` hash through each junction matches the clone: PASS.
+  - `git status --ignored`: no new file is ignored: PASS.
+  - Claude Code skill list in the live session shows the 20 model-invocable skills: PASS.
+  - A live OpenCode session listing the skills: NOT RUN. The folder is already in its `skills` config (checked in the previous task).
+  - `npx skills add`: NOT RUN (blocked for the agent, see ERR-001).
+- **Errors:** None new.
+- **Remaining risks / unverified behavior:** No `skills-lock.json` entries. `cavecrew` lacks its subagents. Seven skills will not work until the caveman tooling is installed, and Python is not installed on this machine. `caveman-commit` lists `/commit` as a trigger, which your existing `/commit` command also uses. Twenty skills can be started by the model when a request matches their description.
+- **Outcome:** COMPLETE
+- **Follow-up (lock registration):** The user asked to install the skills through `npx skills`. The CLI now runs for the agent.
+  - `npx --yes skills@1.8.1 add JuliusBrussee/caveman --list`: PASS, found the same 22 skills.
+  - `npx --yes skills@1.8.1 add JuliusBrussee/caveman --skill '*' --agent opencode -y`: PASS. Wrote the 22 skills to `.agents/skills` only.
+  - Verified: `skills-lock.json` has 22 `JuliusBrussee/caveman` entries, all with a hash; the 22 `SKILL.md` files are the same as the hand copy (52 files); no repo `.claude/` folder; no other tracked `.agents` file changed; the 22 global Claude junctions resolve; `git diff --check` clean.
+  - Updated the README caveman section to describe the CLI install.
+
+## [2026-11-13] Task: Add coreyhaines31/marketingskills to Claude Code, OpenCode and this repo (time unavailable)
+
+- **User request / acceptance criteria:** The marketing skills are available in global Claude Code, in global OpenCode, and in this repo.
+- **Starting state:** `main`, with the uncommitted humanizer and caveman changes.
+- **Investigation:** Cloned the repo (commit `1f83744`, MIT). 53 skills in `skills/`. The upstream README recommends `npx skills add`. No name clashes with existing skills, commands or agents, and every `name:` matches its folder. None set `disable-model-invocation`. Apart from markdown, each skill has `evals.json`; `conversion-tracking` also has website tracking snippets and detection JSON. The only executable file is `reverse-engineer-marketing/scripts/teardown.mjs`: it queries public sources, writes CSV only with `--out`, reads `GITHUB_TOKEN` and `SCRAPECREATORS_API_KEY` when set, and does not spawn processes or delete files. Some skills include `?ref=marketingskills` referral links.
+- **Plan:** Install all 53 with the skills CLI at project level for OpenCode only, then junction each into `~/.claude/skills`. This is the same scope rule the user chose for caveman.
+- **Changes made:**
+  - `.agents/skills/<53 marketing skills>/` (new): 460 upstream files.
+  - `skills-lock.json`: 53 `coreyhaines31/marketingskills` entries.
+  - `README.md`: "Additional skills: Marketing" section.
+  - `links.txt`: added the upstream URL.
+  - Outside the repo: 53 junctions in `~/.claude/skills` (190 in total now).
+- **Checks run:**
+  - `npx --yes skills@1.8.1 add coreyhaines31/marketingskills --skill '*' --agent opencode -y`: PASS, "Installed 53 skills".
+  - 53 lock entries, all with a hash: PASS. Clone has 460 files and the repo has 460: PASS. The `SKILL.md` hash through each junction matches the clone: PASS.
+  - No repo `.claude/` folder; no other tracked `.agents` file changed; no new file ignored by git: PASS.
+  - A live OpenCode session listing the skills: NOT RUN.
+- **Errors:** None new.
+- **Remaining risks / unverified behavior:** Each model-invocable skill adds its description to every session's context. The generic names can trigger on unrelated requests. Skills that refer to the upstream `tools/` integration docs link to GitHub instead of local files.
+- **Outcome:** COMPLETE

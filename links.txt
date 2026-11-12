@@ -7,3 +7,6 @@ https://github.com/addyosmani/agent-skills
 https://github.com/mlflow/skills
 https://github.com/anthropics/skills
 https://github.com/remcocats/opencode-agents
+https://github.com/blader/humanizer
+https://github.com/JuliusBrussee/caveman
+https://github.com/coreyhaines31/marketingskills
