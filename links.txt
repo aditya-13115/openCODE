@@ -10,3 +10,5 @@ https://github.com/remcocats/opencode-agents
 https://github.com/blader/humanizer
 https://github.com/JuliusBrussee/caveman
 https://github.com/coreyhaines31/marketingskills
+https://github.com/Jakeschincariol/founder-skill
+https://github.com/lemomo-ai/lemo-opuscar

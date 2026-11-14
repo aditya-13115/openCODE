@@ -22,6 +22,8 @@ The repository keeps selected skills in `.agents/skills/`, a portable OpenCode c
 
 ## What's included
 
+**Full list of all skills, with links and how to use them: [`docs/SKILLS.md`](docs/SKILLS.md).** Regenerate it with `py -3 generate-skills-doc.py .` after adding or removing skills.
+
 | Project | What it provides | How this workspace uses it |
 |---|---|---|
 | [obra/superpowers](https://github.com/obra/superpowers) | Development workflows such as brainstorming, planning, systematic debugging, test-driven development, and code review. | Loaded as an OpenCode V2 plugin through the `plugins` array. OpenCode manages the Git-backed plugin installation; a separate local clone is not required. |
@@ -67,6 +69,20 @@ agent-browser close
 - Several names are generic (`image`, `video`, `ads`, `schema`, `launch`, `pricing`, `events`, `social`), and the model can invoke all 53 when a request matches their descriptions.
 - `reverse-engineer-marketing/scripts/teardown.mjs` is a Node script the skill runs to research a competitor through public sources (Wayback Machine, SEC, job boards, ad libraries). It writes CSV only when given `--out`, and reads `GITHUB_TOKEN` or `SCRAPECREATORS_API_KEY` from the environment when set.
 - Some skills link to third-party tools with `?ref=marketingskills` referral tags, and reference integration docs in the upstream `tools/` folder, which is not installed.
+
+### Additional skills: Founder
+
+`.agents/skills/` holds all 11 `founder-*` skills from [Jakeschincariol/founder-skill](https://github.com/Jakeschincariol/founder-skill) (MIT, commit `fd9385b`): `founder-board`, `founder-brand`, `founder-cfo`, `founder-competitors`, `founder-consumer`, `founder-launch`, `founder-marketing`, `founder-offer`, `founder-ops`, `founder-plan`, `founder-pricing`. They were installed with `npx skills add Jakeschincariol/founder-skill --skill '*' --agent opencode -y` and are tracked in `skills-lock.json`. Claude Code reaches them through junctions in `~/.claude/skills`.
+
+- `founder-cfo`, `founder-consumer`, `founder-pricing` and `founder-plan` ship Python scripts (standard library only, local file I/O). `founder-plan/compile.py` imports `../founder-cfo/unit_economics.py`, so keep the skills side by side.
+
+### Additional skill: Lemo-Opuscar
+
+`.agents/skills/lemo-opuscar/` holds the `lemo-opuscar` skill from [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) (commit `3a7132b`; code MIT, Markdown CC BY-NC 4.0, see the upstream `LICENSE`). It directs short films rendered in code in one of 99 styles. It was installed with `npx skills add lemomo-ai/lemo-opuscar --skill lemo-opuscar --agent opencode -y` and is tracked in `skills-lock.json`. Claude Code reaches it through a junction in `~/.claude/skills`.
+
+- Only the small skill entry point is stored here. On first use, `scripts/setup.sh` sparse-clones the style library into `~/lemo-opuscar` (override with `LEMO_OPUSCAR_HOME`), and `setup.sh deps` installs npm packages, a headless Chromium and a Python `.venv` inside that folder.
+- Needs Node 20+, ffmpeg 7+ and Python 3.11+ (or uv). Styles marked ✦ also need an image generator.
+- Upstream `tools/directory/SKILL.md` (same name) was not installed: it is the unbuilt template for the plugin-directory edition, which bundles the library instead of downloading it. Details and every `setup.sh` command: [`docs/SKILLS.md`](docs/SKILLS.md#lemomo-ailemo-opuscar-1).
 
 The snapshot recorded in this workspace included 38 selected Matt Pocock skills, 25 selected Hugging Face skills, and the Agent Browser skill under `.agents/skills/`. Counts can change as skills are added or removed; check `skills-lock.json` for the current selected-skill inventory.
 

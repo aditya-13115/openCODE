@@ -122,3 +122,50 @@
 - **Errors:** None new.
 - **Remaining risks / unverified behavior:** Each model-invocable skill adds its description to every session's context. The generic names can trigger on unrelated requests. Skills that refer to the upstream `tools/` integration docs link to GitHub instead of local files.
 - **Outcome:** COMPLETE
+
+## [2026-11-14] Task: Install founder-skill in OpenCode and Claude Code
+
+- **User request / acceptance criteria:** Install https://github.com/Jakeschincariol/founder-skill for Claude Code and OpenCode, store it in this repo, and expose it through global config.
+- **Starting state:** `main`, clean working tree.
+- **Investigation:** Upstream (MIT, `fd9385b`) has 11 `founder-*` skills; Python scripts use only local file I/O, no network/subprocess. Global `~/.config/opencode/opencode.jsonc` already lists `.agents/skills` as a skill source; Claude Code uses junctions per `setup-claude-code.ps1`. No name collisions.
+- **Changes made:**
+  - `.agents/skills/founder-*` (11) and `skills-lock.json` — via `npx skills add Jakeschincariol/founder-skill --skill '*' --agent opencode -y`.
+  - `README.md`, `links.txt` — documented the new source.
+  - Outside repo: 11 junctions `~/.claude/skills/founder-*` → `.agents/skills/founder-*`. Global OpenCode config unchanged (already covers the folder).
+- **Checks run:**
+  - `py -3 -m unittest discover -s tests` (upstream clone) — PASS, 29 tests.
+  - `diff -rq` upstream vs installed `founder-plan` — PASS, identical.
+  - `Test-Path ~/.claude/skills/founder-plan/SKILL.md` — PASS.
+- **Errors:** None encountered (pytest not installed; used unittest).
+- **Remaining risks / unverified behavior:** Skill discovery not checked inside a restarted OpenCode/Claude Code session. Not committed.
+- **Outcome:** COMPLETE
+
+## [2026-11-15] Task: Install lemo-opuscar skill in OpenCode and Claude Code
+
+- **User request / acceptance criteria:** Install https://github.com/lemomo-ai/lemo-opuscar like founder-skill (repo, Claude Code, global OpenCode config).
+- **Starting state:** `main`; uncommitted founder-skill changes from the previous task (kept).
+- **Investigation:** Upstream `3a7132b` is a 153 MB style library; the skill is `plugin/skills/lemo-opuscar` (SKILL.md + `scripts/setup.sh`, 17 KB). `setup.sh` clones the library to `~/lemo-opuscar` on first use and installs npm/Playwright/Python packages only inside it; it reports but does not install system tools. `tools/directory/SKILL.md` is a maintainer tool with the same name and was not installed. License: code MIT, Markdown CC BY-NC 4.0.
+- **Changes made:**
+  - `.agents/skills/lemo-opuscar/`, `skills-lock.json` — via `npx skills add lemomo-ai/lemo-opuscar --skill lemo-opuscar --agent opencode -y`.
+  - `README.md`, `links.txt` — documented the source.
+  - Outside repo: junction `~/.claude/skills/lemo-opuscar`. Global OpenCode config unchanged (already covers `.agents/skills`).
+- **Checks run:**
+  - `diff -rq` upstream skill vs installed — PASS, identical.
+  - `Test-Path ~/.claude/skills/lemo-opuscar/SKILL.md` — PASS.
+- **Errors:** None encountered.
+- **Remaining risks / unverified behavior:** `setup.sh` not run (the library and its packages download on first use). Node/ffmpeg versions not checked. Not committed.
+- **Outcome:** COMPLETE
+
+## [2026-11-15] Task: Document all skills, lemo-opuscar setup.sh and the skipped duplicate
+
+- **User request / acceptance criteria:** One Markdown file documenting every skill with its link and how to use it, including a note on lemo-opuscar's `setup.sh` and the skipped duplicate.
+- **Investigation:** 209 skills: 152 in `.agents/skills` (sources from `skills-lock.json`), 25 addyosmani, 13 mlflow, 19 anthropics (cloned folders). Rechecked upstream `tools/directory/SKILL.md`: it is not a maintainer tool, as the previous entry said. It is the unbuilt template for the plugin-directory edition (`{STYLES}`/`{VERSION}` placeholders, expects a bundled `library/`). Skipping it was still right. Rechecked: `code-review` from mattpocock is the skill `setup-claude-code.ps1` leaves unlinked.
+- **Changes made:**
+  - `docs/SKILLS.md` (new) — usage for Claude Code/OpenCode, per-source notes, a table of every skill (upstream link, first-sentence description, local path), a full lemo-opuscar `setup.sh` section and the duplicate note.
+  - `generate-skills-doc.py` (new) — regenerates `docs/SKILLS.md` from frontmatter.
+  - `README.md` — link to the catalogue; corrected lemo-opuscar duplicate note.
+- **Checks run:**
+  - `py -3 -I generate-skills-doc.py .` — PASS, 209 rows; verified no description is cut at "e.g.".
+- **Errors:** None (the previous entry's description of `tools/directory` is corrected here).
+- **Remaining risks / unverified behavior:** Upstream links use `tree/HEAD/...` paths taken from the lock file / folder layout; not every link was opened. Not committed.
+- **Outcome:** COMPLETE
