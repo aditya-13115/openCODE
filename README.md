@@ -84,6 +84,14 @@ agent-browser close
 - Needs Node 20+, ffmpeg 7+ and Python 3.11+ (or uv). Styles marked ✦ also need an image generator.
 - Upstream `tools/directory/SKILL.md` (same name) was not installed: it is the unbuilt template for the plugin-directory edition, which bundles the library instead of downloading it. Details and every `setup.sh` command: [`docs/SKILLS.md`](docs/SKILLS.md#lemomo-ailemo-opuscar-1).
 
+### Additional skills: Design
+
+`.agents/skills/` holds `figma-designer` and `landing-page-design` from [elayadesign/ai-design-skills](https://github.com/elayadesign/ai-design-skills) (MIT, commit `456d9e0`), installed with `npx skills add elayadesign/ai-design-skills --skill '*' --agent opencode -y` and tracked in `skills-lock.json`. Claude Code reaches them through junctions in `~/.claude/skills`. `landing-page-design` matches almost any UI work; `figma-designer` needs the Figma MCP. See [`docs/SKILLS.md`](docs/SKILLS.md).
+
+### Additional skills: Figma
+
+`.agents/skills/` holds `figma-use`, `figma-generate-design` and `figma-generate-library`, copied without `.git` from Figma's [figma/mcp-server-guide](https://github.com/figma/mcp-server-guide) (commit `5f3024c`). They are not in `skills-lock.json`. The upstream repo has no licence file. They need the Figma MCP server (`https://mcp.figma.com/mcp`), which this workspace does not configure. See [`docs/SKILLS.md`](docs/SKILLS.md).
+
 The snapshot recorded in this workspace included 38 selected Matt Pocock skills, 25 selected Hugging Face skills, and the Agent Browser skill under `.agents/skills/`. Counts can change as skills are added or removed; check `skills-lock.json` for the current selected-skill inventory.
 
 ## How the components differ

@@ -14,3 +14,25 @@ No errors recorded yet. The first task (2026-10-26, Claude Code config mirror) e
 - **Status:** MITIGATED
 - **Update [2026-11-13]:** The user ran `npx skills add blader/humanizer` (skills@1.8.1). `skills-lock.json` now has a `humanizer` entry. Side effects: the lock moved from version 1 to 2 and every `computedHash` was recalculated, with no tracked `.agents` file changing; `agent-browser` now has an empty `computedHash` (cause not confirmed); the CLI copied the full upstream repo into `.agents/skills/humanizer`; and it created a project symlink, `.claude/skills/humanizer`. Status: RESOLVED for the lock entry. The empty `agent-browser` hash is OPEN.
 - **Update [2026-11-13]:** After the user asked for it directly, the agent ran `npx skills@1.8.1` without being blocked, and used it to register the caveman skills. The agent-run block is RESOLVED. The empty `agent-browser` hash is still OPEN.
+
+## [2026-11-15] ERR-002: generate-skills-doc.py syntax error after adding a source note
+
+- **Context:** Adding the elayadesign note to `generate-skills-doc.py`, then `py -3 -I generate-skills-doc.py .`
+- **Expected:** Script regenerates `docs/SKILLS.md`.
+- **Observed:** `SyntaxError: unterminated string literal` (line 85).
+- **Classification:** INTRODUCED
+- **Root cause:** The note was inserted as a single-quoted Python string and its apostrophes were not escaped.
+- **Resolution:** Rewrote that entry as a double-quoted string.
+- **Verification:** Rerun — PASS, 211 skills.
+- **Status:** RESOLVED
+
+## [2026-11-15] ERR-003: Junction command targeted ~/.claude/skills itself
+
+- **Context:** Creating Figma skill junctions via `powershell -Command` from Git Bash.
+- **Expected:** Three junctions under `~/.claude/skills/`.
+- **Observed:** `Directory C:\Users\adity\.claude\skills\ cannot be removed because it is not empty`; `Test-Path` False.
+- **Classification:** INTRODUCED
+- **Root cause:** Bash-to-PowerShell escaping dropped `$n`, so the path resolved to the skills folder. New-Item refused; nothing was changed (205 entries before the retry).
+- **Resolution:** Reran with the PowerShell tool, with a Test-Path guard.
+- **Verification:** 3 junctions resolve to SKILL.md; folder count 205 → 208.
+- **Status:** RESOLVED

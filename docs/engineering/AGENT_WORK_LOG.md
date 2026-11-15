@@ -169,3 +169,24 @@
 - **Errors:** None (the previous entry's description of `tools/directory` is corrected here).
 - **Remaining risks / unverified behavior:** Upstream links use `tree/HEAD/...` paths taken from the lock file / folder layout; not every link was opened. Not committed.
 - **Outcome:** COMPLETE
+
+## [2026-11-15] Task: Add elayadesign/ai-design-skills
+
+- **User request / acceptance criteria:** Add https://github.com/elayadesign/ai-design-skills like the other packs (repo, Claude Code, OpenCode), then push to main.
+- **Starting state:** `main` at `cf4bb7f`, clean.
+- **Investigation:** Upstream `456d9e0`, MIT, 226 KB. Two skills, `figma-designer` and `landing-page-design`, Markdown only; the repo's `scripts/validate_skills.py` is upstream CI and was not installed. No name clashes. `landing-page-design`'s description claims any web UI work; `figma-designer` depends on the Figma MCP and the Figma skills, which this workspace doesn't have.
+- **Changes made:** `.agents/skills/{figma-designer,landing-page-design}`, `skills-lock.json` (npx skills add); `README.md`, `links.txt`; `generate-skills-doc.py` (source order + note) and regenerated `docs/SKILLS.md`. Outside repo: 2 junctions in `~/.claude/skills`.
+- **Checks run:** `diff -q` upstream vs installed SKILL.md — PASS (both identical); `Test-Path` junctions — PASS; `py -3 -I generate-skills-doc.py .` — PASS.
+- **Errors:** ERR-002 (generator syntax error I introduced; resolved).
+- **Remaining risks / unverified behavior:** `landing-page-design` may take over styling choices in unrelated UI tasks. The Figma flow was not tested (no Figma MCP here).
+- **Outcome:** COMPLETE
+
+## [2026-11-15] Task: Add Figma skills figma-generate-design, figma-generate-library (+ figma-use)
+
+- **User request / acceptance criteria:** Add the two Figma skills that `figma-designer` needs; clone locally, remove `.git`, push to main.
+- **Approval gate:** Upstream figma/mcp-server-guide (`5f3024c`) has no licence file. I raised this and offered a local-only clone; the user chose to copy it without `.git` and push. `figma-use` added because both skills require it.
+- **Changes made:** `.agents/skills/{figma-use,figma-generate-design,figma-generate-library}` (identical copies, no `.git`, not in `skills-lock.json`); `generate-skills-doc.py` (MANUAL source map + note), regenerated `docs/SKILLS.md` (214 skills); `README.md`, `links.txt`. Outside repo: 3 junctions in `~/.claude/skills`.
+- **Checks run:** `diff -rq` upstream vs copy — PASS (3/3); junction `Test-Path` — PASS; generator — PASS.
+- **Errors:** ERR-003 (junction command quoting; no change made, redone).
+- **Remaining risks / unverified behavior:** The Figma MCP server is not configured for OpenCode or Claude Code, so the skills can't act yet. Links to the uncopied `figma-code-connect`, `figma-use-slides` and `figma-use-motion` don't resolve locally.
+- **Outcome:** COMPLETE
