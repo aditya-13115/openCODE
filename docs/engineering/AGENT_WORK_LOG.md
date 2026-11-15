@@ -190,3 +190,23 @@
 - **Errors:** ERR-003 (junction command quoting; no change made, redone).
 - **Remaining risks / unverified behavior:** The Figma MCP server is not configured for OpenCode or Claude Code, so the skills can't act yet. Links to the uncopied `figma-code-connect`, `figma-use-slides` and `figma-use-motion` don't resolve locally.
 - **Outcome:** COMPLETE
+
+## [2026-11-15] Task: Add all Figma skills and the Figma MCP
+
+- **User request / acceptance criteria:** All Figma skills plus the Figma MCP, in Claude Code and OpenCode.
+- **Investigation:** figma/mcp-server-guide `5f3024c`: 17 skills in `skills/`, 2 in `workflow-skills/`, and `skills-figquery/` (alternate versions with the same names; skipped to avoid clashes). The only programs `video-interaction-mapper`'s scripts run are ffmpeg/ffprobe. The OpenCode v2 docs (context7, anomalyco/opencode) confirm the `mcp.servers` remote format.
+- **Changes made:** 16 more skill folders copied into `.agents/skills` (19 Figma skills total); `opencode.jsonc.example` and `setup-claude-code.ps1` add the `figma` MCP; README Figma section; `generate-skills-doc.py` auto-detects `figma-*`; `docs/SKILLS.md` (230 skills). Outside repo: 16 junctions in `~/.claude/skills`; `claude mcp add --scope user --transport http figma https://mcp.figma.com/mcp`; `figma` added to `~/.config/opencode/opencode.jsonc` (backup in session scratchpad).
+- **Checks run:** `diff -rq` copies — PASS; `claude mcp get figma` — user scope, needs authentication; `opencode mcp list` (repo dir) — context7/skill-issue connected, figma needs authentication.
+- **Errors:** None new. `opencode mcp list` run from the home folder printed "No MCP servers configured"; from the repo it lists all three. Not investigated further.
+- **Remaining risks / unverified behavior:** Figma sign-in is pending in both tools. No Figma tool call was tested. Not committed or pushed (awaiting the user).
+- **Outcome:** COMPLETE (sign-in and push are the user's call)
+
+## [2026-11-15] Task: Add Chrome DevTools and Hugging Face MCPs; Figma missing in Claude Code
+
+- **User request / acceptance criteria:** Add the chrome-devtools and huggingface MCPs to both tools; find out why figma isn't showing in Claude Code.
+- **Investigation:** `claude mcp list` shows figma at user scope, "Needs authentication". It is missing from the running session only because it was added mid-session; MCP servers load when a session starts.
+- **Changes made:** Claude Code user scope: `chrome-devtools` (stdio, `cmd /c npx -y chrome-devtools-mcp@latest`) and `huggingface` (http, `https://huggingface.co/mcp?login`, OAuth, no token stored). `~/.config/opencode/opencode.jsonc` and `opencode.jsonc.example`: the same two servers (`local` npx / `remote`). `setup-claude-code.ps1`: huggingface in `$mcpServers`; new `$stdioServers` loop for chrome-devtools.
+- **Checks run:** `claude mcp list` — chrome-devtools connected, huggingface/figma need authentication; `opencode mcp list` (repo dir) — chrome-devtools/context7/skill-issue connected, figma/huggingface need authentication; PowerShell parser on `setup-claude-code.ps1` — PASS.
+- **Errors:** None (one malformed parse-check command, rerun correctly).
+- **Remaining risks / unverified behavior:** `chrome-devtools-mcp@latest` is unpinned (it follows upstream updates). Sign-in for figma/huggingface is pending. Not committed or pushed.
+- **Outcome:** COMPLETE (sign-in is the user's step)

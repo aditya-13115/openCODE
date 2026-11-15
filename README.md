@@ -90,7 +90,7 @@ agent-browser close
 
 ### Additional skills: Figma
 
-`.agents/skills/` holds `figma-use`, `figma-generate-design` and `figma-generate-library`, copied without `.git` from Figma's [figma/mcp-server-guide](https://github.com/figma/mcp-server-guide) (commit `5f3024c`). They are not in `skills-lock.json`. The upstream repo has no licence file. They need the Figma MCP server (`https://mcp.figma.com/mcp`), which this workspace does not configure. See [`docs/SKILLS.md`](docs/SKILLS.md).
+`.agents/skills/` holds all 17 skills from the `skills/` folder of Figma's [figma/mcp-server-guide](https://github.com/figma/mcp-server-guide), plus `generate-project-plan` and `video-interaction-mapper` from its `workflow-skills/` (commit `5f3024c`, copied without `.git`, not in `skills-lock.json`). The upstream repo has no licence file. They use the Figma MCP server (`figma`, `https://mcp.figma.com/mcp`), which `opencode.jsonc.example` and `setup-claude-code.ps1` now configure; sign in once with your Figma account. See [`docs/SKILLS.md`](docs/SKILLS.md).
 
 The snapshot recorded in this workspace included 38 selected Matt Pocock skills, 25 selected Hugging Face skills, and the Agent Browser skill under `.agents/skills/`. Counts can change as skills are added or removed; check `skills-lock.json` for the current selected-skill inventory.
 

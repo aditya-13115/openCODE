@@ -175,11 +175,24 @@ if (Test-Path $commandsSrc) {
 $mcpServers = [ordered]@{
     'skill-issue' = 'https://skill-issue.in/api/mcp'
     'context7'    = 'https://mcp.context7.com/mcp'
+    'figma'       = 'https://mcp.figma.com/mcp'
+    'huggingface' = 'https://huggingface.co/mcp?login'
 }
 foreach ($name in $mcpServers.Keys) {
     & claude mcp get $name *> $null
     if ($LASTEXITCODE -eq 0) { $summary.Present += "mcp $name"; continue }
     & claude mcp add --scope user --transport http $name $mcpServers[$name]
+    if ($LASTEXITCODE -ne 0) { throw "claude mcp add failed for $name" }
+    $summary.Linked += "mcp $name"
+}
+# Local (stdio) MCP servers. On Windows, npx must run through cmd /c.
+$stdioServers = [ordered]@{
+    'chrome-devtools' = @('cmd', '/c', 'npx', '-y', 'chrome-devtools-mcp@latest')
+}
+foreach ($name in $stdioServers.Keys) {
+    & claude mcp get $name *> $null
+    if ($LASTEXITCODE -eq 0) { $summary.Present += "mcp $name"; continue }
+    & claude mcp add --scope user $name -- @($stdioServers[$name])
     if ($LASTEXITCODE -ne 0) { throw "claude mcp add failed for $name" }
     $summary.Linked += "mcp $name"
 }
