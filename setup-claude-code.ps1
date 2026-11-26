@@ -196,6 +196,23 @@ foreach ($name in $stdioServers.Keys) {
     if ($LASTEXITCODE -ne 0) { throw "claude mcp add failed for $name" }
     $summary.Linked += "mcp $name"
 }
+# Remote MCP servers that authenticate with an API-key header. The header stores a
+# ${VAR} reference (single-quoted, so PowerShell does not expand it); Claude Code reads
+# the variable when it connects, so the key never lands in ~/.claude.json or this repo.
+$headerServers = [ordered]@{
+    'stitch' = @{ Url = 'https://stitch.googleapis.com/mcp'; Header = 'X-Goog-Api-Key: ${STITCH_API_KEY}'; Var = 'STITCH_API_KEY' }
+}
+foreach ($name in $headerServers.Keys) {
+    $server = $headerServers[$name]
+    & claude mcp get $name *> $null
+    if ($LASTEXITCODE -eq 0) { $summary.Present += "mcp $name"; continue }
+    & claude mcp add --scope user --transport http $name $server.Url --header $server.Header
+    if ($LASTEXITCODE -ne 0) { throw "claude mcp add failed for $name" }
+    $summary.Linked += "mcp $name"
+    if (-not [Environment]::GetEnvironmentVariable($server.Var, 'User')) {
+        $summary.Skipped += "mcp $name needs the $($server.Var) user environment variable (see the README's Stitch MCP section)"
+    }
+}
 
 # --- Plugins (same as opencode.jsonc "plugins") --------------------------------
 $plugin = 'superpowers@claude-plugins-official'

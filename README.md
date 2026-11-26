@@ -110,11 +110,21 @@ All are in `.agents/skills/` and reach Claude Code through junctions in `~/.clau
 | [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (MIT, `b73ee96`) | `ui-ux-pro-max`, `ui-styling`, `design`, `design-system`, `brand`, `slides`, `banner-design` | `npx skills add`, in `skills-lock.json` | Python 3 for the scripts. Logo and icon generation in `design` needs an image API key (Gemini and others). |
 | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) (Apache-2.0, `2fc5e14`) | `impeccable` | `npx skills add`, in `skills-lock.json` | Nothing for the skill. The optional hook and `npx impeccable` CLI are not installed. |
 | [Nutlope/hallmark](https://github.com/Nutlope/hallmark) (MIT, `04977e1`) | `hallmark` | `npx skills add`, in `skills-lock.json` | Node 18+. Image generation needs `TOGETHER_API_KEY`; browser checks need `puppeteer-core` and Chrome. |
-| [google-labs-code/stitch-skills](https://github.com/google-labs-code/stitch-skills) (Apache-2.0, `75f4696`) | 16: eight `stitch-*` (renamed from `stitch::*`), plus `design-md`, `enhance-prompt`, `react-vite-dashboard`, `remotion`, `shadcn-ui`, `site-md`, `stitch-loop`, `taste-design` | Copied by hand, not in `skills-lock.json` | The Stitch MCP server for 15 of them ([setup](https://stitch.withgoogle.com/docs/mcp/setup/)); not configured here. |
+| [google-labs-code/stitch-skills](https://github.com/google-labs-code/stitch-skills) (Apache-2.0, `75f4696`) | 16: eight `stitch-*` (renamed from `stitch::*`), plus `design-md`, `enhance-prompt`, `react-vite-dashboard`, `remotion`, `shadcn-ui`, `site-md`, `stitch-loop`, `taste-design` | Copied by hand, not in `skills-lock.json` | The `stitch` MCP server for 15 of them. It is configured in both tools; you only need to set `STITCH_API_KEY` (below). |
 | [viettranx/3dviz-pro-max](https://github.com/viettranx/3dviz-pro-max) (MIT, `d077e0e`) | `3dviz-pro-max` | `npx skills add`, in `skills-lock.json` | Python 3 for its helpers; Blender optional. |
 | This workspace | `ui-libraries-start-here` | Written here | Nothing. |
 
 Not installed: Anthropic's `frontend-design` (already provided by the `anthropic-skills` clone), [Figma Context MCP](https://github.com/GLips/Figma-Context-MCP) (the official Figma MCP does the same job), [Astryx](https://github.com/meta/astryx) (its skill needs the `astryx` CLI) and [DESIGN.md](https://github.com/google-labs-code/design.md) (a file format and CLI, not a skill). The code libraries (shadcn/ui, Tailwind CSS, Magic UI, Lucide, Leonardo, Excalidraw, tldraw, Rough.js, WebGL Fluid, rembg) are installed per project; see `ui-libraries-start-here`.
+
+#### Stitch MCP
+
+`opencode.jsonc.example` and `setup-claude-code.ps1` add Google's Stitch MCP server as `stitch` (`https://stitch.googleapis.com/mcp`, HTTP). It authenticates with an `X-Goog-Api-Key` header that reads the `STITCH_API_KEY` environment variable: `{env:STITCH_API_KEY}` in OpenCode and `${STITCH_API_KEY}` in Claude Code. The key itself is never written to a config file or this repo.
+
+1. Create an API key in your Stitch account settings at [stitch.withgoogle.com](https://stitch.withgoogle.com).
+2. Save it as a user environment variable. In PowerShell, paste the key at the prompt, so it doesn't end up in your command history: `[Environment]::SetEnvironmentVariable('STITCH_API_KEY', (Read-Host 'Stitch API key' -MaskInput), 'User')`.
+3. Restart Claude Code and OpenCode, so they read the new variable. Check with `/mcp` or `claude mcp list` (Claude Code) and `opencode mcp list` (OpenCode).
+
+Without the key, `stitch` still shows as connected, but its tools return authentication errors. The `stitch-upload-to-stitch` skill looks for the key in the `X-Goog-Api-Key` header of `~/.claude.json`; there it finds `${STITCH_API_KEY}`, so tell it to use the environment variable.
 
 The snapshot recorded in this workspace included 38 selected Matt Pocock skills, 25 selected Hugging Face skills, and the Agent Browser skill under `.agents/skills/`. Counts can change as skills are added or removed; check `skills-lock.json` for the current selected-skill inventory.
 
@@ -363,7 +373,7 @@ Set-ExecutionPolicy -Scope Process Bypass -Force
 | OpenCode (`opencode.jsonc` / `~/.config/opencode`) | Claude Code (`~/.claude`, `~/.claude.json`) | How it is linked |
 |---|---|---|
 | `plugins` → Superpowers | Plugin `superpowers@claude-plugins-official` (user scope) | Installed separately. Each tool manages its own copy |
-| `mcp.servers` → `skill-issue`, `context7` | User MCP servers in `~/.claude.json` | Configured separately |
+| `mcp.servers` → `skill-issue`, `context7`, `figma`, `huggingface`, `chrome-devtools`, `stitch` | User MCP servers in `~/.claude.json` | Configured separately |
 | `skills` (the four folders) | `~/.claude/skills/<name>` → a **junction** to the skill folder in this repo | **Shared files**: both tools read the same folder |
 | `AGENTS.md` | `~/.claude/CLAUDE.md` contains `@C:/Users/<you>/.config/opencode/AGENTS.md` | **Shared file**, imported by Claude Code |
 | `agents/` (OpenAgents) | `~/.claude/agents/*.md` (flattened, frontmatter converted) | **Copy**, converted once |
@@ -403,7 +413,7 @@ Differences from OpenCode:
 | A skill folder removed or renamed | ✅ | ⚠ broken junction | Delete the stale `~/.claude/skills/<name>` junction (this removes only the link, not the repo folder), then re-run |
 | OpenAgents agents/commands (after `git pull` in `openagents-repo`) | Re-run `setup-opencode.ps1` | ❌ copies are not refreshed | Re-run `setup-opencode.ps1`. Then delete or rename the outdated file in `~/.claude/agents/` or `~/.claude/commands/` and re-run `setup-claude-code.ps1`. Existing files are never overwritten |
 | A new OpenAgents agent/command file | Re-run `setup-opencode.ps1` | ❌ | Re-run `setup-opencode.ps1`, then `setup-claude-code.ps1` |
-| An MCP server added to `opencode.jsonc` | ✅ | ❌ | Add it to `$mcpServers` in `setup-claude-code.ps1` and re-run, or run `claude mcp add --scope user --transport http <name> <url>` |
+| An MCP server added to `opencode.jsonc` | ✅ | ❌ | Add it to `$mcpServers` in `setup-claude-code.ps1` (or `$headerServers` if it needs an API-key header, `$stdioServers` if it runs locally) and re-run, or run `claude mcp add --scope user --transport http <name> <url>` |
 | The Superpowers version | OpenCode plugin manager | ❌ separate | `claude plugin update superpowers@claude-plugins-official`, then restart |
 | A plugin added to `opencode.jsonc` | ✅ | ❌ | `claude plugin install <name>@<marketplace> --scope user` if a Claude Code version exists |
 

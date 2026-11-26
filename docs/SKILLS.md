@@ -349,7 +349,7 @@ MIT, commit `04977e1`, installed with `npx skills add`. For new pages and sites;
 
 ## [google-labs-code/stitch-skills](https://github.com/google-labs-code/stitch-skills) (16)
 
-Apache-2.0, commit `75f4696`, copied by hand from the three plugins (not in `skills-lock.json`; update by copying again). Upstream names like `stitch::generate-design` are saved as `stitch-generate-design` (folder and `name:`), with their `stitch::` cross-references rewritten to match; the other 8 keep their upstream names because other skills refer to them. **15 of the 16 need the Stitch MCP server**, which you set up at [stitch.withgoogle.com/docs/mcp/setup](https://stitch.withgoogle.com/docs/mcp/setup/); it is not configured here. `shadcn-ui` works without it. Some scripts download Stitch assets with `curl`.
+Apache-2.0, commit `75f4696`, copied by hand from the three plugins (not in `skills-lock.json`; update by copying again). Upstream names like `stitch::generate-design` are saved as `stitch-generate-design` (folder and `name:`), with their `stitch::` cross-references rewritten to match; the other 8 keep their upstream names because other skills refer to them. **15 of the 16 need the Stitch MCP server**, (`stitch`, `https://stitch.googleapis.com/mcp`), configured by `opencode.jsonc.example` and `setup-claude-code.ps1`. It reads your key from the `STITCH_API_KEY` environment variable: create a key in your Stitch account settings, save it as a user environment variable, then restart both tools (the README's Stitch MCP section has the command). `shadcn-ui` works without it. Some scripts download Stitch assets with `curl`.
 
 | Skill | What it does | Local path |
 |---|---|---|

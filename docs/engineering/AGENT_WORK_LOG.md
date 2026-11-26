@@ -251,3 +251,21 @@
 - **Errors:** ERR-004 (3dviz full clone on Windows; resolved with a sparse clone).
 - **Remaining risks / unverified behavior:** Stitch MCP is not configured, so 15 stitch skills can't act yet. `impeccable`, `ui-ux-pro-max`, `landing-page-design`, `ui-styling` and `hallmark` all match general UI requests; `ui-libraries-start-here` says which to use but the agent may still load several. The 8 renamed stitch skills are not in `skills-lock.json` and need re-copying to update. OpenCode loading was not checked in an OpenCode session. No skill was exercised on a real task.
 - **Outcome:** COMPLETE
+
+## [2026-11-26] Task: Add the Stitch MCP to Claude Code, OpenCode and the repo
+
+- **User request / acceptance criteria:** `stitch` was missing from `/mcp`. Add the Stitch MCP to Claude Code, OpenCode and this repo, then push.
+- **Starting state:** `main` at `6960f15`, clean. `claude mcp get stitch` — not found. `STITCH_API_KEY` not set (user or process).
+- **Investigation:** The Stitch setup page renders with JavaScript, so a fetch returned only its title. Endpoint and auth taken from Google's Stitch SDK docs (Context7 `/google-labs-code/stitch-sdk`): MCP at `https://stitch.googleapis.com/mcp`, API key in `X-Goog-Api-Key` (or OAuth bearer + quota project). The `claude mcp add ... --header` form is from davideast/stitch-mcp's docs. Claude Code docs: `${VAR}` expands in `url`/`headers` for user-scope servers, and `STITCH_API_KEY` isn't in the blocked credential names. OpenCode docs/schema: remote servers take `headers` and `oauth: false`; `{env:VAR}` is substituted before parsing.
+- **Changes made:**
+  - Claude Code (user scope, `~/.claude.json`): `claude mcp add --scope user --transport http stitch https://stitch.googleapis.com/mcp --header 'X-Goog-Api-Key: ${STITCH_API_KEY}'`. The stored header is the `${STITCH_API_KEY}` reference, not a key.
+  - `~/.config/opencode/opencode.jsonc` (backup in the session scratchpad) and `opencode.jsonc.example`: `stitch` remote server with `oauth: false` and `X-Goog-Api-Key: {env:STITCH_API_KEY}`.
+  - `setup-claude-code.ps1`: `$headerServers` loop for header-authenticated servers; reports when the variable is missing.
+  - `README.md` (Stitch MCP section, MCP mapping table, update table), `generate-skills-doc.py` note + `docs/SKILLS.md`, `ui-libraries-start-here` Stitch row.
+- **Checks run:**
+  - `claude mcp get stitch` — PASS, user scope, connected, header shows `${STITCH_API_KEY}`.
+  - `opencode mcp list` (PowerShell, repo dir) — PASS, `stitch connected`. Run from Git Bash it prints "No MCP servers configured" (seen before, environment specific). A before/after comparison was inconclusive because OpenCode still listed `stitch` with the old config restored, probably a cached config; the edited config was put back and checked.
+  - Node `JSON.parse` of both configs — PASS. PowerShell parser on `setup-claude-code.ps1` — PASS. Generator — PASS.
+- **Errors:** None new. `skill-issue` currently fails with a Cloudflare 503 from its host (external, unrelated).
+- **Remaining risks / unverified behavior:** No Stitch tool call was made: without `STITCH_API_KEY` the server connects but its tools will be rejected. Where to create the key in Stitch was not confirmed from Google's page (it's client-rendered). `stitch-upload-to-stitch` expects a literal key in `~/.claude.json` and will find the `${STITCH_API_KEY}` reference instead (documented).
+- **Outcome:** COMPLETE (setting the API key is the user's step)

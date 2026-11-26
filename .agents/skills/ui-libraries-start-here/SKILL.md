@@ -78,7 +78,7 @@ Several installed skills claim general UI work. Pick one per task so their rules
 | Animation, motion and interaction polish | `emil-design-eng`, `animate`, `review-animations` | Emil Kowalski's motion rules. |
 | Stress-test a component with worst-case data | `break-ui` | |
 | Logos, banners, brand identity, tokens, HTML slides | `design`, `banner-design`, `brand`, `design-system`, `slides` | From ui-ux-pro-max. Logo and icon generation calls Gemini or other image APIs, and only with an API key you set. For .pptx files use `pptx`. |
-| Generate screens from a prompt with Google Stitch | `stitch-generate-design`, `stitch-loop` and the other `stitch-*` skills | Need the Stitch MCP server, set up at [stitch.withgoogle.com/docs/mcp/setup](https://stitch.withgoogle.com/docs/mcp/setup/). |
+| Generate screens from a prompt with Google Stitch | `stitch-generate-design`, `stitch-loop` and the other `stitch-*` skills | Need the `stitch` MCP server, which is configured but needs the `STITCH_API_KEY` environment variable. If its tools return authentication errors, ask the user to set the key. |
 | Design from or into Figma | `figma-*` skills with the official Figma MCP | Already configured. |
 
 ## Not installed
