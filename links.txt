@@ -14,3 +14,4 @@ https://github.com/Jakeschincariol/founder-skill
 https://github.com/lemomo-ai/lemo-opuscar
 https://github.com/elayadesign/ai-design-skills
 https://github.com/figma/mcp-server-guide
+https://github.com/emilkowalski/skills

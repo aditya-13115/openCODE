@@ -210,3 +210,23 @@
 - **Errors:** None (one malformed parse-check command, rerun correctly).
 - **Remaining risks / unverified behavior:** `chrome-devtools-mcp@latest` is unpinned (it follows upstream updates). Sign-in for figma/huggingface is pending. Not committed or pushed.
 - **Outcome:** COMPLETE (sign-in is the user's step)
+
+## [2026-11-26] Task: Add emilkowalski/skills
+
+- **User request / acceptance criteria:** Add https://github.com/emilkowalski/skills to this repo, OpenCode and Claude Code, update the docs, then push.
+- **Starting state:** `main` at `af318fd`, clean, in sync with `origin/main`.
+- **Investigation:** Upstream `64eb3de`, MIT, 20 skills, Markdown only (no scripts). One name clash: upstream `prototype` vs mattpocock's `prototype` already in `.agents/skills` and `~/.claude/skills`. OpenCode reads `.agents/skills` straight from `~/.config/opencode/opencode.jsonc`, so no OpenCode config change was needed.
+- **Approval gate:** Asked how to handle the `prototype` clash (skip / rename / replace). The user chose to rename it to `emil-prototype`.
+- **Changes made:**
+  - `.agents/skills/` — 19 skills via `npx -y skills@1.8.1 add emilkowalski/skills --skill <19 names> --agent opencode -y`; `emil-prototype` copied by hand from upstream `skills/prototype` with only the `name:` line changed.
+  - `skills-lock.json` — 19 new entries added by the CLI (no other lines changed).
+  - `generate-skills-doc.py` — `emil-prototype` in the manual source map, `emilkowalski/skills` in the source order, and a source note; regenerated `docs/SKILLS.md` (230 → 250 skills).
+  - `README.md` — new "Additional skills: Emil Kowalski" section. `links.txt` — upstream URL.
+  - Outside the repo: 20 junctions in `~/.claude/skills` (224 → 244 entries).
+- **Checks run:**
+  - `diff -rq` upstream vs installed — PASS, 19 identical; `emil-prototype` differs only in `name:`; mattpocock's `prototype` unchanged.
+  - `Test-Path <junction>/SKILL.md` — PASS, 20/20. The running Claude Code session listed the new model-invocable skills.
+  - `py -3 -I generate-skills-doc.py .` — PASS, 250 skills from 14 sources.
+- **Errors:** None logged. The first Edit calls were refused by the agent tool because the files had not been opened in the session; reapplied after reading, no file was changed by the refused calls.
+- **Remaining risks / unverified behavior:** `ask-emil` still routes "give me a few options" to `/prototype`, which now opens mattpocock's skill (documented). `emil-prototype` is not in `skills-lock.json`, so `npx skills update` won't refresh it. OpenCode loading of the new skills was not checked in an OpenCode session. No skill was exercised on a real task.
+- **Outcome:** COMPLETE

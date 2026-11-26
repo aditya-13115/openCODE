@@ -92,6 +92,13 @@ agent-browser close
 
 `.agents/skills/` holds all 17 skills from the `skills/` folder of Figma's [figma/mcp-server-guide](https://github.com/figma/mcp-server-guide), plus `generate-project-plan` and `video-interaction-mapper` from its `workflow-skills/` (commit `5f3024c`, copied without `.git`, not in `skills-lock.json`). The upstream repo has no licence file. They use the Figma MCP server (`figma`, `https://mcp.figma.com/mcp`), which `opencode.jsonc.example` and `setup-claude-code.ps1` now configure; sign in once with your Figma account. See [`docs/SKILLS.md`](docs/SKILLS.md).
 
+### Additional skills: Emil Kowalski (UI and animation)
+
+`.agents/skills/` holds all 20 skills from [emilkowalski/skills](https://github.com/emilkowalski/skills) (MIT, commit `64eb3de`): `animate`, `animate-expo`, `animation-performance`, `animation-vocabulary`, `apple-design`, `ask-emil`, `ask-sonner`, `break-ui`, `choreograph`, `emil-design-eng`, `emil-prototype`, `find-animation-opportunities`, `gestures`, `improve-animations`, `learn-taste`, `mobile-native`, `pick-ui-library`, `remove-animations`, `review-animations`, `write-swift`. They are Markdown only. Nineteen were installed with `npx skills add emilkowalski/skills --skill <names> --agent opencode -y` and are tracked in `skills-lock.json`. Claude Code reaches them through junctions in `~/.claude/skills`.
+
+- Upstream `prototype` has the same name as mattpocock's `prototype`, so it is stored as `emil-prototype`: a hand copy with only the `name:` line changed. It is not in `skills-lock.json`, so `npx skills update` won't refresh it; copy `skills/prototype` again and rename it. `ask-emil` still refers to `/prototype`; type `/emil-prototype` for Emil's version.
+- `ask-emil`, `pick-ui-library`, `emil-prototype`, `learn-taste` and `review-animations` run only when you type them (`disable-model-invocation: true`). The rest load when a request matches.
+
 The snapshot recorded in this workspace included 38 selected Matt Pocock skills, 25 selected Hugging Face skills, and the Agent Browser skill under `.agents/skills/`. Counts can change as skills are added or removed; check `skills-lock.json` for the current selected-skill inventory.
 
 ## How the components differ
