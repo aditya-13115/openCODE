@@ -58,15 +58,16 @@ for name, (repo, sub) in MANUAL.items():
         _, desc = frontmatter(p)
         groups.setdefault(repo, []).append((name, f'https://github.com/{repo}/tree/HEAD/{sub}', desc, f'.agents/skills/{name}'))
 # 2. cloned sources
-for folder, repo, sub in [('addyosmani-agent-skills/skills', 'addyosmani/agent-skills', 'skills/'),
-                          ('mlflow-skills', 'mlflow/skills', ''),
-                          ('anthropic-skills/skills', 'anthropics/skills', 'skills/')]:
+# The local mlflow-skills copy matches upstream commit 3b0d56a; upstream renamed its skill folders later, so HEAD links would 404.
+for folder, repo, sub, ref in [('addyosmani-agent-skills/skills', 'addyosmani/agent-skills', 'skills/', 'HEAD'),
+                               ('mlflow-skills', 'mlflow/skills', '', '3b0d56a394c3ebfd3bab41d809834dfcfd1db5ef'),
+                               ('anthropic-skills/skills', 'anthropics/skills', 'skills/', 'HEAD')]:
     base = os.path.join(root, folder)
     for d in sorted(os.listdir(base)):
         p = os.path.join(base, d, 'SKILL.md')
         if os.path.exists(p):
             name, desc = frontmatter(p)
-            groups.setdefault(repo, []).append((name or d, f'https://github.com/{repo}/tree/HEAD/{sub}{d}', desc, f'{folder}/{d}'))
+            groups.setdefault(repo, []).append((name or d, f'https://github.com/{repo}/tree/{ref}/{sub}{d}', desc, f'{folder}/{d}'))
 
 order = ['mattpocock/skills', 'huggingface/skills', 'addyosmani/agent-skills', 'mlflow/skills', 'anthropics/skills',
          'vercel-labs/agent-browser', 'blader/humanizer', 'JuliusBrussee/caveman', 'coreyhaines31/marketingskills', 'aditya-13115/openCODE', 'elayadesign/ai-design-skills', 'emilkowalski/skills',
@@ -95,7 +96,7 @@ w('**Adding a skill pack:** `npx skills add <owner>/<repo> --skill \'*\' --agent
 w('Some skills run scripts, call external services or need extra tools (CLIs, API keys, Python packages). Notes for those are under each source below; check a skill\'s `SKILL.md` before relying on it.\n')
 
 notes = {
-    'mlflow/skills': 'Needs MLflow and usually a reachable tracking server. `mlflow-agent` is a router for the others.',
+    'mlflow/skills': 'Needs MLflow and usually a reachable tracking server. `mlflow-agent` is a router for the others. The local copy matches upstream commit `3b0d56a` (2026-10-19), so the links point there. On 2026-10-26 upstream merged and renamed these skills (`mlflow-trace-analysis`, `mlflow-evaluation`, `mlflow-docs`, …); updating to that layout renames the skills and needs new Claude Code junctions.',
     'huggingface/skills': 'Most need the `hf` CLI and `hf auth login`; training/deployment skills need paid compute or cloud permissions.',
     'anthropics/skills': '`claude-api`, `docx`, `pdf`, `pptx`, `xlsx` and `skill-creator` are not linked into Claude Code, because the account already has them as `anthropic-skills:*`. Review each skill\'s own licence before redistributing.',
     'vercel-labs/agent-browser': 'Instructions only. Install the CLI separately: `npm install -g agent-browser`, then `agent-browser install`.',

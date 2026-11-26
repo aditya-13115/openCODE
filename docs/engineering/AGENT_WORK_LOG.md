@@ -269,3 +269,17 @@
 - **Errors:** None new. `skill-issue` currently fails with a Cloudflare 503 from its host (external, unrelated).
 - **Remaining risks / unverified behavior:** No Stitch tool call was made: without `STITCH_API_KEY` the server connects but its tools will be rejected. Where to create the key in Stitch was not confirmed from Google's page (it's client-rendered). `stitch-upload-to-stitch` expects a literal key in `~/.claude.json` and will find the `${STITCH_API_KEY}` reference instead (documented).
 - **Outcome:** COMPLETE (setting the API key is the user's step)
+
+## [2026-11-26] Task: Verify Stitch MCP and every source link
+
+- **User request / acceptance criteria:** Check Stitch works, check every skill, library and tool links to its real source, push.
+- **Checks run:**
+  - `STITCH_API_KEY` set at user level and visible to the session (value not read); `claude mcp get stitch` — connected; `mcp__stitch__list_projects` — PASS, accepted, empty list (no projects yet), no auth error.
+  - Link check: 341 unique URLs from `docs/SKILLS.md`, `README.md`, `ui-libraries-start-here` and `links.txt` via `curl -L`. 328 returned 200; `mcp.figma.com/mcp` and `stitch.googleapis.com/mcp` returned 405 (POST-only MCP endpoints, expected); 11 mlflow skill links returned 404.
+  - Every one of the 277 catalogue rows has a source link; the 11 whose folder differs from the skill name are the renamed stitch skills, `emil-prototype` and two mlflow skills whose upstream `name:` differs from the folder (all expected).
+- **Root cause of the 404s:** The links used `tree/HEAD`, but upstream mlflow/skills merged and renamed its skills on 2026-10-26 (commit `2a7fc9a`). The untracked local `mlflow-skills` copy matches commit `3b0d56a` (2026-10-19): all 13 `SKILL.md` files identical (CRLF-normalised SHA-1).
+- **Changes made:** `generate-skills-doc.py` pins mlflow links to `3b0d56a` and notes the upstream rename; regenerated `docs/SKILLS.md`.
+- **Checks after fix:** Recheck of all URLs — PASS, all 200 except the two MCP endpoints (405 expected).
+- **Errors:** None logged (the 404s were stale links, fixed here).
+- **Remaining risks / unverified behavior:** The local mlflow skills are older than upstream. Updating them to the new layout would rename 11 skills and needs new junctions; not done without the user's decision. Links to non-GitHub sites were checked for a 200 response only, not read.
+- **Outcome:** COMPLETE
