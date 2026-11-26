@@ -320,7 +320,7 @@ Ask OpenCode to use a skill by describing the workflow, or name the skill direct
 - `Use the brainstorming skill to refine this feature before coding.`
 - `Use the systematic-debugging skill. Reproduce the issue before proposing a fix.`
 - `Use the huggingface-llm-trainer skill to plan fine-tuning; inspect the hardware and dataset first.`
-- `Use the agent-evaluation skill to design an evaluation dataset and scorer plan for my agent.`
+- `Use the mlflow-evaluation skill to design an evaluation dataset and scorer plan for my agent.`
 - `Use the frontend-ui-engineering skill to review this UI for layout, accessibility, and responsiveness.`
 
 You can ask OpenCode to use its native skill tool to list discovered skills or load a named skill. Skill instructions are loaded on demand; not every skill is inserted into every prompt automatically.
@@ -456,6 +456,8 @@ git -C .\mlflow-skills pull --ff-only
 git -C .\anthropic-skills pull --ff-only
 git -C .\openagents-repo pull --ff-only
 ```
+
+After a `git pull`, compare the skill folders before and after. If upstream renamed or removed a skill (mlflow/skills did on 2026-10-26), delete the stale `~/.claude/skills/<name>` junction (`cmd /c rmdir`, which removes only the link) and rerun `setup-claude-code.ps1` to link the new folders. OpenCode reads the folders directly and needs nothing.
 
 After updating OpenAgents, rerun `setup-opencode.ps1` if you want its agent, command, and context files copied globally again. Back up and review local changes before refreshing those files.
 

@@ -58,9 +58,8 @@ for name, (repo, sub) in MANUAL.items():
         _, desc = frontmatter(p)
         groups.setdefault(repo, []).append((name, f'https://github.com/{repo}/tree/HEAD/{sub}', desc, f'.agents/skills/{name}'))
 # 2. cloned sources
-# The local mlflow-skills copy matches upstream commit 3b0d56a; upstream renamed its skill folders later, so HEAD links would 404.
 for folder, repo, sub, ref in [('addyosmani-agent-skills/skills', 'addyosmani/agent-skills', 'skills/', 'HEAD'),
-                               ('mlflow-skills', 'mlflow/skills', '', '3b0d56a394c3ebfd3bab41d809834dfcfd1db5ef'),
+                               ('mlflow-skills', 'mlflow/skills', '', 'HEAD'),
                                ('anthropic-skills/skills', 'anthropics/skills', 'skills/', 'HEAD')]:
     base = os.path.join(root, folder)
     for d in sorted(os.listdir(base)):
@@ -96,7 +95,7 @@ w('**Adding a skill pack:** `npx skills add <owner>/<repo> --skill \'*\' --agent
 w('Some skills run scripts, call external services or need extra tools (CLIs, API keys, Python packages). Notes for those are under each source below; check a skill\'s `SKILL.md` before relying on it.\n')
 
 notes = {
-    'mlflow/skills': 'Needs MLflow and usually a reachable tracking server. `mlflow-agent` is a router for the others. The local copy matches upstream commit `3b0d56a` (2026-10-19), so the links point there. On 2026-10-26 upstream merged and renamed these skills (`mlflow-trace-analysis`, `mlflow-evaluation`, `mlflow-docs`, …); updating to that layout renames the skills and needs new Claude Code junctions.',
+    'mlflow/skills': 'Needs MLflow and usually a reachable tracking server. `mlflow-agent` is a router for the others. Updated to upstream commit `6303169` (2026-11-04), after upstream merged its 13 skills into these 10 on 2026-10-26. `mlflow-agent` routes requests: tracing → `mlflow-trace-instrumentation`, debugging a trace or chat → `mlflow-trace-analysis`, searching traces → `mlflow-trace-retrieval`, metrics and costs → `mlflow-trace-metrics`, evaluation → `mlflow-evaluation`, fixing agent behaviour → `mlflow-agent-improvement`. `mlflow-sagemaker` and `mlflow-trace-metrics` include Python scripts; `mlflow-trace-analysis` includes shell scripts. The upstream hook (`hooks/mlflow-suggest-hook.py`) only runs when installed as a plugin, which this workspace does not do.',
     'huggingface/skills': 'Most need the `hf` CLI and `hf auth login`; training/deployment skills need paid compute or cloud permissions.',
     'anthropics/skills': '`claude-api`, `docx`, `pdf`, `pptx`, `xlsx` and `skill-creator` are not linked into Claude Code, because the account already has them as `anthropic-skills:*`. Review each skill\'s own licence before redistributing.',
     'vercel-labs/agent-browser': 'Instructions only. Install the CLI separately: `npm install -g agent-browser`, then `agent-browser install`.',

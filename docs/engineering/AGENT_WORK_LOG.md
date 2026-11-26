@@ -283,3 +283,19 @@
 - **Errors:** None logged (the 404s were stale links, fixed here).
 - **Remaining risks / unverified behavior:** The local mlflow skills are older than upstream. Updating them to the new layout would rename 11 skills and needs new junctions; not done without the user's decision. Links to non-GitHub sites were checked for a 200 response only, not read.
 - **Outcome:** COMPLETE
+
+## [2026-11-26] Task: Update mlflow skills to the current upstream layout
+
+- **User request / acceptance criteria:** Replace the outdated mlflow skills (local copy at `3b0d56a`) with upstream's current ones in Claude Code, OpenCode and this repo; fix the docs; push.
+- **Starting state:** `main` at `b8f7ca8`, clean. `mlflow-skills/` (gitignored) was a 13-skill copy without `.git`; 13 junctions in `~/.claude/skills`.
+- **Investigation:** Upstream `6303169` (2026-11-04) has 10 skills: `mlflow-agent`, `mlflow-onboarding` (same names) plus `mlflow-agent-improvement`, `mlflow-docs`, `mlflow-evaluation`, `mlflow-sagemaker`, `mlflow-trace-analysis`, `mlflow-trace-instrumentation`, `mlflow-trace-metrics`, `mlflow-trace-retrieval`. Every `name:` matches its folder (two old ones didn't, which OpenCode may have skipped). No clashes with other skills. The upstream hook runs only through the plugin, which this workspace doesn't install. No other skill, agent or command referenced the old names; README had one example.
+- **Changes made:**
+  - `mlflow-skills/` — old copy backed up to the session scratchpad (`mlflow-skills-backup-3b0d56a`, 84 files), then replaced with `git clone https://github.com/mlflow/skills.git` (real clone, so `git pull` works). Not tracked by the outer repo.
+  - `~/.claude/skills` — removed the 11 junctions whose targets were gone (each checked to be a junction into `mlflow-skills` first; `cmd /c rmdir`, link only), added 8 new junctions (268 entries, no broken junctions).
+  - OpenCode — no config change; it reads `mlflow-skills` directly.
+  - `generate-skills-doc.py` — mlflow links back to `HEAD`; note rewritten from upstream's `mlflow-agent` routing table. Regenerated `docs/SKILLS.md` (277 → 274).
+  - `README.md` — example now uses `mlflow-evaluation`; added how to handle upstream renames after `git pull`.
+- **Checks run:** 10/10 mlflow junctions resolve; no broken junctions; running Claude Code session listed the new skills; all 11 mlflow links in `docs/SKILLS.md` return 200; no duplicate skill names across the four sources; no references to the removed names outside upstream's own tests.
+- **Errors:** None. A note I drafted said `mlflow-trace-analysis` has Python scripts; they are shell scripts, corrected before commit.
+- **Remaining risks / unverified behavior:** OpenCode has no CLI to list loaded skills, so its pickup of the 10 skills is inferred from the folder/name check, not observed. No mlflow skill was run (needs MLflow and a tracking server). Delete the scratchpad backup once satisfied.
+- **Outcome:** COMPLETE
