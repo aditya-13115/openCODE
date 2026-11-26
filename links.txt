@@ -15,3 +15,24 @@ https://github.com/lemomo-ai/lemo-opuscar
 https://github.com/elayadesign/ai-design-skills
 https://github.com/figma/mcp-server-guide
 https://github.com/emilkowalski/skills
+https://github.com/nextlevelbuilder/ui-ux-pro-max-skill
+https://github.com/pbakaus/impeccable
+https://github.com/Nutlope/hallmark
+https://github.com/google-labs-code/stitch-skills
+https://github.com/viettranx/3dviz-pro-max
+
+UI libraries and tools (documented in .agents/skills/ui-libraries-start-here, not installed):
+
+https://github.com/google-labs-code/design.md
+https://github.com/meta/astryx
+https://github.com/GLips/Figma-Context-MCP
+https://github.com/shadcn-ui/ui
+https://github.com/tailwindlabs/tailwindcss
+https://github.com/magicuidesign/magicui
+https://github.com/lucide-icons/lucide
+https://github.com/adobe/leonardo
+https://github.com/excalidraw/excalidraw
+https://github.com/tldraw/tldraw
+https://github.com/rough-stuff/rough
+https://github.com/PavelDoGreat/WebGL-Fluid-Simulation
+https://github.com/danielgatis/rembg

@@ -36,3 +36,14 @@ No errors recorded yet. The first task (2026-10-26, Claude Code config mirror) e
 - **Resolution:** Reran with the PowerShell tool, with a Test-Path guard.
 - **Verification:** 3 junctions resolve to SKILL.md; folder count 205 → 208.
 - **Status:** RESOLVED
+
+## [2026-11-26] ERR-004: Full clone of viettranx/3dviz-pro-max failed to check out on Windows
+
+- **Context:** Inspecting the repo before install: `git clone --depth 1 https://github.com/viettranx/3dviz-pro-max` in the session scratchpad.
+- **Expected:** A working tree containing `skills/3dviz-pro-max/`.
+- **Observed:** The clone left most files staged as deleted and no `skills/` folder; the error was hidden by `| tail -1`. Removing the folder then failed with "Device or resource busy" because the shell's working directory was inside it.
+- **Classification:** ENVIRONMENT
+- **Root cause:** Not confirmed. Most likely Windows path-length limits in the repo's large `evidence/` and `examples/` trees (98 MB); the `skills/` paths themselves are at most 106 characters.
+- **Resolution:** Re-cloned into a new folder with `core.longpaths=true`, `--filter=blob:none --sparse` and `sparse-checkout set skills`. The install itself used `npx skills add`, which succeeded.
+- **Verification:** Sparse clone has `skills/3dviz-pro-max/SKILL.md`; `diff -rq` against the installed copy shows no differences.
+- **Status:** RESOLVED

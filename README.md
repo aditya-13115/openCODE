@@ -24,6 +24,8 @@ The repository keeps selected skills in `.agents/skills/`, a portable OpenCode c
 
 **Full list of all skills, with links and how to use them: [`docs/SKILLS.md`](docs/SKILLS.md).** Regenerate it with `py -3 generate-skills-doc.py .` after adding or removing skills.
 
+**Doing UI work? Start with [`ui-libraries-start-here`](.agents/skills/ui-libraries-start-here/SKILL.md).** It maps each UI task to a library (shadcn/ui, Tailwind, Lucide, Leonardo, Excalidraw, tldraw, Rough.js, rembg and more) or to the right design skill, with links, install commands and licences. It is a skill, so agents read it on their own before picking a library.
+
 | Project | What it provides | How this workspace uses it |
 |---|---|---|
 | [obra/superpowers](https://github.com/obra/superpowers) | Development workflows such as brainstorming, planning, systematic debugging, test-driven development, and code review. | Loaded as an OpenCode V2 plugin through the `plugins` array. OpenCode manages the Git-backed plugin installation; a separate local clone is not required. |
@@ -98,6 +100,21 @@ agent-browser close
 
 - Upstream `prototype` has the same name as mattpocock's `prototype`, so it is stored as `emil-prototype`: a hand copy with only the `name:` line changed. It is not in `skills-lock.json`, so `npx skills update` won't refresh it; copy `skills/prototype` again and rename it. `ask-emil` still refers to `/prototype`; type `/emil-prototype` for Emil's version.
 - `ask-emil`, `pick-ui-library`, `emil-prototype`, `learn-taste` and `review-animations` run only when you type them (`disable-model-invocation: true`). The rest load when a request matches.
+
+### Additional skills: UI design packs
+
+All are in `.agents/skills/` and reach Claude Code through junctions in `~/.claude/skills`. Several of them claim general UI work; [`ui-libraries-start-here`](.agents/skills/ui-libraries-start-here/SKILL.md) says which to use when. Per-pack notes: [`docs/SKILLS.md`](docs/SKILLS.md).
+
+| Source | Skills | Installed with | Needs |
+|---|---|---|---|
+| [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (MIT, `b73ee96`) | `ui-ux-pro-max`, `ui-styling`, `design`, `design-system`, `brand`, `slides`, `banner-design` | `npx skills add`, in `skills-lock.json` | Python 3 for the scripts. Logo and icon generation in `design` needs an image API key (Gemini and others). |
+| [pbakaus/impeccable](https://github.com/pbakaus/impeccable) (Apache-2.0, `2fc5e14`) | `impeccable` | `npx skills add`, in `skills-lock.json` | Nothing for the skill. The optional hook and `npx impeccable` CLI are not installed. |
+| [Nutlope/hallmark](https://github.com/Nutlope/hallmark) (MIT, `04977e1`) | `hallmark` | `npx skills add`, in `skills-lock.json` | Node 18+. Image generation needs `TOGETHER_API_KEY`; browser checks need `puppeteer-core` and Chrome. |
+| [google-labs-code/stitch-skills](https://github.com/google-labs-code/stitch-skills) (Apache-2.0, `75f4696`) | 16: eight `stitch-*` (renamed from `stitch::*`), plus `design-md`, `enhance-prompt`, `react-vite-dashboard`, `remotion`, `shadcn-ui`, `site-md`, `stitch-loop`, `taste-design` | Copied by hand, not in `skills-lock.json` | The Stitch MCP server for 15 of them ([setup](https://stitch.withgoogle.com/docs/mcp/setup/)); not configured here. |
+| [viettranx/3dviz-pro-max](https://github.com/viettranx/3dviz-pro-max) (MIT, `d077e0e`) | `3dviz-pro-max` | `npx skills add`, in `skills-lock.json` | Python 3 for its helpers; Blender optional. |
+| This workspace | `ui-libraries-start-here` | Written here | Nothing. |
+
+Not installed: Anthropic's `frontend-design` (already provided by the `anthropic-skills` clone), [Figma Context MCP](https://github.com/GLips/Figma-Context-MCP) (the official Figma MCP does the same job), [Astryx](https://github.com/meta/astryx) (its skill needs the `astryx` CLI) and [DESIGN.md](https://github.com/google-labs-code/design.md) (a file format and CLI, not a skill). The code libraries (shadcn/ui, Tailwind CSS, Magic UI, Lucide, Leonardo, Excalidraw, tldraw, Rough.js, WebGL Fluid, rembg) are installed per project; see `ui-libraries-start-here`.
 
 The snapshot recorded in this workspace included 38 selected Matt Pocock skills, 25 selected Hugging Face skills, and the Agent Browser skill under `.agents/skills/`. Counts can change as skills are added or removed; check `skills-lock.json` for the current selected-skill inventory.
 

@@ -230,3 +230,24 @@
 - **Errors:** None logged. The first Edit calls were refused by the agent tool because the files had not been opened in the session; reapplied after reading, no file was changed by the refused calls.
 - **Remaining risks / unverified behavior:** `ask-emil` still routes "give me a few options" to `/prototype`, which now opens mattpocock's skill (documented). `emil-prototype` is not in `skills-lock.json`, so `npx skills update` won't refresh it. OpenCode loading of the new skills was not checked in an OpenCode session. No skill was exercised on a real task.
 - **Outcome:** COMPLETE
+
+## [2026-11-26] Task: Add UI design skill packs and a UI library guide
+
+- **User request / acceptance criteria:** Add the pasted list of design skills, tools and libraries plus viettranx/3dviz-pro-max to the repo, OpenCode and Claude Code; make sure no skill name appears twice; document it; push.
+- **Starting state:** `main` at `4da61f9`, clean.
+- **Investigation:** Cloned each repo to the session scratchpad. Skill repos: ui-ux-pro-max (7 skills, Python scripts, optional image-API keys), impeccable (1 skill, copied in many agent folders), hallmark (1), stitch-skills (16; 8 named `stitch::x`; 15 need the Stitch MCP), 3dviz-pro-max (1, 12 MB). Not skills: DESIGN.md (format + CLI; its repo skills are contributor tooling), Astryx (needs the `astryx` CLI), Figma Context MCP (needs a token, duplicates the official Figma MCP), and ten code libraries. `frontend-design` is already provided by the anthropic-skills clone. Library facts were checked with `npm view` and upstream LICENSE/README files (Vaul is marked unmaintained; tldraw needs a production licence key).
+- **Approval gate:** Asked about the libraries, Figma Context MCP, the Stitch/Astryx packs and how many ui-ux-pro-max skills to add. Decisions: write a reference file agents and the user read first; skip Figma Context MCP; install stitch-skills renamed; skip Astryx; install all 7 ui-ux-pro-max skills.
+- **Changes made:**
+  - `.agents/skills/` — 10 skills via `npx -y skills@1.8.1 add ... --agent opencode -y` (ui-ux-pro-max x7, impeccable, hallmark, 3dviz-pro-max); 16 stitch skills copied by hand, the 8 `stitch::x` saved as `stitch-x` with their `stitch::` cross-references rewritten; new `ui-libraries-start-here` skill (library and design-skill guide).
+  - `skills-lock.json` — 10 entries added by the CLI.
+  - `generate-skills-doc.py` — stitch and local-skill source maps, source order and notes; regenerated `docs/SKILLS.md` (250 → 277).
+  - `README.md` — "start here" pointer and a UI design packs section. `links.txt` — new sources and the documented libraries.
+  - Outside the repo: 27 junctions in `~/.claude/skills` (244 → 271).
+- **Checks run:**
+  - Duplicate check over all 277 skills (`.agents/skills`, addyosmani, mlflow, anthropic): no duplicate names or folders; every new folder matches its `name:`; none clash with `~/.claude/skills` or built-in commands — PASS.
+  - `diff -rq` upstream vs installed for the 10 CLI skills — PASS, identical. No `stitch::` left in the stitch copies — PASS.
+  - `Test-Path` junction `SKILL.md` — PASS, 27/27; the running Claude Code session listed all 27.
+  - `py -3 -I generate-skills-doc.py .` — PASS, 277 skills from 20 sources. `git diff --check` — PASS. Secret-pattern scan of new files — none found. No new file is gitignored.
+- **Errors:** ERR-004 (3dviz full clone on Windows; resolved with a sparse clone).
+- **Remaining risks / unverified behavior:** Stitch MCP is not configured, so 15 stitch skills can't act yet. `impeccable`, `ui-ux-pro-max`, `landing-page-design`, `ui-styling` and `hallmark` all match general UI requests; `ui-libraries-start-here` says which to use but the agent may still load several. The 8 renamed stitch skills are not in `skills-lock.json` and need re-copying to update. OpenCode loading was not checked in an OpenCode session. No skill was exercised on a real task.
+- **Outcome:** COMPLETE
