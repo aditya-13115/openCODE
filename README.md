@@ -26,6 +26,8 @@ The repository keeps selected skills in `.agents/skills/`, a portable OpenCode c
 
 **Doing UI work? Start with [`ui-libraries-start-here`](.agents/skills/ui-libraries-start-here/SKILL.md).** It maps each UI task to a library (shadcn/ui, Tailwind, Lucide, Leonardo, Excalidraw, tldraw, Rough.js, rembg and more) or to the right design skill, with links, install commands and licences. It is a skill, so agents read it on their own before picking a library.
 
+**Making or sound-designing a video? [`video-sound-design`](.agents/skills/video-sound-design/SKILL.md)** asks for the music track and use case first, times the animation and effects to the beat, places real CC0/CC-BY recordings with `real-sfx`, checks every sound with Earshot, and delivers the MP4, a separate SFX WAV and a cue report. See [Sound design for videos](#additional-skills-and-tools-sound-design-for-videos).
+
 | Project | What it provides | How this workspace uses it |
 |---|---|---|
 | [obra/superpowers](https://github.com/obra/superpowers) | Development workflows such as brainstorming, planning, systematic debugging, test-driven development, and code review. | Loaded as an OpenCode V2 plugin through the `plugins` array. OpenCode manages the Git-backed plugin installation; a separate local clone is not required. |
@@ -126,6 +128,32 @@ Not installed: Anthropic's `frontend-design` (already provided by the `anthropic
 
 Without the key, `stitch` still shows as connected, but its tools return authentication errors. The `stitch-upload-to-stitch` skill looks for the key in the `X-Goog-Api-Key` header of `~/.claude.json`; there it finds `${STITCH_API_KEY}`, so tell it to use the environment variable.
 
+### Additional skills and tools: Sound design for videos
+
+Three free tools for real (recorded, not synthesized) sound design, plus a workflow skill that ties them together. All four skills are in `.agents/skills/` (OpenCode reads them there) and are junctioned into `~/.claude/skills`. Per-skill notes: [`docs/SKILLS.md`](docs/SKILLS.md).
+
+| Part | What it does | Installed as |
+|---|---|---|
+| [Clipwing/skills](https://github.com/Clipwing/skills) `real-sfx` (`edbefcb`, no licence file upstream) | Places real recordings from your library on the exact frame and returns a new MP4, a separate SFX WAV, a cue report and a self-critique | Skill, copied by hand. Its config, index, venv and taste files are git-ignored |
+| [Leonxlnx/earshot](https://github.com/Leonxlnx/earshot) (MIT, `7a7f7c5`) | Listens for the agent: `match`, `compare`, `ab`, `realness`, `timeline`, `measure --music` (tempo, beats) | uv tool `earshot` with the `listen,mcp,measure,images` extras; MCP server `earshot` in both tools; skills `earshot` and `real-sound` |
+| [Openverse](https://github.com/WordPress/openverse) API (`https://api.openverse.org`, no key) | Searches CC0 and CC BY audio (mostly Freesound) | Used by `video-sound-design/scripts/openverse_fetch.py` |
+| This workspace: `video-sound-design` | The workflow: asks for the music track and use case first, cuts to the beat, backs every sound claim with an Earshot reading, delivers MP4 + SFX WAV + report | Written here |
+
+The sound library lives outside the repo at `D:\Sounds\CC0-Library`: one folder per type (`whoosh`, `impact`, `riser`, `click`, `typing`, `pop`, `chime`, `paper`, `glass`, `foley`, `ambience`), a `catalog.csv` that Real SFX reads for each sound's type, `CREDITS.md` (CC BY sounds must be credited), `earshot_readings.jsonl` and `_rejected/`. To set it up on another machine:
+
+```powershell
+uv python install 3.12 --default          # bare `python` for real-sfx (the Store stub otherwise)
+uv tool install --python 3.12 "earshot[listen,mcp,measure,images] @ git+https://github.com/Leonxlnx/earshot@7a7f7c5"
+earshot doctor --fetch                    # the CLAP + AST listening models, ~1.1 GB, into ~/.cache/earshot
+cd .agents\skills\real-sfx
+python scripts\setup.py init --uisfx      # config.json + the 78 CC0 UI cues (npm)
+python scripts\listen.py install --yes    # its own venv + yamnet.onnx, ~45 MB
+python scripts\setup.py add-library cc0 "D:/Sounds/CC0-Library" --tier main --index
+python scripts\listen.py tag-index
+```
+
+Grow the library with `video-sound-design/library_plan.json` (or one `--query`): `openverse_fetch.py` downloads candidates into `_incoming`, then `vet_with_earshot.py` (run with `%APPDATA%\uv\tools\earshot\Scripts\python.exe`) gives each one an Earshot reading and files it or rejects it. The commands are in the skill.
+
 The snapshot recorded in this workspace included 38 selected Matt Pocock skills, 25 selected Hugging Face skills, and the Agent Browser skill under `.agents/skills/`. Counts can change as skills are added or removed; check `skills-lock.json` for the current selected-skill inventory.
 
 ## How the components differ
@@ -159,6 +187,8 @@ openCODE/
 ├── mlflow-skills/                 # local upstream clone; ignored by Git
 └── openagents-repo/               # local upstream clone; ignored by Git
 ```
+
+The sound library used by `real-sfx` and `video-sound-design` is kept outside the repository, at `D:\Sounds\CC0-Library` (audio files are not committed). Earshot's listening models live in `%USERPROFILE%\.cache\earshot`.
 
 The four source-clone folders are created locally by the setup script and should be ignored by the outer repository. This prevents accidentally nesting separate Git repositories or redistributing whole upstream checkouts. The selected skill copies, lock file, documentation, configuration template, and setup script are the reusable workspace assets.
 
@@ -373,7 +403,7 @@ Set-ExecutionPolicy -Scope Process Bypass -Force
 | OpenCode (`opencode.jsonc` / `~/.config/opencode`) | Claude Code (`~/.claude`, `~/.claude.json`) | How it is linked |
 |---|---|---|
 | `plugins` → Superpowers | Plugin `superpowers@claude-plugins-official` (user scope) | Installed separately. Each tool manages its own copy |
-| `mcp.servers` → `skill-issue`, `context7`, `figma`, `huggingface`, `chrome-devtools`, `stitch` | User MCP servers in `~/.claude.json` | Configured separately |
+| `mcp.servers` → `skill-issue`, `context7`, `figma`, `huggingface`, `chrome-devtools`, `stitch`, `earshot` | User MCP servers in `~/.claude.json` | Configured separately |
 | `skills` (the four folders) | `~/.claude/skills/<name>` → a **junction** to the skill folder in this repo | **Shared files**: both tools read the same folder |
 | `AGENTS.md` | `~/.claude/CLAUDE.md` contains `@C:/Users/<you>/.config/opencode/AGENTS.md` | **Shared file**, imported by Claude Code |
 | `agents/` (OpenAgents) | `~/.claude/agents/*.md` (flattened, frontmatter converted) | **Copy**, converted once |
@@ -422,7 +452,7 @@ Differences from OpenCode:
 ### Verify
 
 ```powershell
-claude mcp list        # skill-issue and context7: Connected
+claude mcp list        # skill-issue, context7 and earshot: Connected
 claude plugin list     # superpowers@claude-plugins-official: enabled
 (Get-ChildItem "$env:USERPROFILE\.claude\skills" | Where-Object LinkType -eq Junction).Count
 ```
@@ -492,6 +522,9 @@ Adjust the `git add` command if your repository's tracked file layout differs. D
 | A source clone folder exists but setup errors | Inspect the folder and its expected subdirectories. The script does not delete or repair an existing folder whose expected paths are missing. Rename/repair it manually, then rerun setup. |
 | A skill requires a missing Python/Node tool, API, or cloud resource | Read its `SKILL.md` and linked documentation, install the required runtime separately, and configure credentials through environment variables. |
 | Unix commands such as `ls -la` or `head` fail | You are likely using PowerShell. Use PowerShell-compatible commands or run OpenCode from Git Bash/WSL if that is your preferred shell. |
+| `python` opens the Microsoft Store or `real-sfx` says Python was not found | The Store alias comes first on PATH. Run `uv python install 3.12 --default` (puts `python.exe` in `%USERPROFILE%\.local\bin`), then open a new terminal. |
+| An Earshot listening call is slow the first time or times out over MCP | The first call loads ~2 GB of models. Run `earshot doctor --fetch` once; in Claude Code start with `MCP_TIMEOUT=60000` on a slow machine (OpenCode's `earshot` entry already has longer timeouts). `earshot doctor` lists what is missing. |
+| `real-sfx` picks nothing from the sound library | Run `python scripts\setup.py check` in its folder: the `cc0` library and an index must be listed. After adding sounds, run `python scripts\build_index.py` and `python scripts\listen.py tag-index`. |
 | Superpowers Git-based installation fails on Windows | See the Windows-specific workaround in the upstream [Superpowers install guide](https://github.com/obra/superpowers/blob/main/.opencode/INSTALL.md). |
 
 ## Security and licensing notes
@@ -499,6 +532,7 @@ Adjust the `git add` command if your repository's tracked file layout differs. D
 - Never commit API keys, `.env` files, model credentials, tokens, private logs, or the live machine-specific `opencode.jsonc`.
 - The source-clone folders (`addyosmani-agent-skills`, `anthropic-skills`, `mlflow-skills`, and `openagents-repo`) should remain ignored by the outer Git repository. They are fetched locally by the setup script.
 - Review the license terms in each upstream repository before redistributing copied skill content. Some repositories or individual skill folders may have additional restrictions.
+- `Clipwing/skills` (`real-sfx`) has no licence file upstream; it is kept here as a personal copy. Earshot is MIT. Sounds in the library are CC0 or CC BY only; CC BY sounds must be credited where a film is published (`CREDITS.md` in the library has the lines).
 - OpenAgents optional plugins/tools and skill scripts may execute code. Inspect source code and install dependencies deliberately. Do not put secrets directly in Markdown, JSONC, or Git history.
 - Keep fixes made inside ignored source clones in a fork you control or in a reviewed patch under a tracked directory; otherwise those changes will not be included in commits to this workspace.
 
@@ -512,3 +546,4 @@ Adjust the `git add` command if your repository's tracked file layout differs. D
 - [anthropics/skills](https://github.com/anthropics/skills)
 - [remcocats/opencode-agents](https://github.com/remcocats/opencode-agents)
 - [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) — additional skill/tool, separate from the seven core projects above
+- [Clipwing/skills](https://github.com/Clipwing/skills), [Leonxlnx/earshot](https://github.com/Leonxlnx/earshot) and [WordPress/openverse](https://github.com/WordPress/openverse) — sound design for videos (`real-sfx`, Earshot, the Openverse audio API)

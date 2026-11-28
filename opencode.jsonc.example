@@ -27,6 +27,17 @@
         "type": "local",
         "command": ["npx", "-y", "chrome-devtools-mcp@latest"]
       },
+      "earshot": {
+        "type": "local",
+        "command": ["earshot", "mcp"],
+        "environment": {
+          "EARSHOT_THREADS": "3"
+        },
+        "timeout": {
+          "startup": 60000,
+          "execution": 600000
+        }
+      },
       "huggingface": {
         "type": "remote",
         "url": "https://huggingface.co/mcp?login"

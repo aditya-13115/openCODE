@@ -196,6 +196,19 @@ foreach ($name in $stdioServers.Keys) {
     if ($LASTEXITCODE -ne 0) { throw "claude mcp add failed for $name" }
     $summary.Linked += "mcp $name"
 }
+# earshot (sound analysis): a stdio server from the uv tool install, see the README's sound-design section.
+if (-not (Get-Command earshot -ErrorAction SilentlyContinue)) {
+    $summary.Skipped += 'mcp earshot (earshot not on PATH; install it first, see the README sound-design section)'
+} else {
+    & claude mcp get earshot *> $null
+    if ($LASTEXITCODE -eq 0) {
+        $summary.Present += 'mcp earshot'
+    } else {
+        & claude mcp add --scope user earshot -e EARSHOT_THREADS=3 -- earshot mcp
+        if ($LASTEXITCODE -ne 0) { throw 'claude mcp add failed for earshot' }
+        $summary.Linked += 'mcp earshot'
+    }
+}
 # Remote MCP servers that authenticate with an API-key header. The header stores a
 # ${VAR} reference (single-quoted, so PowerShell does not expand it); Claude Code reads
 # the variable when it connects, so the key never lands in ~/.claude.json or this repo.

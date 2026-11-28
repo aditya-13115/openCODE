@@ -1,0 +1,30 @@
+[
+  {"query": "whoosh",            "type": "whoosh",   "describe": "a fast whoosh of air passing by",            "max_dur": 2.5, "take": 8},
+  {"query": "swoosh",            "type": "whoosh",   "describe": "a swoosh transition sound",                  "max_dur": 2.5, "take": 6},
+  {"query": "swish",             "type": "whoosh",   "describe": "a quick swish of a stick or cloth through air", "max_dur": 2.0, "take": 6},
+  {"query": "swipe transition",  "type": "whoosh",   "describe": "a short swipe transition",                   "max_dur": 2.0, "take": 5},
+
+  {"query": "impact",            "type": "impact",   "describe": "a heavy impact hit",                         "max_dur": 4.0, "take": 8},
+  {"query": "thud",              "type": "impact",   "describe": "a dull low thud of something heavy landing", "max_dur": 3.0, "take": 6},
+  {"query": "boom",              "type": "impact",   "describe": "a deep cinematic boom",                      "max_dur": 6.0, "take": 6},
+  {"query": "punch hit",         "type": "impact",   "describe": "a punch hit",                                "max_dur": 2.0, "take": 5},
+
+  {"query": "riser",             "type": "riser",    "describe": "a rising swell that builds up tension",      "max_dur": 10.0, "min_dur": 1.0, "take": 8},
+  {"query": "reverse cymbal",    "type": "riser",    "describe": "a reversed cymbal swelling up",              "max_dur": 8.0, "min_dur": 0.8, "take": 6},
+  {"query": "swell",             "type": "riser",    "describe": "a swell rising in loudness",                 "max_dur": 10.0, "min_dur": 1.0, "take": 5},
+
+  {"query": "mouse click",       "type": "click",    "describe": "a computer mouse click",                     "max_dur": 1.0, "take": 6},
+  {"query": "button click",      "type": "click",    "describe": "a small plastic button click",               "max_dur": 1.0, "take": 6},
+  {"query": "switch toggle",     "type": "click",    "describe": "a light switch being flipped",               "max_dur": 1.5, "take": 5},
+  {"query": "keyboard typing",   "type": "typing",   "describe": "typing on a computer keyboard",              "max_dur": 20.0, "min_dur": 1.0, "take": 6},
+  {"query": "bubble pop",        "type": "pop",      "describe": "a small bubble pop",                         "max_dur": 1.0, "take": 6},
+  {"query": "pop",               "type": "pop",      "describe": "a short pop sound",                          "max_dur": 1.0, "take": 6},
+  {"query": "chime",             "type": "chime",    "describe": "a bright bell chime",                        "max_dur": 4.0, "take": 6},
+
+  {"query": "paper",             "type": "paper",    "describe": "paper being handled, a page turning or crumpling", "max_dur": 4.0, "take": 6},
+  {"query": "glass clink",       "type": "glass",    "describe": "a glass clinking",                           "max_dur": 3.0, "take": 5},
+  {"query": "foley cloth",       "type": "foley",    "describe": "cloth and fabric movement foley",            "max_dur": 4.0, "take": 5},
+  {"query": "object drop",       "type": "foley",    "describe": "a small object dropped on a table",          "max_dur": 3.0, "take": 5},
+  {"query": "room tone",         "type": "ambience", "describe": "a quiet steady room tone",                   "max_dur": 180.0, "min_dur": 10.0, "take": 5},
+  {"query": "wind ambience",     "type": "ambience", "describe": "soft steady wind ambience",                  "max_dur": 180.0, "min_dur": 10.0, "take": 5}
+]

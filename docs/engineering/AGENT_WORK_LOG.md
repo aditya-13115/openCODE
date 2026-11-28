@@ -299,3 +299,45 @@
 - **Errors:** None. A note I drafted said `mlflow-trace-analysis` has Python scripts; they are shell scripts, corrected before commit.
 - **Remaining risks / unverified behavior:** OpenCode has no CLI to list loaded skills, so its pickup of the 10 skills is inferred from the folder/name check, not observed. No mlflow skill was run (needs MLflow and a tracking server). Delete the scratchpad backup once satisfied.
 - **Outcome:** COMPLETE
+
+## [2026-11-28] Task: Install a sound-design toolchain (Real SFX, Earshot, Openverse) and build a CC0/CC-BY SFX library
+
+- **User request / acceptance criteria:** Install Clipwing `real-sfx` (Claude Code skill), Earshot (analysis: compare, timing, fit) and use the Openverse audio API to grow a CC0/CC-BY sound library; make all of it available in Claude Code, OpenCode and this repo. Library categories (user's choice): whooshes & transitions, impacts/hits/risers, UI/keys/pops, foley & ambience. Music track and video type are asked per project, not now (user's answer). Standing rules: ask for the music track before animating and time it to the beat; never describe a sound without an Earshot reading; deliver final MP4 + separate SFX WAV + cue report.
+- **Starting state:** `main` at `6a53bdd`, clean. No `python` on PATH (Store stub; WindowsApps precedes `AppData/Local/Python/bin`); uv 0.13.7 with CPython 3.11–3.14 managed; ffmpeg 9.0.2 full build; node 26. No uv tools installed. No `real-sfx`/`earshot`/`real-sound` skill anywhere.
+- **Investigation:** Cloned `Clipwing/skills` @ `edbefcb` and `Leonxlnx/earshot` @ `7a7f7c5` (depth 1) into the session scratchpad and read `real-sfx/SKILL.md`, `README.md`, `config.json`, `scripts/setup.py`, `scripts/listen.py`; Earshot `README.md`, `pyproject.toml`, `.claude-plugin/*`, `skills/earshot`, `skills/real-sound`. Real SFX writes `config.json`, `library_index.json`, `vendor/venv`, taste files into its own folder; `listen.py install --yes` downloads onnxruntime+numpy and yamnet.onnx (~45 MB). Earshot listening needs the `listen` extra (torch, transformers, librosa) plus CLAP + AST models (~1.1 GB download, pinned revisions).
+- **Decision (approval gate, asked 2026-11-28):** Install layout → user chose "One copy in openCODE": skills in `.agents/skills`, junctioned into `~/.claude/skills`, OpenCode reads the folder already; Earshot MCP added to both apps; generated files git-ignored; Python 3.12 via uv; library at `D:\Sounds\CC0-Library`.
+- **Plan:** Copy the 3 upstream skills into `.agents/skills` and junction them into Claude Code. Install Earshot as a pinned uv tool with the listening models. Add the `earshot` MCP server to both apps. Write a `video-sound-design` skill that holds the user's rules plus an Openverse fetcher and an Earshot vetting script. Build the library from CC0/CC-BY only. Update the docs.
+- **Changes made:**
+  - System: `uv python install 3.12 --default` (`python.exe` in `~/.local/bin`, replacing the Store stub on PATH). `uv tool install --python 3.12 "earshot[listen,mcp,measure,images] @ git+...@7a7f7c5"`. `earshot doctor --fetch` (CLAP + AST models in `~/.cache/earshot`).
+  - `.agents/skills/real-sfx` (Clipwing/skills @ `edbefcb`), `.agents/skills/earshot` and `.agents/skills/real-sound` (earshot @ `7a7f7c5`): copied unmodified. In real-sfx, ran `listen.py install --yes` (vendor/venv + yamnet.onnx). Its `config.json` now has library `cc0` and skips `_rejected` and `_incoming` (git-ignored).
+  - `.agents/skills/video-sound-design/` (new): `SKILL.md` (the user's rules + workflow), `library_plan.json`, `scripts/openverse_fetch.py` (stdlib; licences cc0/pdm/by only; 30 MB cap; manifest with attribution), `scripts/vet_with_earshot.py` (Earshot `match` with alternatives + `realness`; accept z >= 2.5, p_vs_alts >= 0.5, not code-synthesized; writes `catalog.csv`, `CREDITS.md`, `earshot_readings.jsonl`).
+  - `~/.claude/skills`: 4 junctions (`real-sfx`, `earshot`, `real-sound`, `video-sound-design`). `~/.claude.json`: `earshot` stdio MCP (user scope). `~/.config/opencode/opencode.jsonc`: `earshot` local MCP with timeouts (docs checked via Context7).
+  - Repo: `.gitignore` (real-sfx generated files), `opencode.jsonc.example` and `setup-claude-code.ps1` (earshot MCP), `generate-skills-doc.py` (MANUAL entries + source notes), regenerated `docs/SKILLS.md` (274 -> 278), `README.md` (sound-design section + upstream links), `links.txt`.
+  - Library `D:/Sounds/CC0-Library` (outside the repo): 166 candidates downloaded in 2 rounds (34 queries). 98 accepted, 68 rejected (kept in `_rejected/` with readings).
+  - Memory: `video-sound-design-rules`, `sound-toolchain-install`.
+- **Checks run:**
+  - `python --version` -> 3.12.13 — PASS. `earshot doctor --load` — PASS, both models cached and loading, `problems: []`.
+  - `real-sfx setup.py check` — PASS (ffmpeg, node, python, uisfx ok; library cc0 with catalog; index 98). `listen.py tag-index` — PASS, 98 tagged.
+  - `search.py --role <r>` finds sounds in every role: whoosh 18, hit 15, click 15, typing 10, pop 9, riser 8, chime 8, paper 6, ambience 6, foley 5, glass 4.
+  - `claude mcp get earshot` — PASS, Connected. Claude Code session lists the 4 skills — PASS.
+  - `opencode debug config` resolves `earshot` and the skills paths — PASS. `opencode mcp list` — FAIL for every server, pre-existing (ERR-007).
+  - PowerShell parser on `setup-claude-code.ps1` — 0 errors. Both OpenCode configs parse as JSON. `git diff --check` — clean.
+- **Errors:** ERR-005 (Openverse category filter), ERR-006 (my `claude mcp add` arg order, fixed), ERR-007 (`opencode mcp list`, open, pre-existing).
+- **Remaining risks / unverified behavior:**
+  - No video was made yet: music and video type are chosen per project (user's answer), so the real-sfx mix pipeline (`mix.py`, `critique.py`) has not run end to end here.
+  - Earshot readings are model verdicts, not human listening. Library files are 128 kbps MP3 previews.
+  - Clipwing/skills has no licence file. The real-sfx (1240) and earshot (1327) descriptions exceed 1024 characters, so Claude Code lists real-sfx by its heading.
+  - `setup-claude-code.ps1` was edited, not re-run.
+  - Nothing committed or pushed.
+- **Outcome:** COMPLETE (setup + library). The first video waits on the user's music and use-case choice.
+
+## [2026-11-29] Task: Update the repo docs for the sound-design tools and push
+
+- **User request / acceptance criteria:** "push to the github and update all docs in that repo too".
+- **Starting state:** `main` = `origin/main` at `6a53bdd`, with the uncommitted sound-design changes from the previous entry.
+- **Changes made:**
+  - `README.md` — a pointer to `video-sound-design` under "What's included"; `earshot` in the MCP mapping table and the verify block; a note that the sound library and the models live outside the repo; three troubleshooting rows (Store `python` stub, slow first Earshot call, real-sfx not finding the library); a licensing note (Clipwing has no licence file; CC BY credits).
+  - Fixed two backspace characters that a Python string escape (`\b` in `scripts\build_index.py` and `.local\bin`) put into README; checked that no control characters remain.
+- **Checks run:** `git add -A --dry-run` — 102 files, ~1.9 MB, nothing over 1 MB; no venv, models, node_modules, config.json, index or taste files. Secret-pattern scan over the staged files — none found. `git diff --check` — clean.
+- **Errors:** None new (ERR-007 still open).
+- **Outcome:** COMPLETE once pushed (commit below).

@@ -20,6 +20,9 @@ https://github.com/pbakaus/impeccable
 https://github.com/Nutlope/hallmark
 https://github.com/google-labs-code/stitch-skills
 https://github.com/viettranx/3dviz-pro-max
+https://github.com/Clipwing/skills
+https://github.com/Leonxlnx/earshot
+https://github.com/WordPress/openverse
 
 UI libraries and tools (documented in .agents/skills/ui-libraries-start-here, not installed):
 

@@ -44,3 +44,18 @@ Thumbs.db
 /anthropic-skills/
 /mlflow-skills/
 /openagents-repo/
+
+# real-sfx skill: machine-specific config, sound index, models, venv and personal taste data it writes into its own folder.
+# config.example.json stays tracked; `python scripts/setup.py init ...` recreates config.json. uisfx (vendor/node_modules)
+# is already ignored above and reinstalls with `setup.py init --uisfx`.
+/.agents/skills/real-sfx/config.json
+/.agents/skills/real-sfx/library_index.json
+/.agents/skills/real-sfx/library_embeddings.*
+/.agents/skills/real-sfx/ambience_steady.json
+/.agents/skills/real-sfx/kind_map.json
+/.agents/skills/real-sfx/taste.json
+/.agents/skills/real-sfx/taste_ratings.json
+/.agents/skills/real-sfx/listening_log.json
+/.agents/skills/real-sfx/styles/
+/.agents/skills/real-sfx/vendor/venv/
+/.agents/skills/real-sfx/vendor/models/

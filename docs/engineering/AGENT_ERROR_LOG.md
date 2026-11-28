@@ -47,3 +47,36 @@ No errors recorded yet. The first task (2026-10-26, Claude Code config mirror) e
 - **Resolution:** Re-cloned into a new folder with `core.longpaths=true`, `--filter=blob:none --sparse` and `sparse-checkout set skills`. The install itself used `npx skills add`, which succeeded.
 - **Verification:** Sparse clone has `skills/3dviz-pro-max/SKILL.md`; `diff -rq` against the installed copy shows no differences.
 - **Status:** RESOLVED
+
+## [2026-11-28] ERR-005: Openverse `category=sound_effect` returns no results
+
+- **Context:** Probing `https://api.openverse.org/v1/audio/?q=whoosh&license=cc0,by&category=sound_effect` before writing `video-sound-design/scripts/openverse_fetch.py`.
+- **Expected:** Sound-effect results.
+- **Observed:** HTTP 200, `result_count: 0`. Without `category`, the same query returns 240 (all Freesound, `category: null`). `category=music` is empty too.
+- **Classification:** EXTERNAL-SERVICE
+- **Root cause:** The `category` field is null on the indexed audio records, so filtering on it matches nothing (from the responses; not confirmed upstream).
+- **Resolution:** The fetcher searches by words only; the skill documents the quirk.
+- **Verification:** The dry run and 2 download rounds found 166 candidates across 34 queries.
+- **Status:** MITIGATED
+
+## [2026-11-28] ERR-006: `claude mcp add` rejected the server name after `-e`
+
+- **Context:** `claude mcp add --scope user -e EARSHOT_THREADS=3 earshot -- earshot mcp`.
+- **Expected:** The server is added.
+- **Observed:** `Invalid environment variable format: earshot` (the variadic `-e` consumed the name).
+- **Classification:** INTRODUCED (wrong argument order in my command)
+- **Root cause:** `-e` takes several values, so the name must come before it.
+- **Resolution:** `claude mcp add --scope user earshot -e EARSHOT_THREADS=3 -- earshot mcp`; `setup-claude-code.ps1` uses the same order.
+- **Verification:** `claude mcp get earshot` shows Connected, stdio, `EARSHOT_THREADS=3`.
+- **Status:** RESOLVED
+
+## [2026-11-28] ERR-007: `opencode mcp list` says "No MCP servers configured"
+
+- **Context:** Verifying the new `earshot` entry in `~/.config/opencode/opencode.jsonc` with OpenCode v2.2.6.
+- **Expected:** The configured servers listed.
+- **Observed:** "No MCP servers configured", for all seven servers, including the six that were there before this task. `opencode debug config` resolves all seven from `opencode.jsonc` (`skill-issue, context7, figma, chrome-devtools, earshot, huggingface, stitch`). A separate `C:\Users\adity\opencode.json` defines `skill-issue` as well.
+- **Classification:** PRE-EXISTING
+- **Root cause:** Not confirmed. Possibly `mcp list` in v2 reports only a running server's connections, or reads a different scope.
+- **Resolution:** None applied (outside this task). Check in an OpenCode session that the `earshot` tools appear.
+- **Verification:** Only the config resolution was observed; an OpenCode session using the earshot tools was not.
+- **Status:** OPEN
