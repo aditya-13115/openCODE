@@ -80,3 +80,25 @@ No errors recorded yet. The first task (2026-10-26, Claude Code config mirror) e
 - **Resolution:** None applied (outside this task). Check in an OpenCode session that the `earshot` tools appear.
 - **Verification:** Only the config resolution was observed; an OpenCode session using the earshot tools was not.
 - **Status:** OPEN
+
+## [2026-12-02] ERR-008: OpenCode 2.x silently dropped 3 primary agents and 7 subagents
+
+- **Context:** `opencode debug agents` (v2.2.6) while making OpenCode ask before changes like Claude Code.
+- **Expected:** every agent in `~/.config/opencode/agents` loads (openagent, opencoder, codebase-agent, `subagents/code/*`, `subagents/core/*`).
+- **Observed:** 15 agents listed; those 10 missing. The log only warned "ignored unsupported agent fields ... temperature, tools" for the three primaries.
+- **Classification:** PRE-EXISTING
+- **Root cause:** a file with a `permissions:` key is read as V2, which needs a list of action/resource/effect rules; the OpenAgents files use the V1 map style under that key, so they fail to decode and are skipped. Separately, a V1 `tools: edit: true` (system-builder) is translated into an agent-level `edit * allow`, which beats a global ask.
+- **Resolution:** `convert-agents-v2.ps1` (new) writes a V2 list: false tools -> deny, old shell/edit maps -> rules (catch-all first), agent "allow" for shell/edit -> "ask"; `tools:`/`temperature:` kept for setup-claude-code.ps1. Applied to the installed copies (backup `~/.config/opencode/backups/agents-v2-20261202-144411`) and called by `setup-opencode.ps1` after copying.
+- **Verification:** `opencode debug agents` lists 25 agents; a second converter run changes 0 files; agent bodies byte-identical, CRLF kept.
+- **Status:** RESOLVED
+
+## [2026-12-02] ERR-009: Global ask rules loosened built-in agents' own limits (caught before use)
+
+- **Context:** first version of the global `permissions` policy in `opencode.jsonc`, checked with `opencode debug agents` and a port of OpenCode's `match()` with last-match-wins.
+- **Expected:** built-in limits unchanged (plan edits only its plan files; explore never edits or uses acting MCP tools; title/summary use no tools).
+- **Observed:** plan `edit src/app.py` = ask (was deny); explore edit = ask and Figma = ask (were deny). My first override then set `compaction` to deny-all, which it never was.
+- **Classification:** INTRODUCED
+- **Root cause:** OpenCode orders rules base -> built-in agent defaults -> global config -> agent config (seen in the debug output), so a global rule overrides a built-in agent's default.
+- **Resolution:** `agents.explore/plan/title/summary.permissions` restate their limits; compaction left on the global policy.
+- **Verification:** matrix of 16 cases x 10 agents: built-in agents only got stricter (allow -> ask); title/summary unchanged; plan dir edit still allowed.
+- **Status:** RESOLVED

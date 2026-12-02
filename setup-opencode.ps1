@@ -87,6 +87,10 @@ foreach ($item in $sourceMap) {
     Copy-Item -Path (Join-Path $item.Source '*') -Destination $destination -Recurse -Force
 }
 
+# OpenCode 2.x drops agent files whose `permissions:` is an old-style map, and turns an old
+# `tools: edit: true` into an allow that beats the global ask. Rewrite them (see convert-agents-v2.ps1).
+& (Join-Path $workspace 'convert-agents-v2.ps1') -AgentsDir (Join-Path $globalConfig 'agents')
+
 # In the global OpenAgent, references to .opencode/context are intended to resolve
 # to the globally-installed context standards. Leave system-builder and commands
 # unchanged because those also discuss creating/validating project-local contexts.

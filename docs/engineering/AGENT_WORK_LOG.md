@@ -360,3 +360,22 @@
 - **Errors:** None encountered.
 - **Remaining risks / unverified behavior:** the rule is an instruction, not an automation: each session must follow AGENTS.md section 14 for the file to grow. Repository visibility was not checked (`gh` not installed); the skill holds no secrets or customer/people names, but it names the user's project folders.
 - **Outcome:** COMPLETE once pushed.
+
+## [2026-12-02] Task: OpenCode works like Claude Code: same harness, asks before changes
+
+- **User request:** "make sure opencode also works like claude code and same harness is used but ... no guardrails ... like i can ask it to do anything ... but for changing the files and all it shall ask for permission". Decisions (asked first): shell = ask for all but read-only commands; acting MCP tools ask; fix the dropped agents and the setup script; delete the empty report doc.
+- **Starting state:** `main` = `origin/main` at `f1c5e1a`, clean. OpenCode v2.2.6 with no `permissions` (2.x default: everything allowed, only `.env` reads ask). Same AGENTS.md, skills, 7 MCP servers and Superpowers as Claude Code. Claude Code settings: no permission rules or hooks; attribution off. OpenCode models seen in its log: `opencode/muse-spark-1.2-contributor-free`, `huggingface/zai-org/GLM-5.3-Flash`.
+- **Changes made:**
+  - `~/.config/opencode/opencode.jsonc` + `opencode.jsonc.example`: global `permissions` (edit ask; external_directory ask; shell ask + ~100 read-only allows + re-ask for `>`, `find -delete/-exec/-ok/-fprint/-fls`, `rg --pre`, `git --output`; figma/stitch/chrome-devtools/huggingface/earshot MCP ask) and `agents` overrides for explore, plan, title, summary (ERR-009).
+  - `convert-agents-v2.ps1` (new) + `setup-opencode.ps1` call; 11 installed agent files converted (ERR-008).
+  - `AGENTS.md` (both copies): rule 10, no AI attribution (it was only in CLAUDE.md, so OpenCode never saw it).
+  - `README.md`: "Permissions: ask before changing anything" under the template section.
+  - Deleted the empty "what was done and optimised" doc (user's choice).
+- **Checks run:**
+  - `opencode debug config` exit 0; `opencode debug agents` 25 agents (was 15) — PASS.
+  - Permission matrix (OpenCode's `match()` ported, last-match-wins over each agent's debug rules): build/general/OpenAgents — edits ask, `git status`/`ls`/`Get-ChildItem` allow, `git push`/`rm`/`npm run build`/`cat a > b` ask, outside paths ask, Figma ask, context7/skills/webfetch allow, `.env` read ask; OpenAgents `.env` edit and `sudo` deny; plan/explore/title/summary keep their limits — PASS.
+  - PowerShell parser: setup-opencode.ps1, convert-agents-v2.ps1, setup-claude-code.ps1 — 0 errors. Converter re-run: 0 files. `cmp` AGENTS.md copies — identical.
+  - A live OpenCode session showing a permission prompt — NOT RUN (it would spend model calls and could edit files); the user should try one edit and one `git push` in OpenCode.
+- **Errors:** ERR-008 (pre-existing, resolved), ERR-009 (introduced, resolved before use).
+- **Remaining risks:** the read-only allowlist is pattern-based (e.g. `git log 2>&1` asks because of `>`; a tool with an unusual writing flag could pass). Model refusals are the model's, not OpenCode's. Not committed or pushed.
+- **Outcome:** COMPLETE (local); push waits for the user.

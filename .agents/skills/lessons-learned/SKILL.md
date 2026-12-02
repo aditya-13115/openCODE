@@ -188,6 +188,13 @@ Rules for the entry:
 - **After a push, watch both services' deploys to `live`, then check the start-up logs and confirm with one read-only live check.** _curation 2026-12-02_
 - **Zero-downtime deploys overlap old and new instances.** Jobs need leases (see Background jobs). _curation ERR-042_
 
+## Agent harnesses (Claude Code and OpenCode)
+
+- **OpenCode 2.x allows every action by default, edits and shell included.** Give it a global `permissions` list like Claude Code's default mode: edit ask, shell ask with read-only allows (then ask again for `>`, `find -delete/-exec`, `rg --pre`), `external_directory` ask, acting MCP tools ask. Check with `opencode debug agents`. _opencode ERR-008/009_
+- **OpenCode applies global rules after a built-in agent's own rules** (base → built-in → global → agent config). Restate built-in limits (plan edits only its plan files, explore never edits, title/summary use no tools) under `agents.<id>.permissions`. _opencode ERR-009_
+- **An agent file with `permissions:` in the old map style is silently dropped, and an old `tools: edit: true` becomes an allow that beats the global ask.** Convert with `convert-agents-v2.ps1`, which keeps `tools:` for the Claude Code mirror. _opencode ERR-008_
+- **Shared rules belong in `AGENTS.md`, not only in `CLAUDE.md`.** OpenCode reads only `AGENTS.md`, so a rule kept in `CLAUDE.md` alone (e.g. no AI attribution) never reached it. _opencode 2026-12-02_
+
 ## Windows tooling and the agent's own environment
 
 - **Never overwrite an existing file with a shell heredoc or redirect.** Use Edit/Write. Put long scripts in a file when shell quoting gets hard. _eac ERR-001_

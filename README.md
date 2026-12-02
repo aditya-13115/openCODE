@@ -311,6 +311,20 @@ What each entry does:
 | `{env:OPENCODE_WORKSPACE}/mlflow-skills` | Skill source | Skill folders from the local MLflow repository clone. |
 | `{env:OPENCODE_WORKSPACE}/anthropic-skills/skills` | Skill source | Skills from the local Anthropic repository clone. Review upstream terms before redistributing content. |
 
+#### Permissions: ask before changing anything (same as Claude Code)
+
+OpenCode 2.x allows every action by default, including file edits and shell commands. The template's `permissions` list makes it work like Claude Code's default mode. Nothing is blocked; changes ask first:
+
+| Action | Effect |
+|---|---|
+| File edits (`edit`, `write`, `patch`) | Ask |
+| Shell commands | Ask, except read-only ones (`git status/diff/log/show`, `ls`, `cat`, `grep`, `rg`, `find`, `Get-ChildItem`, `Get-Content`, version checks, ...). A redirect (`>`), `find -delete/-exec` or `rg --pre` asks again |
+| Paths outside the project (`external_directory`) | Ask |
+| MCP tools that act: Figma, Stitch, Chrome DevTools, Hugging Face, Earshot | Ask. Docs tools (context7, skill-issue) run freely |
+| Reading, searching, web fetch and search, skills | Allowed. Reading `.env` files asks (OpenCode's default) |
+
+In the prompt, choose *always* to stop OpenCode asking for that command pattern in the project. Agents add their own limits on top: the OpenAgents agents never edit `.env`, keys or `.git`, and never run `sudo`; `plan` edits only its plan files; `explore` never edits. OpenCode applies the global rules after a built-in agent's own, so the template restates those limits under `agents`. `convert-agents-v2.ps1` (run by `setup-opencode.ps1`) rewrites OpenAgents files that OpenCode 2.x would otherwise drop or let skip the asks.
+
 The setup script stores `OPENCODE_WORKSPACE` with forward slashes (for example, `D:/Dev/openCODE`) to avoid Windows backslash-escaping problems during environment-variable substitution in the JSONC file.
 
 ### B. Active global configuration — loaded by OpenCode

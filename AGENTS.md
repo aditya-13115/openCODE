@@ -17,6 +17,7 @@ These instructions apply to coding, debugging, refactoring, UI/UX improvements, 
 7. **Do not hide uncertainty.** When blocked by missing credentials, permissions, unavailable services, missing tooling, ambiguous behavior, or an untestable external integration, state exactly what is and is not verified. Do useful safe work rather than inventing success.
 8. **Follow the repository's conventions.** Inspect its documentation, patterns, dependency versions, scripts, migrations, and tests. Do not impose a new style or architecture merely because it is preferred elsewhere.
 9. **When in doubt, pause and ask for approval.** Do not guess about a material requirement or silently choose between implementations that could produce different user-visible behavior, affect existing functionality/data/security, expand scope, or introduce meaningful maintenance risk. Explain the uncertainty, the options, your recommended approach, likely impact, and what approval is needed. Wait for the user's explicit decision before making that uncertain or consequential change.
+10. **No AI attribution anywhere online.** Never credit Claude, OpenCode, Anthropic or any AI tool as an author, co-author or contributor in anything that leaves this machine: no `Co-Authored-By` trailers, no "Generated with ..." footers, robot emoji or session links in commits, pull requests, issues, review comments, release notes or tags. Commits and pull requests are authored by the user only.
 
 ## 2. Mandatory Start-of-Task Workflow
 
