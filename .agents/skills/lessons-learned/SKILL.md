@@ -66,12 +66,13 @@ Rules for the entry:
 
 ### Components and conventions
 
-- **One themed dropdown for the whole app, never native `<select>`.** It's a listbox with `aria-activedescendant`, arrows/Home/End/Enter/Space/Escape and type-to-jump. The list is portalled to the open `<dialog>` (or `body`) with fixed positioning, flips up near the bottom of the screen, and is as wide as its button. Invisible copies of every option size the button to the longest option, so options stay on one line. Escape closes only the list. _curation 2026-12-01 (17 selects replaced)_
+- **Each dropdown's open list is exactly as wide as its own button, and each button is sized to its own longest option (invisible copies of every option inside the button), so nothing is cut.** Buttons differ from dropdown to dropdown; the owner does NOT want one size for all (a forced 240 px for every dropdown was rejected). Do it in the shared trigger/list (`sizeTo` labels; list width = the trigger-width variable), and verify by opening every dropdown on every page and comparing list width to its button: checking only closed buttons missed lists that grew to fit their options. Getting this wrong frustrated the owner three times. _radar 2026-12-03_
+- **One themed dropdown for the whole app, never native `<select>`.** It's a listbox with `aria-activedescendant`, arrows/Home/End/Enter/Space/Escape and type-to-jump. The list is portalled to the open `<dialog>` (or `body`) with fixed positioning, flips up near the bottom of the screen, is exactly as wide as its button, and keeps options on one line. Escape closes only the list. With Radix Select, set `position="popper"` (the shadcn default `item-aligned` lays the list over the button and never flips), `min-w-(--radix-select-trigger-width) w-max` and `whitespace-nowrap` items; give selects, ⋯ menus and the command palette one shared surface/item style. _curation 2026-12-01 (17 selects replaced), radar 2026-12-03_
 - **Native/base-select dropdowns are fragile.** In Chromium, `appearance: base-select` can look right in computed styles while rendering wrong (check by screenshot). A later `background:` shorthand wipes the arrow image, and the default `position-try-order` opens lists upward. _campaigns ERR-020/021/022_
-- **Descriptions go in an ⓘ tip (hover, focus and tap), not in body text.** Tips get their own text style (body font, small size, normal weight and spacing), or they inherit the heading's font. Hidden tips are `display: none`, and visible ones are clamped to the screen. _curation 2026-12-01, ERR-031_
+- **Descriptions go in an ⓘ tip (hover, focus and tap), not in body text.** Tips get their own text style (body font, small size, normal weight and spacing), or they inherit the heading's font. Hidden tips are `display: none`, and visible ones are clamped to the screen. Radix `Tooltip` never opens on touch: control `open` and toggle it on click (checked on iPhone emulation). _curation 2026-12-01, ERR-031, radar 2026-12-02_
 - **Use one type scale.** Collapse ad-hoc font sizes into a token scale; there were 23 sizes before. _curation 2026-12-01_
-- **Theme: one button that cycles; save only an explicit pick; otherwise follow `prefers-color-scheme` live.** Saving on mount pinned the system theme forever; bump the storage key when fixing it. _curation ERR-029_
-- **Collapsible sidebar: CSS hides the labels, the markup keeps them, and the content column moves in one step.** Animating the content's margin re-laid out the page every frame and stuttered charts. Removing the text in JSX broke the mobile drawer. _campaigns ERR-012, eac ERR-027_
+- **Theme: one button that cycles; save only an explicit pick; otherwise follow `prefers-color-scheme` live.** Saving on mount pinned the system theme forever; bump the storage key when fixing it. Some owners want Light/Dark only (no System choice): the first visit still follows the device until they pick, and the browser bar colour (`theme-color`) follows the pick, not the device. _curation ERR-029, radar 2026-12-03_
+- **Collapsible sidebar: CSS hides the labels, the markup keeps them, and the content column moves in one step by default.** Animating the content's margin re-laid out the page every frame and stuttered charts. Removing the text in JSX broke the mobile drawer. If the owner wants the page to spring with the menu, give the column the rail's exact curve and duration (they move together, no gap) and measure frames first: on radar's densest table the worst frame was 14 ms. _campaigns ERR-012, eac ERR-027, radar 2026-12-03_
 - **The chosen sidebar motion is a spring plus a peek.** It's a CSS `linear()` spring (~5% overshoot, settles in ~620 ms) with labels fading. Peek opens on hover over the rail (gated by `(hover: hover) and (pointer: fine)`, 180 ms delay), on keyboard focus, or on tap on iPad. _curation 2026-12-02_
 - **A scroller with `overflow-y: auto` also scrolls sideways.** Set `overflow-x: hidden` where content animates wider (the spring overshoot flashed a horizontal scrollbar). _curation 2026-12-02_
 - **Sticky table columns can make the whole page scroll sideways: put `contain: paint` on the scroller.** _curation ERR-031_
@@ -80,6 +81,7 @@ Rules for the entry:
 - **Broken images fall back to initials with `alt=""`** (the image is decorative), so alt text can't spill over the layout. _curation ERR-004_
 - **Long unbroken text in table cells: `white-space: normal` plus `overflow-wrap: anywhere` (or `break-all`) with min/max widths.** A shared `nowrap` cell pushed buttons off-screen. _radar ERR-038/039, curation 2026-12-02_
 - **An async error gets its own state,** or a later load's `setError('')` wipes it before it shows. _curation ERR-002_
+- **The API client turns every error body into readable text.** FastAPI 422 `detail` is a list (show "field: msg", never "[object Object]"), and a non-JSON body (a proxy's HTML page) becomes an error with its status, not a raw parse error. _radar ERR-045_
 - **Give controls explicit accessible names** when visible text runs together ("RetryFAILED1"). _eac ERR-026/033_
 - **Heavy visuals (WebGL scenes, chart libraries) are lazy-loaded; keep the main chunk small.** Respect reduced motion (show a still frame), pause when the tab is hidden, and show no private data before sign-in. _eac ERR-008, curation 2026-12-02_
 - **On a busy background, give the foreground its own ground layer** (e.g. a dark landmass under map dots, drawn once per layout). _curation 2026-12-02_
@@ -113,6 +115,7 @@ Rules for the entry:
 - **Big rankings run in batches (about 200) and reply with the top N; avoid quadratic scans** (use a sorted pool plus binary search). _curation ERR-038_
 - **Exports stream in batches, so memory stays flat at any size.** Guard cells against formula injection (`=`, `+`, `-`, `@`) and respect Excel's row limit. _curation ERR-040_
 - **Ordering always ends with a unique tie-break (`id`); put nulls last for "recent".** Without one, rows repeat or skip across pages. _curation ERR-039_
+- **A "recent jobs" list sorts by each job's latest activity (finished, started), not by when it was queued.** The worker runs the oldest-queued first, so after a mass import the newest-queued rows never changed and the app looked stuck while hundreds of jobs finished an hour. _curation ERR-048_
 - **Bulk imports: a sync `def` endpoint (thread pool), lookups in batches of 1,000, one commit, and a dry-run preview before confirming.** _curation ERR-026_
 - **Size the disk before a mass import, and cap stored media per item** (newest 10 thumbnails at 320×400, ~10 KB each). _curation 2026-12-02_
 - **Additive schema changes at startup: add columns with defaults, backfill once when a column is first added, and `CREATE INDEX IF NOT EXISTS`.** Never edit an applied migration. Keep checksummed migrations byte-stable (LF). _curation 2026-12-02, campaigns 2026-11-05_
@@ -125,9 +128,13 @@ Rules for the entry:
 - **`.env`: a blank value must mean unset, and with duplicate keys the last one wins.** Check for duplicates when a setting seems ignored. _radar ERR-020, eac ERR-045, curation ERR-032_
 - **FastAPI background tasks: commit rows before the background task reads them.** The request's commit happens after background tasks run. _campaigns ERR-007_
 - **A row that can't be decrypted is marked unavailable and logged; it doesn't fail the whole list with a 500.** _campaigns ERR-019_
+- **A write by id checks `rowcount` and answers 404 for a missing row, never 200 "ok".** Write the audit row after the update matched, or the log records actions on rows that don't exist. _radar ERR-041_
+- **When archiving pauses an item's members, block changes to the membership until it is restored.** Unlinking a paused member left it in no group and on no page. _radar ERR-042_
+- **An agent's read-only SQL tool must refuse functions, not only write keywords.** A read-only transaction still allows `set_config` (lifts its own timeout), `pg_sleep`, `pg_terminate_backend` on the app's own sessions, and `*_to_xml`, which runs SQL held in a string and hides blocked tables from the check. Match double-quoted names too. _radar ERR-048_
 - **SPA deep links: add every new client route to the server's fallback list, and test it.** _campaigns ERR-030_
 - **A resource whose URL stays the same when it changes (a logo) gets `Cache-Control: no-cache` plus an ETag.** _campaigns ERR-033_
 - **Validate token claims by type** (a non-numeric `exp` gave a 500 at sign-in). _obs ERR-7_
+- **A failed OAuth sign-in redirects to the sign-in page with a fixed code (`?auth_error=cancelled|expired|domain|google`), never a raw JSON error.** Handle Google's `?error=` (cancel), compare `state` as bytes (`secrets.compare_digest` raises on non-ASCII text: a 500), show only mapped messages, and drop the code from the URL. _radar ERR-049_
 - **WebSocket handlers always send an initial state message (even "nothing open"), tick state before checking it, and refuse unexpected frames without crashing.** _mela ERR-013/014/018_
 - **Work shared by many clients is built once per tick or group, not once per client.** 500 phones took 508 ms of every second. _mela ERR-019_
 
@@ -145,6 +152,8 @@ Rules for the entry:
 - **No live probes on a shared, rate-limited account while production is near the limit.** _curation ERR-043_
 - **Classify provider errors by code** (rate-limited, auth, permission, not-found, transient) before deciding to retry. Never retry rate-limit or auth errors blindly, or hide them as "not found". Honour `Retry-After`. _curation ERR-013, mela ERR-001_
 - **Bundle only fast, reliable requests.** A slow or sometimes-refused request goes alone, and a refused bundle re-asks each part alone. _curation ERR-044_
+- **A rate-limit throttle shared by threads must make them take turns** (a lock around throttle plus one request; retry sleeps outside it). Without it, parallel API requests left at the same instant. _radar ERR-044_
+- **A request a person waits on fails fast; background work keeps full retries.** No retry on 429, at most one short retry otherwise, then a short process-wide cooldown with "try again in about N min" while cached results still load. _radar ERR-044_
 - **Retry a group that failed with a transient error once, sequentially, after the batch.** _curation ERR-016_
 - **Paginate only while `paging.next` exists.** _curation ERR-014_
 - **Check account tier limits before bulk jobs.** Voyage without a payment method allows 3 requests a minute. _curation ERR-034_
@@ -167,7 +176,9 @@ Rules for the entry:
 - **Word % changes on negative numbers properly** ("loss narrowed", "swung to loss"), never as "profit +27%". _mela ERR-004_
 - **Don't re-adjust data the provider already adjusted** (stock splits): check the raw series first. _mela ERR-006_
 - **In replays and backtests, nothing shown may be dated on or before the window start** (no look-ahead). _mela ERR-007_
-- **Group by normalised aliases** (platform names), on import and on every read. _campaigns ERR-025_
+- **Embedding matches: measure on real data before switching on, and ignore very short texts.** With voyage-4-large (512 d), trend-to-YouTube-keyword matches were right at 0.7 or more and mostly wrong below 0.65; a 3-letter text matched "usa, live, jin" at 0.78. Nearest-label niche tagging agreed 94% with existing labels; its misses were person names in Indian scripts with no headlines. Fetch vectors before a DB transaction, not inside it. _radar 2026-12-02_
+- **Match across platforms by the entity's name and aliases, not only the item's own text.** 38% of Google trends were in Indian scripts while YouTube keywords were almost all Latin: exact text matched 2 of 146 topics, adding entity names 7. _radar ERR-047_
+- **Group by normalised aliases** (platform names), on import and on every read. Map each key to a list: a `{key(x): x}` dict keeps only the last variant, which broke grouping exactly when two variants appeared together. _campaigns ERR-025, radar ERR-043_
 - **Check what a headline statistic hides:** a median over many zeros reads 0 while the signals say otherwise. _eac ERR-061_
 - **Numbers an LLM writes are validated.** Send values with units (or pre-formatted), and reject totals the evidence doesn't support. _radar ERR-026_
 
@@ -177,7 +188,7 @@ Rules for the entry:
 - **`with TestClient(app)` runs startup and starts background workers.** Use it without `with` unless startup is needed, and wait for worker threads to stop between tests. _curation ERR-037/041_
 - **Clean state keyed by id in teardown** (SQLite reuses ids), and leave no queued job behind. _curation ERR-035/025_
 - **Assert the property, not an incidental count** (fetch counts before and after, not "exactly 1"). Fix tests by fixing what they check; never loosen or delete them. _eac ERR-034/066/051_
-- **Vitest:** with globals off, register `afterEach(cleanup)`; import `defineConfig` from `vitest/config`; jsdom's `Blob` has no `stream()`; canvas and rAF code stays inert in jsdom (cancel only a pending frame); preload lazy routes so a cold import doesn't hit the timeout. _eac ERR-024/025/047, radar ERR-011, campaigns ERR-009_
+- **Vitest:** with globals off, register `afterEach(cleanup)`; import `defineConfig` from `vitest/config`; jsdom's `Blob` has no `stream()`; canvas and rAF code stays inert in jsdom (cancel only a pending frame); preload lazy routes so a cold import doesn't hit the timeout; jsdom has no `ResizeObserver`, so stub it (`vi.stubGlobal`) in tests that open Radix tooltips or popovers. _eac ERR-024/025/047, radar ERR-011, campaigns ERR-009, radar 2026-12-02_
 - **Check that DB tests did not silently skip.** A green run can hide skipped tests. _eac 2026-11-04_
 - **Screenshots come from a production build (`vite build` + preview) and the viewport, not a full-page capture.** Full-page captures can catch charts mid-measure. _eac ERR-036, obs ERR-5_
 - **Read-only live checks run as a one-off job (`render jobs create`) inside `SET TRANSACTION READ ONLY`.** Never write to production without approval. _curation 2026-12-02_
