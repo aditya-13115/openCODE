@@ -341,3 +341,22 @@
 - **Checks run:** `git add -A --dry-run` — 102 files, ~1.9 MB, nothing over 1 MB; no venv, models, node_modules, config.json, index or taste files. Secret-pattern scan over the staged files — none found. `git diff --check` — clean.
 - **Errors:** None new (ERR-007 still open).
 - **Outcome:** COMPLETE once pushed (commit below).
+
+## [2026-12-02] Task: `lessons-learned` skill: fixes and decisions agreed with the user, across all projects
+
+- **User request / acceptance criteria:** "whatever you learnt or we both fixed make a skill file out of that and keep on updating this from all other sessions and projects too, only things we fixed and are on same page ... make that a global skill for both Claude Code and OpenCode and this repo ... and then git push too"; then "like the drop down menu things, ui ux fixes, modular backend ... each py file for each end points".
+- **Starting state:** `main` = `origin/main` at `7fed542`, clean.
+- **Investigation:** read the error logs of 9 projects under `D:/CODIN PLAYGROUND` (`Monk-E/creatorCurration_monkE`, `monkE-CampaignDashboard`, `Engagement Authenticity Calculator` (+ its `-observability` copy), `Keyword Radar`, `Market Mela`, `monke-observability`, `creator-insights-platform`, `ML-AI/RingWatch`) plus this repo's, the creatorCuration work log (dropdown, ⓘ tips, type scale, theme, phone/iPad, sidebar, sign-in decisions), Market Mela's one-file-per-endpoint layout (`api/routes/*.py`, 36 files; user rule of 2026-11-25), and the saved Claude feedback memories of those projects. Kept only RESOLVED entries and decisions the user approved; left out OPEN/MITIGATED-only items (RingWatch ERR-001/002, creator-insights ERR-001, Google Picker key) and anything with customer names, handles, IDs or secrets.
+- **Changes made:**
+  - `.agents/skills/lessons-learned/SKILL.md` (new, 207 lines): how to use and how to add a lesson (fixed + verified + user agreed; format; no secrets/names; Edit tool, LF), project tag table, and lessons by area: working with this user, code structure (one file per endpoint), UI/UX (themed dropdown, ⓘ tips, type scale, theme, sidebar spring + peek, CSS pitfalls, phones/iPads, React traps), backend/database/jobs, third-party APIs and rate limits (Meta, Google), data correctness, testing, Render deploys, Windows tooling.
+  - `AGENTS.md` and `~/.config/opencode/AGENTS.md` (kept identical): new section 14: read the skill before planning; add a lesson whenever a fix is verified and the user agrees; name added lessons in the final report; push openCODE only when asked. Claude Code reads it through the CLAUDE.md import.
+  - `~/.claude/skills/lessons-learned`: junction to the skill folder (Claude Code). OpenCode reads `.agents/skills` already.
+  - `README.md` (pointer under "What's included"), `generate-skills-doc.py` (MANUAL entry + source note), regenerated `docs/SKILLS.md` (278 -> 279 skills).
+- **Checks run:**
+  - Frontmatter: name `lessons-learned`, description 575 characters (< 1024), no `: ` inside; file LF only — PASS.
+  - Junction resolves to `SKILL.md` — PASS; this Claude Code session listed `lessons-learned` among its skills right after linking — PASS.
+  - `opencode debug config` resolves `D:/CODIN PLAYGROUND/openCODE/.agents/skills` (holds the skill) — PASS. A live OpenCode session listing it: NOT RUN (no CLI command lists skills).
+  - `cmp` of the two AGENTS.md copies — identical. `git diff --check` — see commit.
+- **Errors:** None encountered.
+- **Remaining risks / unverified behavior:** the rule is an instruction, not an automation: each session must follow AGENTS.md section 14 for the file to grow. Repository visibility was not checked (`gh` not installed); the skill holds no secrets or customer/people names, but it names the user's project folders.
+- **Outcome:** COMPLETE once pushed.

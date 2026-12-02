@@ -360,3 +360,13 @@ Do not guess these values. Discover them from the repository and document them i
 - **Known issues / environment prerequisites:** TODO — verify from docs and logs.
 
 **Important:** Replace confirmed `TODO` entries only after inspection. Do not invent commands, versions, directories, or environment requirements. If this file is being used across many projects, keep project-specific facts in a nested `AGENTS.md` instead of making assumptions here.
+
+---
+
+## 14. Lessons We Fixed Together (`lessons-learned` skill)
+
+The global `lessons-learned` skill (`D:/CODIN PLAYGROUND/openCODE/.agents/skills/lessons-learned/SKILL.md`) holds fixes, conventions and decisions already verified with this user across every project: UI/UX patterns, modular backends, APIs and rate limits, jobs, data, testing, deploys and Windows tooling.
+
+- **Read it first.** Before planning, building or reviewing code, UI, data, API, deploy or tooling work, load the skill and read its "Working with this user" and "Code structure" sections plus the sections for the areas you will touch. Do not repeat a mistake it already records.
+- **Keep it updated, in every session and project.** When a fix or decision is verified by an observed check and the user has agreed with it, add or sharpen the lesson in that file, following the rules at its top. Never add guesses, open issues, secrets, personal data, or customer or people's names.
+- **Report it.** Name the lessons you added in the final response. The file is live for Claude Code and OpenCode as soon as it is saved; commit and push the openCODE repository only when the user asks.

@@ -1,0 +1,207 @@
+---
+name: lessons-learned
+description: Fixes, conventions and decisions this user and the agent have verified and agreed on across all projects and sessions - UI/UX (themed dropdowns, hover descriptions, phone/iPad, sidebars, theming), modular backends (one file per endpoint), FastAPI/Postgres/SQLite, background jobs, third-party APIs and rate limits (Meta, Google, Apify), imports/exports, Render deploys, testing, and Windows tooling. Read it before planning, building or reviewing work in any of these areas so a fixed mistake is not repeated, and add to it whenever a new fix is verified and the user agrees.
+---
+
+# Lessons learned (fixed and agreed)
+
+Every entry here went wrong once (or was decided), was fixed, was checked by a real test, build, live check or screenshot, and the user agreed with the result. Nothing here is a guess or an open issue.
+
+## How to use it
+
+1. Read **Working with this user** and **Code structure** for every task. Then read the sections for the areas you will touch.
+2. Apply the rule. If the current project or the user says otherwise, they win; ask when it matters.
+3. A tag such as `curation ERR-044` points to the detailed entry in that project's `docs/engineering/AGENT_ERROR_LOG.md` (or `AGENT_WORK_LOG.md` when it names a date). Project tags:
+
+| Tag | Project folder (under `D:/CODIN PLAYGROUND`) |
+|---|---|
+| curation | `Monk-E/creatorCurration_monkE` |
+| campaigns | `Monk-E/monkE-CampaignDashboard` |
+| eac | `Monk-E/Engagement Authenticity Calculator` |
+| radar | `Monk-E/Keyword Radar` |
+| mela | `Monk-E/Market Mela` |
+| obs | `Monk-E/monke-observability` |
+| opencode | `openCODE` |
+
+## How to add a lesson (every session, every project)
+
+Add one only when all three hold:
+
+1. Something was fixed or decided in this session.
+2. The fix was proved by an observed check, not just edited.
+3. The user agreed: they approved the approach, chose the option, or confirmed it works. Leave out anything they have not seen or disputed.
+
+Rules for the entry:
+
+- Write it as `- **The rule, in one line.** Why: the failure it prevents. _tag ERR-id or date_`.
+- Put it in the matching section. If a lesson already covers it, sharpen that one instead of adding a duplicate. If a later fix proves a lesson wrong, correct or delete it.
+- Keep it general enough to help another project. Leave out file names, ports and IDs unless they change how future work is done.
+- Never add secrets, tokens, personal data, customer or brand names, creator handles, or people's names. Assume this repository can be read by others.
+- New project? Add its tag to the table.
+- Edit this file with the Edit tool (never a shell redirect) and keep its LF line endings. Keep it under about 400 lines; merge lessons when a section grows.
+- In the final report, say which lessons you added. The file is live for Claude Code (junction) and OpenCode as soon as it is saved. Commit and push the openCODE repository only when the user asks, with no AI attribution.
+
+## Working with this user (agreed)
+
+- **For any visible UI/UX change, show options first: a small lab page that renders 3-5 live variants with the app's real CSS, then build only the one the user picks.** Why: the user chooses the look; one guessed design gets redone. _curation 2026-12-01, 2026-12-02_
+- **Never delete or bulk-change user data automatically.** Show a reviewable list with the reason (e.g. the provider's message), a tick per row, "select page", "select all N", and a confirmation that names what goes and what it removes. _curation 2026-12-02 (Not on Meta list)_
+- **Phone and iPad fixes must not change laptops and desktops.** Scope them with `@media (pointer: coarse)` or touch-only code, and check the desktop is unchanged. _curation 2026-12-02_
+- **When a speed-up can lose data or let one failure take others down, explain it in plain words and let the user choose.** Example: bundling API requests ("if one fails, all fail"). _curation ERR-044_
+- **Declutter: show only what matters on the page and move explanations into hover/tap tips.** The user asked for less copy more than once. _curation 2026-12-01_
+- **Reports for the team: plain words, before → after with units, estimates marked as estimates, open items listed.** _curation 2026-12-02_
+- **Material for outsiders hides internal details by default** (costs, suppliers, scoring weights, failure reasons). Add a field only through an allowlist the user approved. _eac outsider reports 2026-11-06_
+- **Check a data source's terms before showing its data publicly.** Licence-limited data stays internal; rebuild public figures from primary sources. _mela 2026-11-25_
+- **Never run UI checks against a live system where viewing triggers paid or rate-limited work.** Use a throwaway backend (scratch SQLite, demo provider, provider keys blank, auth off), and stop and delete it afterwards. _campaigns 2026-11-05, curation 2026-12-02_
+- **Never restart or kill the user's own dev servers.** Use your own ports. _campaigns 2026-11-05_
+
+## Code structure (agreed)
+
+- **Backend: one Python file per API endpoint.** Put each endpoint in `api/routes/<endpoint>.py` with its own `APIRouter` and a docstring naming the method and path. Shared helpers (state, auth, `require_*`) go in `api/deps.py`, and `main.py` only builds the app and includes the routers from one list of module names. Why: the user wants problems easy to find and maintain. _mela 2026-11-25 (36 route files)_
+- **Frontend: small components and hooks, one job each.** Design tokens live in one tokens file; never hard-code colours in components. _mela 2026-11-25_
+- **Splitting an existing monolith is a refactor: ask first.** Do it with zero behaviour change, and prove it (no original line missing; the same build output). _campaigns 2026-10-26_
+- **Keep dependencies one-way between modules.** A circular import (`api.ts` ↔ `format.ts`) crashed a page in Vite. _curation ERR-019_
+- **Enforce safety rules in the shared pipeline, not inside one client.** Citation filtering placed in one LLM client was bypassed by the others. _eac ERR-005_
+
+## UI and UX
+
+### Components and conventions
+
+- **One themed dropdown for the whole app, never native `<select>`.** It's a listbox with `aria-activedescendant`, arrows/Home/End/Enter/Space/Escape and type-to-jump. The list is portalled to the open `<dialog>` (or `body`) with fixed positioning, flips up near the bottom of the screen, and is as wide as its button. Invisible copies of every option size the button to the longest option, so options stay on one line. Escape closes only the list. _curation 2026-12-01 (17 selects replaced)_
+- **Native/base-select dropdowns are fragile.** In Chromium, `appearance: base-select` can look right in computed styles while rendering wrong (check by screenshot). A later `background:` shorthand wipes the arrow image, and the default `position-try-order` opens lists upward. _campaigns ERR-020/021/022_
+- **Descriptions go in an ⓘ tip (hover, focus and tap), not in body text.** Tips get their own text style (body font, small size, normal weight and spacing), or they inherit the heading's font. Hidden tips are `display: none`, and visible ones are clamped to the screen. _curation 2026-12-01, ERR-031_
+- **Use one type scale.** Collapse ad-hoc font sizes into a token scale; there were 23 sizes before. _curation 2026-12-01_
+- **Theme: one button that cycles; save only an explicit pick; otherwise follow `prefers-color-scheme` live.** Saving on mount pinned the system theme forever; bump the storage key when fixing it. _curation ERR-029_
+- **Collapsible sidebar: CSS hides the labels, the markup keeps them, and the content column moves in one step.** Animating the content's margin re-laid out the page every frame and stuttered charts. Removing the text in JSX broke the mobile drawer. _campaigns ERR-012, eac ERR-027_
+- **The chosen sidebar motion is a spring plus a peek.** It's a CSS `linear()` spring (~5% overshoot, settles in ~620 ms) with labels fading. Peek opens on hover over the rail (gated by `(hover: hover) and (pointer: fine)`, 180 ms delay), on keyboard focus, or on tap on iPad. _curation 2026-12-02_
+- **A scroller with `overflow-y: auto` also scrolls sideways.** Set `overflow-x: hidden` where content animates wider (the spring overshoot flashed a horizontal scrollbar). _curation 2026-12-02_
+- **Sticky table columns can make the whole page scroll sideways: put `contain: paint` on the scroller.** _curation ERR-031_
+- **Absolutely positioned children escape scroll panes unless the pane is `position: relative`.** _eac ERR-028_
+- **Charts: measure width with ResizeObserver and keep a fixed height** so SVG text doesn't scale. Theme tokens can make a series invisible (shadcn neutral `--chart-1` is near-white). Build labels from a word map, not string suffixes ("dayly"). _curation 2026-12-02, radar ERR-009_
+- **Broken images fall back to initials with `alt=""`** (the image is decorative), so alt text can't spill over the layout. _curation ERR-004_
+- **Long unbroken text in table cells: `white-space: normal` plus `overflow-wrap: anywhere` (or `break-all`) with min/max widths.** A shared `nowrap` cell pushed buttons off-screen. _radar ERR-038/039, curation 2026-12-02_
+- **An async error gets its own state,** or a later load's `setError('')` wipes it before it shows. _curation ERR-002_
+- **Give controls explicit accessible names** when visible text runs together ("RetryFAILED1"). _eac ERR-026/033_
+- **Heavy visuals (WebGL scenes, chart libraries) are lazy-loaded; keep the main chunk small.** Respect reduced motion (show a still frame), pause when the tab is hidden, and show no private data before sign-in. _eac ERR-008, curation 2026-12-02_
+- **On a busy background, give the foreground its own ground layer** (e.g. a dark landmass under map dots, drawn once per layout). _curation 2026-12-02_
+
+### CSS pitfalls
+
+- **A later-loaded rule of equal specificity wins.** It showed mobile-only buttons on desktop and cut a column short; raise specificity or fix the load order. _curation ERR-003, campaigns ERR-031_
+- **Tailwind v4: unlayered CSS beats layered utilities.** Put element rules in `@layer base` and class rules in `@layer components`. Preflight's `margin: 0` breaks `<dialog>` centring; add `margin: auto`. _eac ERR-022/023_
+- **`display: flex; flex-direction: column` on a text container turns inline code into full-width rows.** Use block layout. In a column flexbox, `flex-basis` becomes a height. _curation ERR-030, campaigns ERR-005_
+- **Grids and forms on phones: use `minmax(0, 1fr)` tracks and `width: 100%; min-width: 0` inputs.** _eac ERR-015, mela ERR-011_
+- **A global `font-feature-settings: "tnum"` widens punctuation in some fonts.** _eac ERR-012_
+- **Print: reset dark-theme tokens under `@media print` and cover `html, body`.** _eac ERR-030/049_
+
+### Phones and iPads
+
+- **Back closes the top dialog, menu or search first** (history state per open layer), and otherwise goes back one page, never out of the site. _curation 2026-12-02_
+- **Touch polish: 44 px targets, 16 px inputs (so iOS doesn't zoom), bottom-sheet dialogs, safe-area padding, and data tables as cards (header text copied to `data-label`).** _curation 2026-12-01/02_
+- **PWA: serve the manifest as `manifest.json`.** A `.webmanifest` was served as octet-stream, which phones reject. In standalone mode, show an in-app back button. _curation 2026-12-02_
+- **Check phone widths with real device emulation, not a narrow headless window.** Headless Chrome lays out at 500 px or more and crops. Assert `document.documentElement.scrollWidth <= innerWidth`. _eac ERR-014_
+
+### React and DOM traps
+
+- **`useEffect` must not return a value.** `() => window.scrollTo(0, 0)` returns a Promise in current Chrome, and React called it as cleanup: blank app. _eac ERR-011_
+- **StrictMode runs effects twice.** Read a one-time OAuth code once per page load and share one exchange request. _curation ERR-024_
+- **`replaceChildren(null)` inserts the text "null".** Filter falsy children first. _mela ERR-003_
+- **When changing how a value renders, find every render site by usage, not by class-name pattern.** _campaigns ERR-029_
+
+## Backend, database and jobs
+
+- **Dashboards count and aggregate in SQL; never load all rows into Python.** Cache heavy summaries briefly (about 10 min) and skip a poll while the previous one is running. Loading every creator twice ran a 2 GB server out of memory. _curation ERR-036_
+- **Big rankings run in batches (about 200) and reply with the top N; avoid quadratic scans** (use a sorted pool plus binary search). _curation ERR-038_
+- **Exports stream in batches, so memory stays flat at any size.** Guard cells against formula injection (`=`, `+`, `-`, `@`) and respect Excel's row limit. _curation ERR-040_
+- **Ordering always ends with a unique tie-break (`id`); put nulls last for "recent".** Without one, rows repeat or skip across pages. _curation ERR-039_
+- **Bulk imports: a sync `def` endpoint (thread pool), lookups in batches of 1,000, one commit, and a dry-run preview before confirming.** _curation ERR-026_
+- **Size the disk before a mass import, and cap stored media per item** (newest 10 thumbnails at 320×400, ~10 KB each). _curation 2026-12-02_
+- **Additive schema changes at startup: add columns with defaults, backfill once when a column is first added, and `CREATE INDEX IF NOT EXISTS`.** Never edit an applied migration. Keep checksummed migrations byte-stable (LF). _curation 2026-12-02, campaigns 2026-11-05_
+- **Provider refreshes must not overwrite values the team set** (e.g. a niche set by hand or by an import). _curation 2026-12-01_
+- **Postgres-only functions need a test path:** e.g. `percentile_cont` in Postgres and the same median in Python on SQLite. _curation 2026-12-02_
+- **SQLite returns zone-less datetimes; the frontend treats zone-less values as UTC.** _curation ERR-018_
+- **Don't name columns with reserved words** (`window`, `returning`). _radar ERR-002, mela ERR-012_
+- **One upsert can't carry the same conflict key twice on Postgres** (CardinalityViolation). De-duplicate normalised keys first. _radar ERR-035_
+- **Store ISO strings, not `datetime`, in JSON columns. Alembic batch ops use `recreate='auto'`.** _radar ERR-028/024_
+- **`.env`: a blank value must mean unset, and with duplicate keys the last one wins.** Check for duplicates when a setting seems ignored. _radar ERR-020, eac ERR-045, curation ERR-032_
+- **FastAPI background tasks: commit rows before the background task reads them.** The request's commit happens after background tasks run. _campaigns ERR-007_
+- **A row that can't be decrypted is marked unavailable and logged; it doesn't fail the whole list with a 500.** _campaigns ERR-019_
+- **SPA deep links: add every new client route to the server's fallback list, and test it.** _campaigns ERR-030_
+- **A resource whose URL stays the same when it changes (a logo) gets `Cache-Control: no-cache` plus an ETag.** _campaigns ERR-033_
+- **Validate token claims by type** (a non-numeric `exp` gave a 500 at sign-in). _obs ERR-7_
+- **WebSocket handlers always send an initial state message (even "nothing open"), tick state before checking it, and refuse unexpected frames without crashing.** _mela ERR-013/014/018_
+- **Work shared by many clients is built once per tick or group, not once per client.** 500 phones took 508 ms of every second. _mela ERR-019_
+
+### Background jobs and workers
+
+- **At startup, requeue only jobs whose lease ran out (30 min), not every "running" job.** In a zero-downtime deploy the old instance is still finishing them. Repeat the sweep every few minutes. _curation ERR-042_
+- **Cancelled or killed work is recorded (a shielded write, then re-raise).** A sweeper fails stalled rows and re-queues rows missing from the queue on two sweeps in a row. _eac ERR-031/059_
+- **Cancel paid external runs when your job is cancelled, and reserve budget per batch, not per job.** _eac ERR-032, campaigns ERR-018_
+- **When promoting a queued job, change its lane/type as well as its priority**, or filters that block its old type keep it waiting. _curation ERR-033_
+
+## Third-party APIs and rate limits
+
+- **Pace background calls under the shared quota and adapt to the provider's usage reading.** Start at ~90% of the hourly allowance, go up gently when usage is low, cut at 75% and halve at 90% or after a block, within a floor and a ceiling. Background work only, so people and tests keep headroom. Unpaced, 8 workers kept tripping the limit. _curation ERR-043/045, 2026-12-02_
+- **Size refresh schedules against the daily allowance** (requests per item × items ÷ days). Spread them over halves (S1/S2 by `id % 2`), alternate light and full refreshes, and aim for about half the allowance. _curation 2026-12-02_
+- **No live probes on a shared, rate-limited account while production is near the limit.** _curation ERR-043_
+- **Classify provider errors by code** (rate-limited, auth, permission, not-found, transient) before deciding to retry. Never retry rate-limit or auth errors blindly, or hide them as "not found". Honour `Retry-After`. _curation ERR-013, mela ERR-001_
+- **Bundle only fast, reliable requests.** A slow or sometimes-refused request goes alone, and a refused bundle re-asks each part alone. _curation ERR-044_
+- **Retry a group that failed with a transient error once, sequentially, after the batch.** _curation ERR-016_
+- **Paginate only while `paging.next` exists.** _curation ERR-014_
+- **Check account tier limits before bulk jobs.** Voyage without a payment method allows 3 requests a minute. _curation ERR-034_
+
+### Meta (Instagram/Facebook) specifics
+
+- **One `insights` field per request:** Meta silently drops a second one. _curation 2026-12-02 finding_
+- **Audience breakdowns accept only `this_month`.** They arrive as an object with `results[].dimension_value` and `percentage`; parse the live shape and keep the old ones. _curation ERR-010/012_
+- **"Please reduce the amount of data": split heavy fields into separate optional requests and don't repeat profile fields.** _curation ERR-011_
+- **Read likes, comments and shares from `insights.metrics(...)`**; the plain fields can be 0. _curation ERR-015_
+- **Code 210 "User not visible" is Meta's answer about that creator, not a fault.** Count repeats, take the creator off the schedule after 2 in a row, reset the count on success, and list them for the team to delete. _curation ERR-005, 2026-12-02_
+- **Instagram discovery returns `onboarded_status` as a boolean; convert it the same way the backend does before sending it on.** _curation ERR-006_
+
+### Google
+
+- **Trends scales each request to its largest term,** so keep a large anchor out of requests for small keywords. No-data buckets mean below Google's threshold (treat them as about 0). Require at least 50% data coverage before reporting a % change. Turn `includeLowSearchVolumeGeos` off for cities. _radar ERR-006/007/008/017_
+
+## Data correctness and reporting
+
+- **Word % changes on negative numbers properly** ("loss narrowed", "swung to loss"), never as "profit +27%". _mela ERR-004_
+- **Don't re-adjust data the provider already adjusted** (stock splits): check the raw series first. _mela ERR-006_
+- **In replays and backtests, nothing shown may be dated on or before the window start** (no look-ahead). _mela ERR-007_
+- **Group by normalised aliases** (platform names), on import and on every read. _campaigns ERR-025_
+- **Check what a headline statistic hides:** a median over many zeros reads 0 while the signals say otherwise. _eac ERR-061_
+- **Numbers an LLM writes are validated.** Send values with units (or pre-formatted), and reject totals the evidence doesn't support. _radar ERR-026_
+
+## Testing
+
+- **Tests never read the developer's real `.env` or saved tokens.** Patch the settings or override the variables. _curation ERR-001, campaigns 2026-11-05_
+- **`with TestClient(app)` runs startup and starts background workers.** Use it without `with` unless startup is needed, and wait for worker threads to stop between tests. _curation ERR-037/041_
+- **Clean state keyed by id in teardown** (SQLite reuses ids), and leave no queued job behind. _curation ERR-035/025_
+- **Assert the property, not an incidental count** (fetch counts before and after, not "exactly 1"). Fix tests by fixing what they check; never loosen or delete them. _eac ERR-034/066/051_
+- **Vitest:** with globals off, register `afterEach(cleanup)`; import `defineConfig` from `vitest/config`; jsdom's `Blob` has no `stream()`; canvas and rAF code stays inert in jsdom (cancel only a pending frame); preload lazy routes so a cold import doesn't hit the timeout. _eac ERR-024/025/047, radar ERR-011, campaigns ERR-009_
+- **Check that DB tests did not silently skip.** A green run can hide skipped tests. _eac 2026-11-04_
+- **Screenshots come from a production build (`vite build` + preview) and the viewport, not a full-page capture.** Full-page captures can catch charts mid-measure. _eac ERR-036, obs ERR-5_
+- **Read-only live checks run as a one-off job (`render jobs create`) inside `SET TRANSACTION READ ONLY`.** Never write to production without approval. _curation 2026-12-02_
+
+## Deploys (Render)
+
+- **`fromService ... property: host` gives the private hostname.** Browser-facing values (API URL, allowed origins) need the public `onrender.com` URL. _mela ERR-020_
+- **After a push, watch both services' deploys to `live`, then check the start-up logs and confirm with one read-only live check.** _curation 2026-12-02_
+- **Zero-downtime deploys overlap old and new instances.** Jobs need leases (see Background jobs). _curation ERR-042_
+
+## Windows tooling and the agent's own environment
+
+- **Never overwrite an existing file with a shell heredoc or redirect.** Use Edit/Write. Put long scripts in a file when shell quoting gets hard. _eac ERR-001_
+- **Keep each file's line endings.** Repos mix CRLF and LF (`core.autocrlf=true`), and tools may write one style. Compare CR counts before and after. _eac ERR-021, radar ERR-025, mela ERR-015_
+- **Format only the files you changed, never whole directories.** _radar ERR-029_
+- **Check escapes when writing code through another language's strings** (a lost `\d`, a stray `\b`, unescaped apostrophes). _eac ERR-020, opencode ERR-002_
+- **The Windows console is cp1252:** reconfigure stdout to UTF-8 (`errors="replace"`) before printing ₹ or other symbols. _eac ERR-009, mela ERR-002_
+- **uv's script launcher fails on paths with spaces:** use `uv run python -m pytest` / `-m uvicorn`. _curation ERR-023_
+- **Stop processes by matching the command line (and start time), never a saved PID alone.** PIDs get reused, and `npx` children survive TaskStop. _eac 2026-11-12, campaigns ERR-010_
+- **Never pipe tools that leave daemons** (agent-browser, pg_ctl). Redirect to a file with stdin from `/dev/null`. _eac ERR-044_
+- **Headless Edge: `--inprivate --disable-sync --disable-extensions --disable-features=msImplicitSignin,msEdgeAutoSignIn`, an absolute profile path, and only a tab it creates.** A test profile once signed in to the user's Microsoft account, and an extension greyed out screenshots. _curation ERR-046, mela ERR-016_
+- **`chrome --version` hangs on Windows:** read the version from the install folder name. _eac ERR-048_
+- **Run PowerShell commands in the PowerShell tool, not through Bash.** Escaping dropped `$name` and aimed a junction at the skills folder itself. Guard with `Test-Path`. _opencode ERR-003_
+- **`claude mcp add`: the server name goes before the variadic `-e`.** _opencode ERR-006_
+- **Clone large repos on Windows with `core.longpaths=true` and a sparse checkout.** _opencode ERR-004_
+- **Ports in Windows' reserved ranges (Hyper-V) can refuse to bind after a reboot:** pick ports below 49152. _eac 2026-11-11_
+- **Excel stamps the Office user name into saved files:** remove personal information before committing fixtures. _campaigns ERR-027_

@@ -28,6 +28,8 @@ The repository keeps selected skills in `.agents/skills/`, a portable OpenCode c
 
 **Making or sound-designing a video? [`video-sound-design`](.agents/skills/video-sound-design/SKILL.md)** asks for the music track and use case first, times the animation and effects to the beat, places real CC0/CC-BY recordings with `real-sfx`, checks every sound with Earshot, and delivers the MP4, a separate SFX WAV and a cue report. See [Sound design for videos](#additional-skills-and-tools-sound-design-for-videos).
 
+**Lessons we fixed together: [`lessons-learned`](.agents/skills/lessons-learned/SKILL.md)** holds the fixes, conventions and decisions verified with the user across every project: UI/UX patterns (themed dropdowns, hover descriptions, phone/iPad, sidebars), modular backends (one file per endpoint), APIs and rate limits, jobs, data, testing, Render deploys and Windows tooling. Agents read it before planning work and add to it when a new fix is verified and the user agrees ([`AGENTS.md`](AGENTS.md) section 14). It was written for this workspace.
+
 | Project | What it provides | How this workspace uses it |
 |---|---|---|
 | [obra/superpowers](https://github.com/obra/superpowers) | Development workflows such as brainstorming, planning, systematic debugging, test-driven development, and code review. | Loaded as an OpenCode V2 plugin through the `plugins` array. OpenCode manages the Git-backed plugin installation; a separate local clone is not required. |
