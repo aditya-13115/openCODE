@@ -144,3 +144,51 @@ No errors recorded yet. The first task (2026-10-26, Claude Code config mirror) e
   - Corpus of 43 block, 31 allow and 7 hook cases — all pass.
   - The live Bash and PowerShell blocks in this session show the new message.
 - **Status:** RESOLVED
+
+## [2026-12-09] ERR-012: OpenCode plugin would have judged deletes against the wrong folder (caught by a probe)
+
+- **Context:** first version of `.agents/skills/ai-slop-guard/opencode/ai-slop-guard.js`, checked with a probe plugin in `~/.config/opencode/plugins/` during `opencode debug agents`.
+- **Expected:** the plugin passes the project folder to `slop_scan.py --hook`.
+- **Observed:** the 2.2.6 setup context has no `directory`. The project folder is in `ctx.location.directory`, `ctx.worktree` is an object of functions, and the process folder is `C:\Users\<user>`. The draft used `ctx.directory ?? ctx.project?.directory ?? ctx.worktree`, then `process.cwd()`.
+  - With the worktree object, Python would have crashed on the path, and fail-closed would have blocked every shell command.
+  - With `process.cwd()`, every project would have been treated as the home folder, so `rm -rf node_modules` would have been blocked.
+- **Classification:** INTRODUCED
+- **Root cause:** I wrote against the 2.2.7 docs without the real context shape.
+- **Resolution:** the plugin uses only string paths, `ctx.location.directory` first, and resolves a relative `workdir` against it. A test case covers the object-only context.
+- **Verification:** the plugin unit test (10 cases × 2 APIs, object context, relative workdir, fail-closed) passes, and OpenCode starts with the fixed plugin.
+- **Status:** RESOLVED
+
+## [2026-12-09] ERR-013: `iex "Remove-Item … C:\"` was allowed
+
+- **Context:** `slop_scan.py` command check, extended corpus.
+- **Expected:** BLOCK, because a drive root is a delete target.
+- **Observed:** allowed. The bash-style tokenizer read `\"` as an escaped quote, so the string never closed, and `"Remove-Item` kept its quote and wasn't seen as a delete verb.
+- **Classification:** INTRODUCED
+- **Root cause:** PowerShell has no backslash escape, but the tokenizer assumes bash quoting.
+- **Resolution:** `_unquote` strips a quote that the tokenizer left unpaired.
+- **Verification:** corpus 73/51/9 — all pass.
+- **Status:** RESOLVED
+
+## [2026-12-09] ERR-014: `opencode debug agents` failed with "Location plugins did not finish activating"
+
+- **Context:** the first two starts after creating `~/.config/opencode/plugins/`: once with the plugin, once with the folder empty.
+- **Expected:** OpenCode starts and lists agents.
+- **Observed:** `ServiceUnavailableError: Location plugins did not finish activating`, exit 1.
+- **Classification:** ENVIRONMENT
+- **Root cause:** not confirmed. Every later start passed: without the folder, with it empty, with the plugin, with the probe, and with the fixed plugin, from home and from the repo. It looks like a one-time slow activation of a new plugins folder.
+- **Resolution:** none needed so far. If it comes back, start OpenCode again, and run `opencode debug agents --print-logs --log-level debug` for the cause.
+- **Verification:** 5 later starts, exit 0.
+- **Status:** OPEN (not reproduced)
+
+## [2026-12-09] ERR-015: No model available for a live OpenCode test of the plugin
+
+- **Context:** `opencode run --format json` asking the agent to run a harmless guarded command (`rmdir ../ai-slop-guard-no-such-dir`).
+- **Expected:** the shell tool call is denied with the guard's message.
+- **Observed:**
+  - `opencode/muse-spark-1.2-contributor-free`: `provider.no-route` (model unavailable).
+  - `huggingface/zai-org/GLM-4.7-Flash`: HTTP 402, "Purchase pre-paid credits to continue using Inference Providers".
+- **Classification:** EXTERNAL-SERVICE
+- **Root cause:** the free model was withdrawn, and the Hugging Face account has no inference credits.
+- **Resolution:** not attempted with other paid providers. The user can run the README "Test the guard" step in OpenCode once a model is available.
+- **Verification:** blocked. Covered instead by the probe (2.2.6 calls `setup`, `ctx.tool.hook` registers) and the plugin unit test.
+- **Status:** OPEN

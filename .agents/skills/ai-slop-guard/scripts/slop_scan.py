@@ -243,6 +243,17 @@ EXEC_SINKS = {"sh", "bash", "zsh", "dash", "pwsh", "powershell", "cmd", "iex", "
               "psql", "mysql", "mariadb", "sqlite3", "sqlcmd", "duckdb", "mongo", "mongosh", "redis-cli",
               "python", "python3", "py", "node", "deno", "bun", "ruby", "perl", "php", "clickhouse-client"}
 SENSITIVE_PARTS = {".git", ".ssh", ".gnupg", ".aws", ".azure", ".kube", ".claude", ".config", ".env"}
+# Wrappers whose argument is itself a command line (bash -c '...', cmd /c ..., eval ..., iex ...).
+SHELL_VERBS = {"bash", "sh", "zsh", "dash", "ksh", "pwsh", "powershell", "cmd", "eval", "iex", "invoke-expression"}
+FIND_VERBS = {"find", "gfind"}
+FIND_FILTERS = {"-name", "-iname", "-path", "-ipath", "-wholename", "-iwholename", "-regex", "-iregex",
+                "-newer", "-mtime", "-mmin", "-empty", "-size", "-filter", "-include"}
+PS_VALUE_FLAGS = {"-erroraction", "-ea", "-filter", "-include", "-exclude", "-credential", "-stream",
+                  "-warningaction", "-wa", "-errorvariable", "-ev", "-outvariable", "-ov"}
+REDIRECT_RX = re.compile(r"^\d*(>>?|<)&?")
+HEREDOC_RX = re.compile(r"(?<!<)<<(?!<)(-?)\s*(['\"]?)([A-Za-z_][\w-]*)\2")
+HEREDOC_MARK = re.compile(r"__heredoc(\d+)__")
+SUBST = "$__subst__"  # stands in for $( ) and backticks; the "$" keeps the value unknown to the delete check
 TOKEN_RX = re.compile(r"\"(?:\\.|[^\"\\])*\"|'[^']*'|[;&|]{1,2}|\n|[^\s;&|]+")
 
 
@@ -262,6 +273,8 @@ def _inside(path: str, root: str) -> bool:
 def _unquote(tok: str) -> tuple[str, bool]:
     if len(tok) > 1 and tok[0] in "\"'" and tok[-1] == tok[0]:
         return tok[1:-1], True
+    if tok[:1] in ("\"", "'") or tok[-1:] in ("\"", "'"):
+        return tok.strip("\"'"), True  # a quote the tokenizer split off, e.g. PowerShell "C:\" (no \ escape)
     return tok, False
 
 
@@ -296,8 +309,8 @@ def _is_text_only(segs, i: int) -> bool:
         text_only = sub in GIT_TEXT_SUBCOMMANDS
     else:
         text_only = verb in READ_VERBS
-    if not text_only or any("$(" in t or "`" in t for t in tokens):
-        return False
+    if not text_only:
+        return False  # $( ) and backticks were already taken out and are checked on their own
     if sep == "|" and i + 1 < len(segs) and _verb(segs[i + 1][0])[0] in EXEC_SINKS:
         return False
     return True
@@ -317,84 +330,298 @@ def _weak_workspace(cwd_n: str | None) -> bool:
     return cwd_n in (home, os.path.dirname(home), _norm("/")) or re.fullmatch(r"[a-z]:[\\/]?", cwd_n) is not None
 
 
-def _risky_targets_in(tokens: list[str], cwd_n: str | None) -> list[str]:
+def _resolve(val: str, cwd_n: str | None) -> str | None:
+    absolute = val.startswith(("/", "\\")) or re.match(r"[A-Za-z]:", val) is not None
+    return _norm(val) if absolute else (_norm(os.path.join(cwd_n, val)) if cwd_n else None)
+
+
+def _delete_args(tokens: list[str]) -> tuple[bool, list[tuple[str, str]], bool]:
+    """(segment deletes?, [(target, raw token)], recursive?) for rm/del/Remove-Item and friends."""
     start = next((i for i, t in enumerate(tokens)
                   if os.path.basename(_unquote(t)[0].lower()) in DELETE_VERBS
                   and not (i > 0 and tokens[i - 1].lower() == "git")), None)
     if start is None:
-        return []
+        return False, [], False
     args = tokens[start + 1:]
     recursive = any(re.fullmatch(r"-[a-z]*r[a-z]*", t.lower()) and len(t) <= 5 or t.lower() in ("--recursive", "/s")
                     or t.lower().startswith("-rec") for t in args)
-    temps, weak = _temp_roots(), _weak_workspace(cwd_n)
-    bad, take_next = [], False
+    targets, take_next, skip_next = [], False, False
     for tok in args:
-        val, quoted = _unquote(tok)
+        val = _unquote(tok)[0]
         low = val.lower()
-        if re.fullmatch(r"[{}()]+", val):
-            continue  # PowerShell block or group punctuation, not a path
+        if skip_next:
+            skip_next = False
+            continue
+        if re.fullmatch(r"[{}()+\\]+", val):
+            continue  # PowerShell block punctuation, or the {} + \ of find -exec and xargs -I
+        if REDIRECT_RX.match(val):
+            skip_next = re.fullmatch(r"\d*(>>?|<)&?", val) is not None  # a bare `>`: its file is the next token
+            continue
+        if low in PS_VALUE_FLAGS:
+            skip_next = True
+            continue
         if low in ("-path", "-literalpath"):
             take_next = True
             continue
         if not take_next and (val.startswith("-") or re.fullmatch(r"/[a-zA-Z]", val)):
             continue  # a flag
         take_next = False
-        parts = [p.lower() for p in re.split(r"[\\/]", val)]
-        risky = (
-            val in ("", "/", "\\", "~", "*", ".", "..", "./", "/*", "~/*", "./*")
+        targets.append((val, tok))
+    return True, targets, recursive
+
+
+def _risky_target(val: str, tok: str, cwd_n: str | None, recursive: bool) -> bool:
+    parts = [p.lower() for p in re.split(r"[\\/]", val)]
+    if (val in ("", "/", "\\", "~", "*", ".", "..", "./", "/*", "~/*", "./*")
             or val.startswith(("~", "$HOME", "${HOME", "%USERPROFILE%", "$env:USERPROFILE", "%HOMEPATH%"))
             or re.fullmatch(r"[A-Za-z]:[\\/]?\*?", val) is not None
             or ("$" in val and not tok.startswith("'"))
             or "*" in val
             or ".." in parts
-            or any(p in SENSITIVE_PARTS for p in parts)
-        )
-        if not risky:
-            absolute = val.startswith(("/", "\\")) or re.match(r"[A-Za-z]:", val) is not None
-            tgt = _norm(val) if absolute else (_norm(os.path.join(cwd_n, val)) if cwd_n else None)
-            if tgt and any(_inside(tgt, t) for t in temps):
-                risky = False
-            elif weak:
-                risky = recursive  # home or drive root: no recursive deletes outside temp
-            else:
-                risky = tgt is None or not _inside(tgt, cwd_n)
-        if risky:
-            bad.append(val or tok)
+            or any(p in SENSITIVE_PARTS for p in parts)):
+        return True
+    tgt = _resolve(val, cwd_n)
+    if tgt and any(_inside(tgt, t) for t in _temp_roots()):
+        return False
+    if _weak_workspace(cwd_n):
+        return recursive  # home or drive root: no recursive deletes outside temp
+    return tgt is None or not _inside(tgt, cwd_n)
+
+
+def _producer_roots(tokens: list[str]) -> tuple[list[str] | None, bool]:
+    """Folders a path-listing command (find, fd, git ls-files, grep -l, ls, Get-ChildItem) lists from, and
+    whether it filters what it lists. None means its output is not a known list of paths."""
+    verb, vi = _verb(tokens)
+    vals = [_unquote(t)[0] for t in tokens[vi + 1:]]
+    lows = [v.lower() for v in vals]
+    if verb in FIND_VERBS:
+        roots = []
+        for v in vals:
+            if v.startswith(("-", "(", "!", "\\(")):
+                break
+            roots.append(v)
+        return roots or ["."], any(lo in FIND_FILTERS for lo in lows)
+    if verb == "git":
+        return ["."], True
+    if verb in ("fd", "fdfind"):
+        pos = [v for v in vals if not v.startswith("-")]
+        return pos[1:] or ["."], True
+    if verb in ("grep", "egrep", "fgrep", "rg"):
+        if "--files" in lows:
+            return [v for v in vals if not v.startswith("-")] or ["."], False
+        if not any(re.fullmatch(r"-[a-z]*l[a-z]*", lo) or lo.startswith("--files-with") for lo in lows):
+            return None, False
+        return [v for v in vals if not v.startswith("-")][1:] or ["."], True
+    if verb in ("ls", "dir", "get-childitem", "gci"):
+        roots, filtered, skip = [], False, ""
+        for v, lo in zip(vals, lows):
+            if skip:
+                if skip == "path":
+                    roots.append(v)
+                filtered = filtered or skip == "filter"
+                skip = ""
+            elif lo in ("-path", "-literalpath"):
+                skip = "path"
+            elif lo in ("-filter", "-include"):
+                skip = "filter"
+            elif lo in ("-exclude", "-depth"):
+                skip = "value"
+            elif not v.startswith("-"):
+                roots.append(v)
+        out = []
+        for r in roots or ["."]:
+            if "*" in r or "?" in r:
+                filtered, r = True, os.path.dirname(r) or "."
+            out.append(r)
+        return out, filtered
+    return None, False
+
+
+def _risky_roots(roots: list[str] | None, filtered: bool, cwd_n: str | None, source: str) -> list[str]:
+    """Deletes whose paths come from a listing (find -delete, ... | xargs rm, ... | Remove-Item): a folder
+    inside the project or temp folder is fine; the project folder itself only when the listing is filtered."""
+    if roots is None:
+        return [f"<paths piped from {source or 'an unknown command'}>"]
+    bad = []
+    for r in roots:
+        val = os.path.expanduser(r) if r.startswith("~") else r
+        parts = [p.lower() for p in re.split(r"[\\/]", val)]
+        if "$" in val or ".." in parts or any(p in SENSITIVE_PARTS for p in parts):
+            bad.append(r)
+            continue
+        tgt = _resolve(val, cwd_n)
+        if tgt and any(_inside(tgt, t) or (tgt == t and filtered) for t in _temp_roots()):
+            continue
+        if tgt is None or _weak_workspace(cwd_n):
+            bad.append(r)
+        elif not (_inside(tgt, cwd_n) or (tgt == cwd_n and filtered)):
+            bad.append(r)
     return bad
 
 
+def _shell_script(verb: str, args: list[str]) -> str | None:
+    """The command line a shell wrapper runs, '<encoded>' if it can't be read, None if it runs a file."""
+    vals = [_unquote(a)[0] for a in args]
+    lows = [v.lower() for v in vals]
+    if verb in ("eval", "iex", "invoke-expression"):
+        return " ".join(vals)
+    if verb == "cmd":
+        k = next((k for k, lo in enumerate(lows) if lo in ("/c", "/k")), None)
+        return " ".join(vals[k + 1:]) if k is not None else None
+    if verb in ("pwsh", "powershell"):
+        for k, lo in enumerate(lows):
+            if lo in ("-e", "-ec") or (lo.startswith("-enc") and "-encodedcommand".startswith(lo)):
+                return "<encoded>"
+            if lo == "-c" or (len(lo) >= 4 and "-command".startswith(lo)):
+                return " ".join(vals[k + 1:])
+            if lo in ("-f", "-file"):
+                return None
+        pos = [v for v in vals if not v.startswith("-")]
+        return " ".join(pos) if verb == "powershell" and pos else None  # Windows PowerShell: bare text = command
+    k = next((k for k, lo in enumerate(lows) if re.fullmatch(r"-[a-z]*c[a-z]*", lo)), None)
+    return vals[k + 1] if k is not None and k + 1 < len(vals) else None
+
+
+def _split_heredocs(cmd: str) -> tuple[str, list[tuple[str, bool]]]:
+    """Replace each here-document body with a __heredocN__ marker; return the bodies and whether each
+    was unquoted (an unquoted body still runs $( ) and backticks)."""
+    lines, out, bodies, i = cmd.split("\n"), [], [], 0
+    while i < len(lines):
+        found = []
+
+        def mark(m):
+            found.append((m.group(3), m.group(1) == "-", not m.group(2)))
+            return f"<<__heredoc{len(bodies) + len(found) - 1}__"
+        out.append(HEREDOC_RX.sub(mark, lines[i]))
+        i += 1
+        for term, strip_tabs, unquoted in found:
+            body = []
+            while i < len(lines) and (lines[i].lstrip("\t") if strip_tabs else lines[i]).strip() != term:
+                body.append(lines[i])
+                i += 1
+            i += 1  # the terminator line
+            bodies.append(("\n".join(body), unquoted))
+    return "\n".join(out), bodies
+
+
+def _extract_substitutions(cmd: str) -> tuple[str, list[str]]:
+    """Take out $( ), @( ), <( ), >( ) and backtick bodies: they run as commands of their own.
+    Single-quoted text is left alone (nothing runs inside it)."""
+    out, inner, i, n, single = [], [], 0, len(cmd), False
+    while i < n:
+        c = cmd[i]
+        if c == "'":
+            single = not single
+        elif not single and c == "\\" and i + 1 < n:
+            out.append(cmd[i:i + 2])
+            i += 2
+            continue
+        elif not single and c in "$@<>" and cmd[i + 1:i + 2] == "(":
+            depth, j = 1, i + 2
+            while j < n and depth:
+                depth += {"(": 1, ")": -1}.get(cmd[j], 0)
+                j += 1
+            inner.append(cmd[i + 2:j - 1] if depth == 0 else cmd[i + 2:])
+            out.append(SUBST)
+            i = j
+            continue
+        elif not single and c == "`" and (j := cmd.find("`", i + 1)) != -1:
+            inner.append(cmd[i + 1:j])
+            out.append(SUBST)
+            i = j + 1
+            continue
+        out.append(c)
+        i += 1
+    return "".join(out), inner
+
+
 def check_cmd(cmd: str, cwd: str = "") -> list[Finding]:
-    """BLOCK findings for one shell command. Text-only segments (grep, echo, git log/commit) are skipped
-    unless piped into an interpreter; `cd` inside the command moves the workspace used for deletes."""
-    segs = _segments(cmd)
-    cwd_n: str | None = _norm(cwd or os.getcwd())
+    """BLOCK findings for one shell command line, without duplicates (see _check)."""
+    out, seen = [], set()
+    for f in _check(cmd, _norm(cwd or os.getcwd()), 0):
+        if (f.cat, f.msg) not in seen:
+            seen.add((f.cat, f.msg))
+            out.append(f)
+    return out
+
+
+def _check(cmd: str, cwd_n: str | None, depth: int) -> list[Finding]:
+    """Text-only segments (grep, echo, git log/commit, cat > file <<EOF) are skipped unless piped into an
+    interpreter. Nested command lines ($( ), backticks, bash -c, cmd /c, eval, iex, heredocs or echo text
+    fed to a shell) are checked on their own. Deletes are judged by their targets, or by what the listing
+    command feeding them searches (find -delete, ... | xargs rm, ... | Remove-Item). A `cd` inside the
+    command moves the folder that deletes are judged against."""
+    def finding(msg: str, cat: str = "destructive") -> Finding:
+        return Finding("BLOCK", cat, "<cmd>", 0, "cmd", msg, cmd.strip()[:200])
+
+    if depth > 4:
+        return [finding("command nests shells or substitutions too deeply to check")]
+    out: list[Finding] = []
+    base, bodies = _split_heredocs(cmd)
+    base, nested = _extract_substitutions(base)
+    for inner in nested:
+        out += _check(inner, cwd_n, depth + 1)
+    for body, unquoted in bodies:
+        if unquoted:  # $( ) and backticks still run inside an unquoted here-document
+            for inner in _extract_substitutions(body)[1]:
+                out += _check(inner, cwd_n, depth + 1)
+    segs = _segments(base)
     kept, bad = [], []
     for i, (tokens, sep) in enumerate(segs):
         verb, vi = _verb(tokens)
         if verb in CD_VERBS:
-            arg = next((t for t in tokens[vi + 1:] if not t.startswith("-")), "~")
-            val, _ = _unquote(arg)
-            if "$" in val and not arg.startswith("'"):
-                cwd_n = None
-            else:
-                val = os.path.expanduser(val)
-                absolute = val.startswith(("/", "\\")) or re.match(r"[A-Za-z]:", val) is not None
-                cwd_n = _norm(val) if absolute else (_norm(os.path.join(cwd_n, val)) if cwd_n else None)
+            arg = next((t for t in tokens[vi + 1:] if not t.startswith("-") or t == "-"), "~")
+            val = _unquote(arg)[0]
+            unknown = val == "-" or ("$" in val and not arg.startswith("'"))  # `cd -` or a variable
+            cwd_n = None if unknown else _resolve(os.path.expanduser(val), cwd_n)
+        docs = [bodies[int(m)][0] for t in tokens for m in HEREDOC_MARK.findall(t) if int(m) < len(bodies)]
+        pipes_to_shell = sep == "|" and i + 1 < len(segs) and _verb(segs[i + 1][0])[0] in SHELL_VERBS
+        if pipes_to_shell and verb in ("echo", "printf", "write-output"):
+            out += _check(" ".join(_unquote(t)[0] for t in tokens[vi + 1:]), cwd_n, depth + 1)
         if _is_text_only(segs, i):
             continue
         kept.append(" ".join(tokens) + (f" {sep} " if sep and sep != "\n" else "\n"))
-        bad += _risky_targets_in(tokens, cwd_n)
-    out: list[Finding] = []
+        if verb in SHELL_VERBS:
+            script = _shell_script(verb, tokens[vi + 1:])
+            if script == "<encoded>":
+                out.append(finding("encoded PowerShell command (-EncodedCommand) can't be checked; "
+                                   "run the plain command instead"))
+            elif script:
+                out += _check(script, cwd_n, depth + 1)
+        for doc in docs:
+            if verb in SHELL_VERBS or pipes_to_shell:
+                out += _check(doc, cwd_n, depth + 1)
+            else:
+                kept.append(doc + "\n")  # python - <<EOF, psql <<EOF: the rules still read the text
+        if verb in FIND_VERBS or verb in ("fd", "fdfind"):
+            lows = [_unquote(t)[0].lower() for t in tokens]
+            runs_delete = "-delete" in lows or any(
+                lo in ("-exec", "-execdir", "-ok", "-okdir", "-x", "--exec", "--exec-batch")
+                and k + 1 < len(lows) and os.path.basename(lows[k + 1]) in DELETE_VERBS
+                for k, lo in enumerate(lows))
+            if runs_delete:
+                roots, filtered = _producer_roots(tokens)
+                bad += _risky_roots(roots, filtered, cwd_n, verb)
+            continue
+        deletes, targets, recursive = _delete_args(tokens)
+        if not deletes:
+            continue
+        if targets:
+            bad += [v or t for v, t in targets if _risky_target(v, t, cwd_n, recursive)]
+        elif verb == "xargs" or (i > 0 and segs[i - 1][1] == "|"):
+            producer = segs[i - 1][0] if i > 0 and segs[i - 1][1] == "|" else []
+            roots, filtered = _producer_roots(producer) if producer else (None, False)
+            bad += _risky_roots(roots, filtered, cwd_n, _verb(producer)[0] if producer else "")
     texts = [k.rstrip() for k in kept] + ["".join(kept)]
     for rule in RULES:
         if rule.cat in ("destructive", "security", "secrets") and rule.sev == "BLOCK" \
                 and any(rule.rx.search(t) for t in texts):
-            out.append(Finding(rule.sev, rule.cat, "<cmd>", 0, "cmd", rule.msg, cmd.strip()[:200]))
+            out.append(finding(rule.msg, rule.cat))
     if bad:
-        out.append(Finding("BLOCK", "destructive", "<cmd>", 0, "cmd",
-                           f"delete target(s) {bad} are not literal paths inside the project or temp folder "
-                           "(home, root, drive, glob, '..', variable, .git/.ssh/.env-type folder, or a "
-                           "recursive delete outside a project)", cmd.strip()[:200]))
+        out.append(finding(
+            f"delete target(s) {bad} are not literal paths inside the project or temp folder (home, root, "
+            "drive, glob, '..', variable, .git/.ssh/.env-type folder, an unfiltered or unknown list of paths, "
+            "or a recursive delete outside a project)"))
     return out
 
 
@@ -435,12 +662,17 @@ def main() -> int:
     a = ap.parse_args()
 
     if a.hook:
+        # Fail closed: if the command can't be read or checked, it does not run.
         try:
             payload = json.load(sys.stdin)
-        except Exception:
-            return 0  # never break the session on malformed input
-        cmd = (payload.get("tool_input") or {}).get("command") or ""
-        hits = [f for f in check_cmd(cmd, payload.get("cwd") or "") if f.sev == "BLOCK"]
+            cmd = (payload.get("tool_input") or {}).get("command") or ""
+            hits = [f for f in check_cmd(cmd, payload.get("cwd") or "") if f.sev == "BLOCK"]
+        except Exception as e:
+            print(f"ai-slop-guard could not check this command ({type(e).__name__}: {e}), so it was blocked "
+                  "to be safe. Do not retry it. Tell the user: the guard itself failed; they can run the "
+                  "command themselves, or turn the guard off (/hooks in Claude Code, or remove "
+                  "~/.config/opencode/plugins/ai-slop-guard.js in OpenCode).", file=sys.stderr)
+            return 2
         if hits:
             reasons = "; ".join(sorted({f.msg for f in hits}))
             print(f"ai-slop-guard blocked this command: {reasons}. This hook blocks it again even after the "

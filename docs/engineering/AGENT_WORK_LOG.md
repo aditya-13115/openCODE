@@ -421,3 +421,60 @@
     - Checks are pattern-based. `find … | xargs rm`, `find -delete` and deletes inside `$( )` are not inspected.
     - The hook fails open (default `onFailure: continue`) if Python is missing.
     - OpenCode has no equivalent hook; it would need an OpenCode plugin.
+
+## [2026-12-09] Task: ai-slop-guard gaps, fail closed, OpenCode plugin, usage docs, push
+
+- **User request / acceptance criteria:** "fix all this, add proper log in that repo too how to use and all, then push the latest change also". "All this" is the four open items from the previous task:
+  1. `find … | xargs rm`, `find -delete` and `$( )` deletes are not checked.
+  2. The hook fails open.
+  3. OpenCode has no guard.
+  4. The user's uncommitted `lessons-learned` edit and a lesson about the hook.
+- **Starting state:** `main` = `origin/main` at `adc2557`. The only change was the user's own `lessons-learned/SKILL.md` edit. I checked its 34 added lines before committing them: project tags and provider names only, with no secrets and no people's or customer names.
+- **Investigation:**
+  - OpenCode 2.2.6. Its installed `@opencode-ai/plugin` types are the 1.x API. The 2.2.7 docs (via Context7) describe 2.x plugins as `export default { id, setup(ctx) }`, registering `ctx.tool.hook("execute.before", …)` and throwing to deny. Plugin files load from `~/.config/opencode/plugins/`.
+  - A throwaway probe plugin, run through `opencode debug agents`, showed that 2.2.6:
+    - calls `setup`;
+    - offers `ctx.tool.hook`, and registration succeeds;
+    - puts the project folder in `ctx.location.directory`;
+    - runs the process from the home folder;
+    - passes `ctx.worktree` as a service object (ERR-012).
+  - Lessons-learned "Agent harnesses" and "Windows tooling" were read and followed: a parse check of the edited `.ps1`, Edit instead of shell redirects, LF endings kept.
+- **Changes made:**
+  - `.agents/skills/ai-slop-guard/scripts/slop_scan.py`:
+    - `find`/`fd` with `-delete`/`-exec rm`/`-x rm` are judged by the folders they search, and must be filtered when they search the whole project.
+    - `xargs rm` and `… | Remove-Item` are judged by the producing command (`find`, `fd`, `git`, `grep -l`, `ls`, `Get-ChildItem`); an unknown producer is blocked.
+    - `$( )`, `@( )`, `<( )` and backticks are checked as commands of their own; single quotes are respected.
+    - `bash/sh -c`, `cmd /c`, `powershell/pwsh -Command`, `eval` and `iex` scripts are checked recursively. `-EncodedCommand` is blocked.
+    - Heredocs: bodies fed to a shell are checked as commands, bodies fed to `python`/`psql` are read by the rules, text-only ones (`git commit -F -`, `cat > file`) are skipped, and unquoted bodies still have their substitutions checked.
+    - `echo … | bash` is checked.
+    - Redirect tokens and PowerShell value flags (`-ErrorAction X`) are no longer read as delete targets. A quote left unpaired by the tokenizer (PowerShell `"C:\"`) is stripped (ERR-013).
+    - Hook mode fails closed: unreadable input or an internal error gives exit 2 with a "could not check" message.
+  - `.agents/skills/ai-slop-guard/opencode/ai-slop-guard.js` (new): an OpenCode plugin with the 2.x `setup` and the 1.x `server` forms. It runs `slop_scan.py --hook` on shell tools, fails closed, and takes overrides from `AI_SLOP_GUARD_PYTHON`/`AI_SLOP_GUARD_SCRIPT`. Only a default export.
+  - `.agents/skills/ai-slop-guard/SKILL.md`: the blocked-command rule now covers the plugin and "could not check".
+  - `setup-opencode.ps1`: copies the plugin to `~/.config/opencode/plugins/`, backing up an existing copy first.
+  - `README.md`:
+    - New section "ai-slop-guard: stop AI slop and risky commands": usage, scanner commands, exit codes, a blocks/allows table, what to do when blocked, turning it on in Claude Code and OpenCode, fail-closed, turning it off, testing, limits.
+    - Contents entry, install-table row and two troubleshooting rows. The short entry near the top now points to the section.
+  - `.agents/skills/lessons-learned/SKILL.md`: the user's earlier uncommitted lessons, plus two new "Agent harnesses" lessons: how to act when the guard blocks, and OpenCode 2.x plugin facts.
+  - Outside the repo:
+    - `~/.claude/settings.json`: `"onFailure": "block"` on the hook.
+    - `~/.config/opencode/plugins/ai-slop-guard.js`: installed copy. The probe plugin was moved out to the scratchpad, so the folder holds only this file.
+- **Checks run:**
+  - Command corpus (scratchpad `test_hook_cmds.py`): 73 must-block, 51 must-allow and 9 hook cases (including three fail-closed inputs) — PASS. The first run missed `iex "… C:\"` (ERR-013), fixed and rerun.
+  - Fixture repo diff scan unchanged at 9 BLOCK and 21 WARN — PASS.
+  - Plugin unit test under Node 26 (scratchpad `test_plugin.mjs`) — PASS:
+    - 10 cases through both the 2.x and 1.x APIs, with the 2.2.6 context shape;
+    - a context whose only path-like value is a service object still allows `git status`;
+    - a relative `workdir` resolves against the project;
+    - a missing Python fails closed.
+  - Live Claude Code fail-closed: with the hook pointed at a missing `python.exe`, `echo` was blocked ("blocking because onFailure is block"). The path was then restored and checked — PASS.
+  - The live hook also blocked my own `opencode run` whose prompt text contained `git reset --hard`. That's correct: the prompt is an argument, not text-only. The next test used a command that is harmless even if run.
+  - OpenCode starts with the plugin installed (`opencode debug agents` exit 0, from the home folder and from the repo) — PASS.
+  - Live OpenCode block in a real session — NOT RUN. The free `opencode/muse-spark-1.2-contributor-free` model is gone, and Hugging Face returned 402 (no inference credits) (ERR-015).
+  - `setup-opencode.ps1` parses with 0 errors; its new step was not executed (it asks interactive questions).
+- **Errors:** ERR-012 (introduced, resolved before use), ERR-013 (introduced, resolved), ERR-014 (environment, not reproduced), ERR-015 (external service, open).
+- **Remaining risks / unverified behavior:**
+  - The guard is still pattern-based. Deletes inside Python or Node scripts, `ssh host '…'` and `curl … | sh` installers are not inspected, and MCP and file-edit tools are not covered.
+  - The OpenCode tool name and argument names for shell commands in 2.2.6 come from the docs and could not be seen live (the plugin matches `bash`/`shell`/`powershell`/`pwsh`/`cmd` with a `command` string).
+  - Fail-closed means a broken Python path blocks every shell command until it is fixed (documented in the README).
+- **Outcome:** COMPLETE (local), then committed and pushed at the user's request.

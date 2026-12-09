@@ -64,7 +64,7 @@ Silencing moves include `eslint-disable`, `@ts-ignore`, `as any`, `#checkov:skip
 
 The following need the user's explicit approval for the *exact* command: recursive deletes outside a literal in-workspace path; `git reset --hard`, `git checkout -- .`, `git clean -f`, force push; `migrate reset`, `--force-reset`, `--accept-data-loss`, `DROP`/`TRUNCATE`; `terraform apply`/`destroy`. Before any migration, print the resolved database host. A credential found in a file is not permission. When a tool warns about data loss, stop and report. Do not rerun with the bypass flag.
 
-If the `slop_scan.py --hook` hook blocks a shell command, it blocks it again even after the user approves, so do not retry it or reword it. Run it from the project folder with a literal path, or use a non-destructive command. Otherwise, give the user the exact command to run themselves.
+If the ai-slop-guard check blocks a shell command (the Claude Code hook or the OpenCode plugin, both running `slop_scan.py --hook`), it blocks it again even after the user approves, so do not retry it or reword it. Run it from the project folder with a literal path, or use a non-destructive command. Otherwise, give the user the exact command to run themselves. If it says it "could not check" the command, the guard itself is broken: tell the user, and don't work around it.
 
 ## Run the scanner
 

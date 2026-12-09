@@ -15,6 +15,7 @@ The repository keeps selected skills in `.agents/skills/`, a portable OpenCode c
 - [Configuration explained](#configuration-explained)
 - [Using the workspace](#using-the-workspace)
 - [Using the same setup in Claude Code](#using-the-same-setup-in-claude-code)
+- [ai-slop-guard: stop AI slop and risky commands](#ai-slop-guard-stop-ai-slop-and-risky-commands)
 - [Updating skills and source repositories](#updating-skills-and-source-repositories)
 - [Troubleshooting](#troubleshooting)
 - [Security and licensing notes](#security-and-licensing-notes)
@@ -30,14 +31,7 @@ The repository keeps selected skills in `.agents/skills/`, a portable OpenCode c
 
 **Lessons we fixed together: [`lessons-learned`](.agents/skills/lessons-learned/SKILL.md)** holds the fixes, conventions and decisions verified with the user across every project: UI/UX patterns (themed dropdowns, hover descriptions, phone/iPad, sidebars), modular backends (one file per endpoint), APIs and rate limits, jobs, data, testing, Render deploys and Windows tooling. Agents read it before planning work and add to it when a new fix is verified and the user agrees ([`AGENTS.md`](AGENTS.md) section 14). It was written for this workspace.
 
-**Stopping AI slop: [`ai-slop-guard`](.agents/skills/ai-slop-guard/SKILL.md)** covers the ways AI coding most often goes wrong: silenced checks, swallowed errors, broken access control, destructive commands, template UI, missing accessibility and false "done" reports. It has a reference card for each area (UI, UX, frontend, backend, databases, infrastructure, security, mobile, agent process), drawn from a [research report](.agents/skills/ai-slop-guard/references/research-report.md). It also has two scripts that use only the Python standard library: `slop_scan.py` scans a diff or a single command, and `contrast.py` checks WCAG contrast. `slop_scan.py --hook` can run as a Claude Code `PreToolUse` hook. It blocks risky deletes, `git reset --hard`, force pushes, database resets and wipes, and `terraform destroy` before they run, and allows ordinary commands. `setup-claude-code.ps1` does not add the hook. To turn it on, add this under `hooks` in `~/.claude/settings.json`, using your own Python path:
-
-```json
-"PreToolUse": [{ "matcher": "Bash|PowerShell", "hooks": [{ "type": "command",
-  "command": "C:/Users/<you>/.local/bin/python.exe",
-  "args": ["-I", "C:/Users/<you>/.claude/skills/ai-slop-guard/scripts/slop_scan.py", "--hook"],
-  "timeout": 10 }] }]
-```
+**Stopping AI slop: [`ai-slop-guard`](.agents/skills/ai-slop-guard/SKILL.md)** covers the ways AI coding most often goes wrong: silenced checks, swallowed errors, broken access control, destructive commands, template UI, missing accessibility and false "done" reports. It has a reference card for each area (UI, UX, frontend, backend, databases, infrastructure, security, mobile, agent process), drawn from a [research report](.agents/skills/ai-slop-guard/references/research-report.md). It also has two scripts that use only the Python standard library: `slop_scan.py` scans a diff or a single command, and `contrast.py` checks WCAG contrast. The same scanner runs as a **guard** before every shell command, through a Claude Code hook and an OpenCode plugin. It blocks risky deletes, `git reset --hard`, force pushes, database resets and `terraform destroy` before they run. See [ai-slop-guard: stop AI slop and risky commands](#ai-slop-guard-stop-ai-slop-and-risky-commands) for how to use it, turn it on and off, and what to do when it blocks something.
 
 | Project | What it provides | How this workspace uses it |
 |---|---|---|
@@ -434,6 +428,7 @@ Set-ExecutionPolicy -Scope Process Bypass -Force
 | `agents/` (OpenAgents) | `~/.claude/agents/*.md` (flattened, frontmatter converted) | **Copy**, converted once |
 | `commands/` (OpenAgents) | `~/.claude/commands/` (`context.md` → `oa-context.md`) | **Copy** |
 | `context/` (OpenAgents) | Not copied. Agents that reference it read it from `~/.config/opencode/context/` | Shared, read in place |
+| `plugins/ai-slop-guard.js` (copied by `setup-opencode.ps1`) | `hooks.PreToolUse` in `~/.claude/settings.json` (added by hand, see [ai-slop-guard](#ai-slop-guard-stop-ai-slop-and-risky-commands)) | Both run the same `slop_scan.py --hook` from the skill folder |
 
 Deliberately **not** linked:
 
@@ -483,6 +478,104 @@ claude plugin list     # superpowers@claude-plugins-official: enabled
 ```
 
 In a new `claude` session, run `/skills`, `/agents`, and `/memory`, and type `/` to browse commands.
+
+## ai-slop-guard: stop AI slop and risky commands
+
+[`ai-slop-guard`](.agents/skills/ai-slop-guard/SKILL.md) has two parts:
+
+- **The skill.** Agents load it on their own when they write, review or debug code, UI, APIs, schemas, infrastructure or mobile apps. They also load it when a check fails and has to pass, and before they report work as done. It holds:
+  - the rules;
+  - a recipe for "fix the problem, not the warning";
+  - a report format (PASS / FAIL / NOT RUN);
+  - a reference card per area under `references/`;
+  - 20 checks to run before saying "done";
+  - the [research report](.agents/skills/ai-slop-guard/references/research-report.md) behind it.
+- **The guard.** `scripts/slop_scan.py --hook` runs before every shell command an agent runs, through a Claude Code hook and an OpenCode plugin, and stops destructive ones.
+
+### Use the skill and scanner
+
+In Claude Code, type `/ai-slop-guard`, or say "use the ai-slop-guard skill"; agents also pick it up by themselves. Run the scanner from your project folder:
+
+```powershell
+$g = "$env:USERPROFILE\.claude\skills\ai-slop-guard\scripts"
+python -I "$g\slop_scan.py"                  # your changes against HEAD, plus untracked files
+python -I "$g\slop_scan.py" --base main      # changes against another branch
+python -I "$g\slop_scan.py" --files src\app.tsx api\main.py
+python -I "$g\slop_scan.py" --cmd "rm -rf build"    # would the guard allow this command?
+python -I "$g\contrast.py" "#6b7280/#ffffff" "#ffffff/#b91c1c"   # WCAG contrast, text/background pairs
+```
+
+Exit codes:
+
+| Code | Meaning |
+|---|---|
+| 0 | Clean |
+| 1 | BLOCK findings |
+| 2 | A command was blocked |
+| 3 | The scan could not run |
+
+Every finding is a candidate to read, not a verdict. In particular, prose that describes these patterns, such as docs and logs, gets flagged too.
+
+### What the guard blocks
+
+| Blocked before it runs | Still allowed |
+|---|---|
+| Deleting home, `/`, a drive, a glob, a `..` path, a path built from a variable, a `.git`/`.ssh`/`.env`-type folder, or anything outside the project or temp folder. Recursive deletes when the working folder is your home folder or a drive root. | Deleting literal paths inside the project (`rm -rf node_modules`, `Remove-Item -Recurse .\dist`) or the temp folder |
+| `find -delete`, `find -exec rm`, `… \| xargs rm` and `… \| Remove-Item`, when the listing searches outside the project, lists the whole project with no filter, or comes from a command whose output isn't a path list (`cat list.txt \| xargs rm`) | Filtered listings inside the project: `find . -name '*.pyc' -delete`, `git ls-files --others \| xargs rm`, `Get-ChildItem -Recurse -Filter *.pyc \| Remove-Item` |
+| `git reset --hard`, `git clean -f`, `git checkout -- .`, `git push --force` | Normal git, and `git push --force-with-lease` |
+| Database resets and wipes: `prisma migrate reset`, `--force-reset`, `--accept-data-loss`, `DROP TABLE`, `dropdb`, `FLUSHALL` | `prisma migrate dev` |
+| `terraform destroy`, `terraform apply -auto-approve`, `kubectl delete namespace` | `terraform plan` |
+| Commands that turn off TLS checks or contain a pasted credential; `chmod 777`; agent permission-bypass flags | — |
+| Any of the above hidden inside `$( )`, backticks, `bash -c`, `cmd /c`, `powershell -Command`, `eval`/`iex`, or a heredoc fed to a shell. Encoded PowerShell commands are blocked because they can't be read. | Text that only gets printed or searched: `grep`, `echo`, `git log`, commit messages, `cat > notes.md <<'EOF'` |
+
+### When it blocks a command
+
+The agent sees the reason. It is told not to retry the command or reword it to get past the check, because the guard blocks it again even after you say yes in chat. It should do one of these instead:
+
+- run the command from the project folder with a literal path;
+- use a non-destructive command;
+- hand you the exact command.
+
+If you still want it run, run it yourself in your own terminal (or with `!` in Claude Code).
+
+### Turn the guard on
+
+**Claude Code:** `setup-claude-code.ps1` does not add hooks. Add this under `"hooks"` in `%USERPROFILE%\.claude\settings.json`, with your own user name. Then open `/hooks` once, or restart, and run the [test](#test-the-guard).
+
+```json
+"PreToolUse": [{ "matcher": "Bash|PowerShell", "hooks": [{ "type": "command",
+  "command": "C:/Users/<you>/.local/bin/python.exe",
+  "args": ["-I", "C:/Users/<you>/.claude/skills/ai-slop-guard/scripts/slop_scan.py", "--hook"],
+  "timeout": 10, "onFailure": "block" }] }]
+```
+
+Point `command` at a real `python.exe`, not the bare word `python`, which can open the Microsoft Store. `uv python install 3.12 --default` puts one at `%USERPROFILE%\.local\bin\python.exe`. The hook runs without a shell (`args`), so paths with spaces are safe.
+
+**OpenCode:** `setup-opencode.ps1` copies [`opencode/ai-slop-guard.js`](.agents/skills/ai-slop-guard/opencode/ai-slop-guard.js) to `%USERPROFILE%\.config\opencode\plugins\`, and OpenCode loads every file there at startup. To install it by hand, copy the file there and restart OpenCode.
+- **Finding Python and the scanner:** the plugin looks for Python at `%USERPROFILE%\.local\bin\python.exe` (or `python` on `PATH`). It finds `slop_scan.py` through the `~/.claude/skills` junction or `OPENCODE_WORKSPACE`. Override either one with `AI_SLOP_GUARD_PYTHON` or `AI_SLOP_GUARD_SCRIPT`.
+- **After an update:** the installed plugin is a copy, so copy it again (or rerun the setup) after updating it in this repo.
+
+### It fails closed
+
+If the guard can't run (Python or the script missing, a crash, a timeout), the command is blocked. Nothing runs unchecked. The cost is that a broken Python path blocks every shell command until you fix it or turn the guard off. File edits keep working, so an agent can still fix `settings.json`.
+
+### Turn the guard off
+
+- **Claude Code:** open `/hooks` and remove the hook, or delete the `PreToolUse` entry from `settings.json`.
+- **OpenCode:** delete `%USERPROFILE%\.config\opencode\plugins\ai-slop-guard.js` and restart OpenCode.
+
+### Test the guard
+
+- `python -I "$g\slop_scan.py" --cmd "<command>"` prints what the guard would decide, without running anything.
+- In Claude Code, ask the agent to run `true || git reset --hard`. `true ||` means the reset never runs, and the call should be blocked before it starts.
+- OpenCode: `opencode debug agents` should start without errors with the plugin installed. Then ask an OpenCode agent to run `rmdir ../ai-slop-guard-no-such-dir`. It's harmless even if it runs, since `rmdir` only removes empty folders and this one doesn't exist. The shell call should be denied with the guard's message.
+
+### Limits
+
+- **Pattern checks:** the guard matches patterns. It does not read deletes done inside scripts (`python -c "shutil.rmtree(...)"`, Node), commands sent to another machine (`ssh host '…'`), or what a downloaded installer does (`curl … | sh`).
+- **Shell commands only:** MCP tools and file-edit tools are not covered.
+- **Speed:** it adds about 0.2 s to each shell command.
+- **Not a security boundary:** it catches mistakes by well-meaning agents. It is not a barrier against a determined attacker.
 
 ## Updating skills and source repositories
 
@@ -550,6 +643,8 @@ Adjust the `git add` command if your repository's tracked file layout differs. D
 | `python` opens the Microsoft Store or `real-sfx` says Python was not found | The Store alias comes first on PATH. Run `uv python install 3.12 --default` (puts `python.exe` in `%USERPROFILE%\.local\bin`), then open a new terminal. |
 | An Earshot listening call is slow the first time or times out over MCP | The first call loads ~2 GB of models. Run `earshot doctor --fetch` once; in Claude Code start with `MCP_TIMEOUT=60000` on a slow machine (OpenCode's `earshot` entry already has longer timeouts). `earshot doctor` lists what is missing. |
 | `real-sfx` picks nothing from the sound library | Run `python scripts\setup.py check` in its folder: the `cc0` library and an index must be listed. After adding sounds, run `python scripts\build_index.py` and `python scripts\listen.py tag-index`. |
+| A command stops with "ai-slop-guard blocked this command" | The guard thinks it can destroy something (see [what the guard blocks](#what-the-guard-blocks)). Read the reason. Run it from the project folder with a literal path, or use a safer command. If you really want it, run it yourself in your own terminal. |
+| Every shell command is blocked ("could not check this command", or "blocking because onFailure is block") | The guard itself can't run: Python or `slop_scan.py` is missing at the configured path. Fix the path (Claude Code: the hook's `command` in `~/.claude/settings.json`; OpenCode: `AI_SLOP_GUARD_PYTHON` / `AI_SLOP_GUARD_SCRIPT`), or [turn the guard off](#turn-the-guard-off). File edits still work, so an agent can fix `settings.json` for you. |
 | Superpowers Git-based installation fails on Windows | See the Windows-specific workaround in the upstream [Superpowers install guide](https://github.com/obra/superpowers/blob/main/.opencode/INSTALL.md). |
 
 ## Security and licensing notes

@@ -104,6 +104,20 @@ if (Test-Path $openAgent) {
     }
 }
 
+# ai-slop-guard: blocks risky shell commands before they run (the same check as the Claude Code hook).
+# OpenCode loads every file in ~/.config/opencode/plugins at startup. The plugin finds slop_scan.py
+# through the ~/.claude/skills junction (made by setup-claude-code.ps1) or OPENCODE_WORKSPACE.
+$guardSource = Join-Path $workspace '.agents\skills\ai-slop-guard\opencode\ai-slop-guard.js'
+$guardTarget = Join-Path $globalConfig 'plugins\ai-slop-guard.js'
+if (Test-Path $guardSource) {
+    New-Item -ItemType Directory -Force (Split-Path $guardTarget) | Out-Null
+    if (Test-Path $guardTarget) {
+        Copy-Item -Path $guardTarget -Destination (Join-Path $backup 'ai-slop-guard.js') -Force
+    }
+    Copy-Item -Path $guardSource -Destination $guardTarget -Force
+    Write-Host "Installed the ai-slop-guard plugin: $guardTarget"
+}
+
 $replaceJson = Read-Host 'Replace the active global opencode.jsonc with opencode.jsonc.example? This replaces its settings after backup. Type YES to continue'
 if ($replaceJson -ceq 'YES') {
     Copy-Item -Path $template -Destination $activeConfig -Force
