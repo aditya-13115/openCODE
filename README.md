@@ -30,6 +30,15 @@ The repository keeps selected skills in `.agents/skills/`, a portable OpenCode c
 
 **Lessons we fixed together: [`lessons-learned`](.agents/skills/lessons-learned/SKILL.md)** holds the fixes, conventions and decisions verified with the user across every project: UI/UX patterns (themed dropdowns, hover descriptions, phone/iPad, sidebars), modular backends (one file per endpoint), APIs and rate limits, jobs, data, testing, Render deploys and Windows tooling. Agents read it before planning work and add to it when a new fix is verified and the user agrees ([`AGENTS.md`](AGENTS.md) section 14). It was written for this workspace.
 
+**Stopping AI slop: [`ai-slop-guard`](.agents/skills/ai-slop-guard/SKILL.md)** covers the ways AI coding most often goes wrong: silenced checks, swallowed errors, broken access control, destructive commands, template UI, missing accessibility and false "done" reports. It has a reference card for each area (UI, UX, frontend, backend, databases, infrastructure, security, mobile, agent process), drawn from a [research report](.agents/skills/ai-slop-guard/references/research-report.md). It also has two scripts that use only the Python standard library: `slop_scan.py` scans a diff or a single command, and `contrast.py` checks WCAG contrast. `slop_scan.py --hook` can run as a Claude Code `PreToolUse` hook. It blocks risky deletes, `git reset --hard`, force pushes, database resets and wipes, and `terraform destroy` before they run, and allows ordinary commands. `setup-claude-code.ps1` does not add the hook. To turn it on, add this under `hooks` in `~/.claude/settings.json`, using your own Python path:
+
+```json
+"PreToolUse": [{ "matcher": "Bash|PowerShell", "hooks": [{ "type": "command",
+  "command": "C:/Users/<you>/.local/bin/python.exe",
+  "args": ["-I", "C:/Users/<you>/.claude/skills/ai-slop-guard/scripts/slop_scan.py", "--hook"],
+  "timeout": 10 }] }]
+```
+
 | Project | What it provides | How this workspace uses it |
 |---|---|---|
 | [obra/superpowers](https://github.com/obra/superpowers) | Development workflows such as brainstorming, planning, systematic debugging, test-driven development, and code review. | Loaded as an OpenCode V2 plugin through the `plugins` array. OpenCode manages the Git-backed plugin installation; a separate local clone is not required. |

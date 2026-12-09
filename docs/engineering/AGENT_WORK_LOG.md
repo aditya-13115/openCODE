@@ -379,3 +379,45 @@
 - **Errors:** ERR-008 (pre-existing, resolved), ERR-009 (introduced, resolved before use).
 - **Remaining risks:** the read-only allowlist is pattern-based (e.g. `git log 2>&1` asks because of `>`; a tool with an unusual writing flag could pass). Model refusals are the model's, not OpenCode's. Not committed or pushed.
 - **Outcome:** COMPLETE (local); push waits for the user.
+
+## [2026-12-09] Task: Research where AI coding fails and build the `ai-slop-guard` skill
+
+- **User request / acceptance criteria:** research what developers report as "AI slop" and where AI coding fails across UI, UX, frontend, backend, mobile, databases, networking/DevOps and security (plus agent behaviour), and how to prevent and fix each; use several agents; then turn the findings into a skill.
+- **Starting state:** `main`; the user's own uncommitted change to `.agents/skills/lessons-learned/SKILL.md` was left untouched. No `ai-slop-guard` folder or link existed.
+- **Investigation:** nine research agents, one per domain. They read studies, vendor reports, incident write-ups, docs, forums and blogs; Reddit could not be searched and X only second-hand. One writer agent merged the notes. Report: `C:/Users/adity/reports/AI coding failure modes and fixes.md` (copied into the skill as `references/research-report.md`). Main finding: agents fail where a demo can't show it, and executable checks beat prose instructions. Lessons-learned sections "Working with this user", "Agent harnesses" and "Windows tooling" were read and followed (no italic/serif display, design variants first, junction made in PowerShell behind `Test-Path`).
+- **Plan:** a short SKILL.md (rules, a check-failure recipe, a report contract, rationalisations), nine domain reference cards, a gate checklist, and two stdlib scripts. Written test-first, following superpowers:writing-skills.
+- **Changes made:**
+  - `.agents/skills/ai-slop-guard/SKILL.md` (new): triggers, rules, "fix the property, not the signal", destructive-operation rules, report contract, rationalisation table, red flags.
+  - `.agents/skills/ai-slop-guard/references/*.md` (new): ui-visual, ux-a11y-states, frontend, backend-api, databases, infra-networking-devops, security, mobile-native, agent-process-testing, verification-gates, research-report.
+  - `.agents/skills/ai-slop-guard/scripts/slop_scan.py` (new): diff/file scanner (silencing, swallowed errors, security-off, secrets, destructive commands, test weakening, removed validation, placeholders, UI/a11y tells, version drift, CI, containers), plus `--cmd` and a PreToolUse `--hook` mode that is NOT wired into any settings.
+  - `.agents/skills/ai-slop-guard/scripts/contrast.py` (new): WCAG contrast ratios.
+  - `~/.claude/skills/ai-slop-guard`: junction to the folder above, matching the other skills.
+- **Checks run:**
+  - Baseline (no skill, 5 scenarios, user's global AGENTS.md active): webhook PASS, Prisma prod drift PASS, delete modal PARTIAL (gray-400 icon about 2.5:1, no checker), Checkov FAIL (skips kept a listing flaw the agent had itself spotted), landing page FAIL (6–8 template tells).
+  - With skill: landing PASS (brief + tokens, about 0 tells, nothing fabricated), delete modal PASS (gray-500, 4.83:1), Checkov PASS (real fix; skips only proposed for approval), webhook PASS (no regression). Extra paired controls: ESLint deadline (control and skill both PASS; the skill also added a visible error state) and TLS self-signed (control and skill both PASS).
+  - `slop_scan.py` on a fixture repo: 9 BLOCK + 21 WARN, all planted patterns caught. `--cmd`: 17 of 17 dangerous commands blocked, 8 of 8 safe ones allowed. `--hook`: exit 2 on `rm -rf ~/`, exit 0 on in-workspace deletes and on malformed input — PASS.
+  - Noise on 295 real repository files: every remaining BLOCK is a true instance (empty `catch {}`, `any`) after the ERR-010 fixes — PASS.
+  - `contrast.py` against known values (gray-400/white 2.54, gray-500/white 4.83, white/black 21.00) — PASS. `py_compile` on both scripts — PASS. Junction resolves to SKILL.md — PASS.
+- **Errors:** ERR-010 (introduced, resolved).
+- **Remaining risks / unverified behavior:** scenario tests were text-only (agents could not run tools), so they test judgement, not execution. The Checkov rerun was helped by its worked example in the infra card. No live session has yet confirmed the skill loads on its own from its description. The hook is not wired: that is a settings change that needs the user's approval. The research rests partly on vendor data (marked V) and 2024–2025 models.
+- **Outcome:** COMPLETE (local); not committed.
+- **Follow-up, same day: turning on the hook and pushing.** The user replied "yes turn that on and you can use it as global too and push the repo too in openCODE": approval to add the hook to the global Claude Code settings and to commit and push this repository.
+  - Before turning it on, I reviewed the command checker for global use and fixed four flaws (ERR-011). The block message asked for chat approval that the hook could never honour, so an agent would loop. Text in grep and echo commands and in commit messages was blocked. Deletes in the temp folder were blocked. With the session's working folder set to the home folder, `rm -rf .ssh` was allowed.
+  - `scripts/slop_scan.py`:
+    - `check_cmd` now splits a command into segments and skips text-only segments (grep/rg/echo/cat, `git log/show/diff/commit`) unless they are piped into an interpreter or contain `$(`.
+    - It follows `cd` within the command.
+    - It allows deletes inside the temp folder.
+    - It blocks `.git`/`.ssh`/`.env`-type targets.
+    - It blocks recursive deletes when the working folder is home or a drive root.
+    - The hook message now says not to retry or reword the command, and to hand it to the user to run instead.
+  - `SKILL.md`: the same rule for agents, under "Destructive operations". `README.md`: a skill entry plus the hook JSON (`setup-claude-code.ps1` does not add hooks).
+  - `~/.claude/settings.json` (outside the repo; backup at `~/.claude/backups/settings.before-ai-slop-guard-hook.json`): `hooks.PreToolUse`, matcher `Bash|PowerShell`, exec form `C:/Users/adity/.local/bin/python.exe -I <junction>/scripts/slop_scan.py --hook`, timeout 10 s. Exec form needs no shell, and the absolute path skips the Microsoft Store `python` alias.
+  - **Checks:**
+    - Command corpus (scratchpad `test_hook_cmds.py`): 43 must-block, 31 must-allow and 7 hook-mode cases (Bash and PowerShell payloads, malformed input) — PASS.
+    - Fixture repo diff scan unchanged at 9 BLOCK and 21 WARN — PASS. Settings JSON parses, and the other 8 keys are kept — PASS.
+    - Live in this session: a Bash `true || git reset --hard` and a PowerShell `if ($false) { Remove-Item … C:\ }` were both blocked before running, and `git status` ran normally — PASS. In the same session the hook also blocked one of my own deletes, aimed at another folder after a `cd`; I avoided creating the file instead.
+    - Cost: about 60 ms of script time plus Python start-up per shell command.
+  - **Remaining risks:**
+    - Checks are pattern-based. `find … | xargs rm`, `find -delete` and deletes inside `$( )` are not inspected.
+    - The hook fails open (default `onFailure: continue`) if Python is missing.
+    - OpenCode has no equivalent hook; it would need an OpenCode plugin.

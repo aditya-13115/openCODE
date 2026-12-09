@@ -102,3 +102,45 @@ No errors recorded yet. The first task (2026-10-26, Claude Code config mirror) e
 - **Resolution:** `agents.explore/plan/title/summary.permissions` restate their limits; compaction left on the global policy.
 - **Verification:** matrix of 16 cases x 10 agents: built-in agents only got stricter (allow -> ask); title/summary unchanged; plan dir edit still allowed.
 - **Status:** RESOLVED
+
+## [2026-12-09] ERR-010: slop_scan.py first draft gave false positives and blocked safe deletes
+
+- **Context:** new `.agents/skills/ai-slop-guard/scripts/slop_scan.py`, tested on a fixture repo, a command list and 295 real files in this repository.
+- **Expected:** BLOCK only true instances; allow in-workspace deletes such as `rm -rf node_modules`.
+- **Observed:** the `as any` rule matched English prose ("as soon as any mesh"); the Dockerfile `FROM` rule matched JS `from '...'` (case-insensitive); the `TRUNCATE` rule matched "truncate with an ellipsis"; the invisible-Unicode rule matched ZWJ in emoji (also needed in Devanagari) and a leading BOM; every `rm -rf` was blocked, and the drive-root pattern matched any absolute Windows path. The diff parser also carried the previous file's path into the `--- ` line.
+- **Classification:** INTRODUCED
+- **Root cause:** regexes written without code-context anchors, plus a delete check that matched text instead of looking at each target.
+- **Resolution:** code-context lookaheads for `any`; case-sensitive `FROM`/`TRUNCATE` (`TRUNCATE TABLE` stays case-insensitive); ZWJ/ZWNJ/LRM/RLM excluded and a leading BOM stripped; per-token delete-target check (home, root, drive, glob, `..`, unquoted variable, or outside cwd = BLOCK; other recursive deletes = WARN); diff parser resets on `diff --git`; scoped `# noqa: X` downgraded to WARN.
+- **Verification:** fixture repo: all planted patterns caught; `--cmd` 17/17 block and 8/8 allow; real files: remaining BLOCKs are all true instances; SQL/Unicode spot tests pass.
+- **Status:** RESOLVED
+
+## [2026-12-09] ERR-011: Command checker was unfit for a global hook (found in review before it was turned on)
+
+- **Context:** `slop_scan.py` `check_cmd` and `--hook`, reviewed before adding the hook to `~/.claude/settings.json`.
+- **Expected:**
+  - Dangerous commands are blocked, and the agent then stops cleanly.
+  - Searching for or quoting dangerous text, deleting in the temp folder and ordinary project deletes are allowed.
+  - Deleting dot-folders in the home folder is blocked.
+- **Observed:**
+  - The message told the agent to get the user's approval, but the hook blocks the same command again after approval, so the agent would loop.
+  - The rules ran over the whole command line, so `grep -rn "git reset --hard" .` and commit messages that mentioned it were blocked.
+  - A delete in the scratch or temp folder counted as outside the working folder.
+  - With the session's working folder set to the home folder, `rm -rf .ssh` and `rm -rf Documents` counted as inside the workspace and were allowed.
+  - A later live test also listed a PowerShell `}` as a delete target.
+- **Classification:** INTRODUCED
+- **Root cause:**
+  - The command was matched as one flat string, with no idea of segments, text-only commands, `cd` or temp folders.
+  - The home folder was treated as a project folder.
+  - The message was written for the `--cmd` mode, where approval can work, not for a hook, where it can't.
+- **Resolution:**
+  - Commands are split into segments.
+  - Text-only verbs are skipped unless piped into an interpreter or containing `$(`.
+  - `cd` is followed.
+  - Deletes inside the temp folder are allowed.
+  - Blocked: `.git`/`.ssh`/`.gnupg`/`.aws`/`.azure`/`.kube`/`.claude`/`.config`/`.env` targets, and recursive deletes when the working folder is home, its parent or a drive root.
+  - Bare `{}()` tokens are ignored.
+  - New hook message: do not retry or reword; use an in-project literal path or a safe alternative; otherwise hand the command to the user.
+- **Verification:**
+  - Corpus of 43 block, 31 allow and 7 hook cases — all pass.
+  - The live Bash and PowerShell blocks in this session show the new message.
+- **Status:** RESOLVED
