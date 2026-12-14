@@ -143,6 +143,7 @@ Rules for the entry:
 - **A resource whose URL stays the same when it changes (a logo) gets `Cache-Control: no-cache` plus an ETag.** _campaigns ERR-033_
 - **Validate token claims by type** (a non-numeric `exp` gave a 500 at sign-in). _obs ERR-7_
 - **A failed OAuth sign-in redirects to the sign-in page with a fixed code (`?auth_error=cancelled|expired|domain|google`), never a raw JSON error.** Handle Google's `?error=` (cancel), compare `state` as bytes (`secrets.compare_digest` raises on non-ASCII text: a 500), show only mapped messages, and drop the code from the URL. _radar ERR-049_
+- **An OAuth sign-in server (e.g. for an MCP connector) names itself exactly as the resource document lists it, byte for byte: build `issuer` and `authorization_servers` from one setting, test that they match, and run one sign-in with the real client library before release.** Why: clients compare the two as strings (RFC 8414 §3.3); a URL type added a trailing "/" to the issuer, every unit test passed, and the SDK client refused every sign-in. _curation ERR-063_
 - **WebSocket handlers always send an initial state message (even "nothing open"), tick state before checking it, and refuse unexpected frames without crashing.** _mela ERR-013/014/018_
 - **Work shared by many clients is built once per tick or group, not once per client.** 500 phones took 508 ms of every second. _mela ERR-019_
 
@@ -246,7 +247,7 @@ Rules for the entry:
 
 ## Windows tooling and the agent's own environment
 
-- **Never overwrite an existing file with a shell heredoc or redirect.** Use Edit/Write. Put long scripts in a file when shell quoting gets hard. _eac ERR-001_
+- **Never overwrite an existing file with a shell heredoc, a redirect or a script that opens it for writing.** Use Edit/Write. Put long scripts in a file when shell quoting gets hard. Python's `open(path, "w", newline=…)` empties the file before it rejects a bad `newline` value, so a failed rewrite still loses the file; to add to a log byte-exactly, open it with `"ab"`. _eac ERR-001, curation ERR-065_
 - **Keep each file's line endings.** Repos mix CRLF and LF (`core.autocrlf=true`), and tools may write one style. Compare CR counts before and after. _eac ERR-021, radar ERR-025, mela ERR-015_
 - **Format only the files you changed, never whole directories.** _radar ERR-029_
 - **Check escapes when writing code through another language's strings** (a lost `\d`, a stray `\b`, unescaped apostrophes). _eac ERR-020, opencode ERR-002_
