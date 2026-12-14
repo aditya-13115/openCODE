@@ -119,7 +119,7 @@ Rules for the entry:
 
 ## Backend, database and jobs
 
-- **Dashboards count and aggregate in SQL; never load all rows into Python.** Cache heavy summaries briefly (about 10 min) and skip a poll while the previous one is running. Key the cache on a cheap data fingerprint (last finished writer job id plus newest row id), so new data shows at once and the time limit is only a safety net (1.4 s to 7 ms per repeat view). Loading every creator twice ran a 2 GB server out of memory. _curation ERR-036, radar ERR-068_
+- **Dashboards count and aggregate in SQL; never load all rows into Python.** Cache heavy summaries briefly (about 10 min) and skip a poll while the previous one is running. Key the cache on a cheap data fingerprint (last finished writer job id plus newest row id), so new data shows at once and the time limit is only a safety net (1.4 s to 7 ms per repeat view). Loading every creator twice ran a 2 GB server out of memory. A summary too slow to count on a request (8.5 s at live size) is counted on a schedule (00:00 and 12:00), stored in the database and served from there; a missed count runs in the background while the stored copy answers, and cheap live figures stay live. An in-memory cache made the first visitor after every restart or deploy wait. _curation ERR-036/052, radar ERR-068_
 - **Big rankings run in batches (about 200) and reply with the top N; avoid quadratic scans** (use a sorted pool plus binary search). _curation ERR-038_
 - **Exports stream in batches, so memory stays flat at any size.** Guard cells against formula injection (`=`, `+`, `-`, `@`) and respect Excel's row limit. _curation ERR-040_
 - **Ordering always ends with a unique tie-break (`id`); put nulls last for "recent".** Without one, rows repeat or skip across pages. _curation ERR-039_
@@ -157,7 +157,7 @@ Rules for the entry:
 ## Third-party APIs and rate limits
 
 - **Pace background calls under the shared quota and adapt to the provider's usage reading.** Start at ~90% of the hourly allowance, go up gently when usage is low, cut at 75% and halve at 90% or after a block, within a floor and a ceiling. Background work only, so people and tests keep headroom. Unpaced, 8 workers kept tripping the limit. _curation ERR-043/045, 2026-12-02_
-- **Size refresh schedules against the daily allowance** (requests per item × items ÷ days). Spread them over halves (S1/S2 by `id % 2`), alternate light and full refreshes, and aim for about half the allowance. _curation 2026-12-02_
+- **Size refresh schedules against the daily allowance** (requests per item × items ÷ days). Spread them over halves (S1/S2 by `id % 2`), alternate light and full refreshes, and aim for about half the allowance. Give each new item the least-full day of its week (ties to the earliest), not a hash: hashed days drifted apart. Even out existing days once, moving as few items as possible and keeping each moved item's next refresh inside the provider's data window. _curation 2026-12-02, ERR-051_
 - **No live probes on a shared, rate-limited account while production is near the limit.** _curation ERR-043_
 - **Classify provider errors by code** (rate-limited, auth, permission, not-found, transient) before deciding to retry. Never retry rate-limit or auth errors blindly, or hide them as "not found". Honour `Retry-After`. The API maps each class to a status and a fixed sentence (429 passing `Retry-After`, 503 key rejected or missing, 502 upstream or unreadable answer, 500 otherwise) and logs the traceback; it never returns exception text to the browser. _curation ERR-013, mela ERR-001, resolveiq ERR-005_
 - **When an LLM step answers with something unusable (not JSON, the wrong shape, or a JSON-mode refusal such as Groq's 400 `json_validate_failed`), route the item to a person with a visible reason instead of failing the request.** Retrying never fixes it for inputs like prompt injection. Keep rate-limit, key and network failures as errors so they get fixed. _resolveiq ERR-019_
@@ -262,5 +262,14 @@ Rules for the entry:
 - **`claude mcp add`: the server name goes before the variadic `-e`.** _opencode ERR-006_
 - **Clone large repos on Windows with `core.longpaths=true` and a sparse checkout.** _opencode ERR-004_
 - **Ports in Windows' reserved ranges (Hyper-V) can refuse to bind after a reboot:** pick ports below 49152. _eac 2026-11-11_
+- **Sharing a local site with a phone or iPad on the Wi-Fi:**
+  - Serve an allowlist of the site's own files, never the whole project folder.
+  - Listen on the Wi-Fi IP only, and accept only clients on that subnet.
+  - Reject a wrong `Host` header (421).
+  - Close idle sockets and cap open connections.
+  - Send a CSP that allows inline scripts by hash.
+  - On the firewall, allow one port from `LocalSubnet` only. Ask before turning off old any-port program rules, and record their IDs so an undo script can restore them.
+
+  Why: a plain `http.server` on the project folder handed the engineering logs and tools to every device on the Wi-Fi, and old "allow access" rules left every Python port and an admin console open on public networks. Test the firewall from WSL, but not source filters: WSL traffic to the host's Wi-Fi IP arrives from the host's own address. _2026-12-10 (owner chose firewall tightening, no access key)_
 - **Excel stamps the Office user name into saved files:** remove personal information before committing fixtures. _campaigns ERR-027_
 - **A spreadsheet written with openpyxl stores formulas without their results, so every formula cell (averages, totals) shows blank outside desktop Excel (previews, phones, chat apps).** Desktop Excel recalculates on open and hides this, so checking with Excel's `CalculateFull()` proves nothing. Store the results before handing the file over: with no LibreOffice, open it in a fresh Excel COM instance (check `Workbooks.Count -eq 0` first, so the user's own Excel is never touched or quit), `CalculateFull()`, `Save()`. Verify with `load_workbook(data_only=True)`: no formula cell may read `None`. _2026-12-05 (owner saw blank columns; chose this fix)_
