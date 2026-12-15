@@ -24,6 +24,7 @@ Every entry here went wrong once (or was decided), was fixed, was checked by a r
 | opencode | `openCODE` |
 | ringwatch | `ML-AI/RingWatch` |
 | resolveiq | `ML-AI/ResolveIQ` |
+| lucida | `D:/DOWNLOAD/lucida-batch-downloader` (full path) |
 
 ## How to add a lesson (every session, every project)
 
@@ -90,6 +91,7 @@ Rules for the entry:
 - **When a provider's live data is missing or refused, show the closest stored data at once as a labelled stand-in, plus a button to fetch the real thing.** The real data replaces the stand-in when it arrives. Say in an ⓘ tip that it is a different measure. Example: a trend's state lists stood in for Google's state interest map. Why: a dead-end "rate-limited" error left the panel empty. _radar ERR-081, 2026-12-05 (owner: "use both", table look)_
 - **The API client turns every error body into readable text.** FastAPI 422 `detail` is a list (show "field: msg", never "[object Object]"), and a non-JSON body (a proxy's HTML page) becomes an error with its status, not a raw parse error. _radar ERR-045_
 - **Give controls explicit accessible names** when visible text runs together ("RetryFAILED1"). _eac ERR-026/033_
+- **A form that takes a value copied from a browser or console accepts it however it was pasted: strip the name, quotes and neighbouring values in code, fill in what the page can read itself (`navigator.userAgent`), and refuse text that can't be right with a message naming the field.** Why: the owner wanted to paste the whole text, but a name pasted with its value was sent twice, which can never be accepted. _lucida ERR-011_
 - **Heavy visuals (WebGL scenes, chart libraries) are lazy-loaded; keep the main chunk small.** Respect reduced motion (show a still frame), pause when the tab is hidden, and show no private data before sign-in. _eac ERR-008, curation 2026-12-02_
 - **On a busy background, give the foreground its own ground layer** (e.g. a dark landmass under map dots, drawn once per layout). _curation 2026-12-02_
 
@@ -127,7 +129,7 @@ Rules for the entry:
 - **Bulk imports: a sync `def` endpoint (thread pool), lookups in batches of 1,000, one commit, and a dry-run preview before confirming.** _curation ERR-026_
 - **Size the disk before a mass import, and cap stored media per item** (newest 10 thumbnails at 320×400, ~10 KB each). _curation 2026-12-02_
 - **Additive schema changes at startup: add columns with defaults, backfill once when a column is first added, and `CREATE INDEX IF NOT EXISTS`.** Never edit an applied migration. Keep checksummed migrations byte-stable (LF). _curation 2026-12-02, campaigns 2026-11-05_
-- **Provider refreshes must not overwrite values the team set** (e.g. a niche set by hand or by an import). _curation 2026-12-01_
+- **Automatic work never undoes what a person set by hand: mark manual choices and skip them.** Provider refreshes keep a niche set by hand or by an import; an automatic team balance at game start keeps the players the host placed. Why: the balance moved the most recently added member of each big team first, and a host move had just added that player, so it was the first undone. _curation 2026-12-01, mela ERR-033_
 - **Postgres-only functions need a test path:** e.g. `percentile_cont` in Postgres and the same median in Python on SQLite. _curation 2026-12-02_
 - **SQLite returns zone-less datetimes; the frontend treats zone-less values as UTC.** _curation ERR-018_
 - **Don't name columns with reserved words** (`window`, `returning`). _radar ERR-002, mela ERR-012_
@@ -194,6 +196,7 @@ Rules for the entry:
 - **Embedding matches: measure on real data before switching on, and ignore very short texts.** With voyage-4-large (512 d), trend-to-YouTube-keyword matches were right at 0.7 or more and mostly wrong below 0.65; a 3-letter text matched "usa, live, jin" at 0.78. Nearest-label niche tagging agreed 94% with existing labels; its misses were person names in Indian scripts with no headlines. Fetch vectors before a DB transaction, not inside it. _radar 2026-12-02_
 - **Match across platforms by the entity's name and aliases, not only the item's own text.** 38% of Google trends were in Indian scripts while YouTube keywords were almost all Latin: exact text matched 2 of 146 topics, adding entity names 7. _radar ERR-047_
 - **Group by normalised aliases** (platform names), on import and on every read. Map each key to a list: a `{key(x): x}` dict keeps only the last variant, which broke grouping exactly when two variants appeared together. _campaigns ERR-025, radar ERR-043_
+- **A key for spotting duplicate links keeps every part that names the item, query parameters included; drop only parts known to be noise (country, share codes).** Fix every layer that has the rule, and work out saved keys again on load. Why: comparing by path alone dropped 23 of 287 songs that shared an album. _lucida ERR-010_
 - **Check what a headline statistic hides:** a median over many zeros reads 0 while the signals say otherwise. _eac ERR-061_
 - **"Latest N posts" means the latest N posts that have that metric: read deeper (2N + 3 posts, N + 3 Reels) and say why a metric still falls short ("Only 6 reels", "Likes hidden").** Photos and carousels have no views, and creators hid likes on about half of 1,084 posts (Apify sends -1), so a fixed window of N posts showed "16 of 20". Engagement needs shown likes: comments alone understate it. _eac ERR-087, 2026-12-05 (owner chose fill N)_
 - **Campaign trackers: put live Instagram numbers in new columns beside the team's figures (with totals), never over them, and in a copy.** A row Instagram can't measure (a carousel, no reel link) keeps the sheet's own figure only when the owner asks, and a status column says which value was kept. Why: live plays and the sheet's planned views differed several-fold, so overwriting would lose the plan. _2026-12-05, 2026-12-07 (owner chose extra columns and sheet values for carousels)_
