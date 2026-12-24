@@ -478,3 +478,26 @@
   - The OpenCode tool name and argument names for shell commands in 2.2.6 come from the docs and could not be seen live (the plugin matches `bash`/`shell`/`powershell`/`pwsh`/`cmd` with a `command` string).
   - Fail-closed means a broken Python path blocks every shell command until it is fixed (documented in the README).
 - **Outcome:** COMPLETE (local), then committed and pushed at the user's request.
+
+## [2026-12-24] Task: `3d-property-site` skill: build the next 3D property site with few questions
+
+- **User request / acceptance criteria:** go through all old logs and the codebase of the 3D project and make a SKILL.md for future builds that needs little manual work, covering UI/UX, renders, optimisation, efficiency, security and everything else.
+- **Starting state:** `main` at `962f3a8`; the user's own uncommitted edit of `lessons-learned/SKILL.md` was left untouched. The finished project (`Business 1`) was only read.
+- **Changes made:**
+  - `.agents/skills/3d-property-site/SKILL.md` (new): settled defaults, the three moments to involve the owner, build order with "done when", numbers, unattended work, common mistakes.
+  - `references/`: `new-building.md`, `renders.md`, `web-performance.md`, `ui-ux.md`, `security-release.md`, `testing.md`.
+  - `scripts/new_project.py`: starts a new project from the finished one without its data, passcode, phone number, brochure or logs.
+  - `generate-skills-doc.py` (one line) and `docs/SKILLS.md` (regenerated: one new row, counts 279 to 280).
+  - Outside the repo: junction `~/.claude/skills/3d-property-site`.
+- **Checks run:**
+  - Same scenario given to a fresh agent without and with the skill: without, wrong causes for three of six known faults, no heat or memory guard, questions already settled; with it, right causes, commands and only the three questions.
+  - Ten decision situations and a paper run against the real code: 18 gaps found and corrected, then a second pass: none left open, 12 smaller points corrected afterwards (that last correction was not reviewed again).
+  - `new_project.py` in a scratch folder: PASS (0.3 GB assets and Blender copied in 54 s; refuses a folder with files and one inside the source).
+  - In the fresh copy: `npm ci`, `tsc --noEmit`, `vite build`, service tests 31/31 PASS; `build:locked` refuses without a passcode, as intended; `vitest` fails only where a building's data is missing.
+  - In the fresh copy through `guard.ps1`, with an old floor plan and map as test data: `make_bedding.py`, `build.py d`, `walk.py d`, `check_plan.py d`, `check_faces.py` PASS.
+  - Links, file names and error numbers in the skill resolve; no passcode, phone number or builder name in it: PASS.
+  - Claude Code lists the skill; OpenCode 2.2.6 lists it too (310 skills, read from a short-lived `opencode serve`, `/api/skill`): PASS.
+- **Not run:** light baking in a fresh copy (3.5 GB of memory free, 5 needed); a complete new building from a real brochure.
+- **Errors:** the safety hook refused to delete `scripts/__pycache__` (a wildcard in the path); left there, it is ignored by git.
+- **Approval:** the user asked to commit it here, have it in Claude Code and OpenCode, add it to the 3D project's repository too, and push everything to `main`. The waiting `lessons-learned` lessons go in as their own commit.
+- **Outcome:** COMPLETE. A copy is kept in the 3D project under `.claude/skills/3d-property-site/`; this one is the original.

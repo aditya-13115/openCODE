@@ -58,6 +58,7 @@ MANUAL['earshot'] = ('Leonxlnx/earshot', 'skills/earshot')
 MANUAL['real-sound'] = ('Leonxlnx/earshot', 'skills/real-sound')
 MANUAL['video-sound-design'] = ('aditya-13115/openCODE', '.agents/skills/video-sound-design')  # written for this workspace
 MANUAL['lessons-learned'] = ('aditya-13115/openCODE', '.agents/skills/lessons-learned')  # written for this workspace
+MANUAL['3d-property-site'] = ('aditya-13115/openCODE', '.agents/skills/3d-property-site')  # written for this workspace
 for name, (repo, sub) in MANUAL.items():
     p = os.path.join(root, '.agents', 'skills', name, 'SKILL.md')
     if os.path.exists(p) and name not in lock:
