@@ -25,6 +25,7 @@ Every entry here went wrong once (or was decided), was fixed, was checked by a r
 | ringwatch | `ML-AI/RingWatch` |
 | resolveiq | `ML-AI/ResolveIQ` |
 | lucida | `D:/DOWNLOAD/lucida-batch-downloader` (full path) |
+| flats | `Business 1` |
 
 ## How to add a lesson (every session, every project)
 
@@ -57,6 +58,7 @@ Rules for the entry:
 - **Never run UI checks against a live system where viewing triggers paid or rate-limited work.** Use a throwaway backend (scratch SQLite, demo provider, provider keys blank, auth off), and stop and delete it afterwards. _campaigns 2026-11-05, curation 2026-12-02_
 - **Never restart or kill the user's own dev servers.** Use your own ports. Check what is listening first (another project may hold the usual ports); if the dev proxy hard-codes the API port, add an environment override that keeps the old default. _campaigns 2026-11-05, resolveiq 2026-12-05_
 - **No italic display or serif text: the owner called it "AI slop".** Use upright styles everywhere and mark emphasis (e.g. the "IQ" in a wordmark) with colour and weight. Check with a page scan: zero elements with a computed italic `font-style`. _resolveiq 2026-12-05_
+- **Controls over a picture, map or 3D view: words and numbers stand straight on the picture over a soft shade, with one filled button for the main action.** Use one thin typeface, large light numbers, and weight or a line for what is chosen. Why: the owner said the same dark, see-through, rounded, thin-outlined box round every control, with gold buttons, "looks AI"; of three premium looks they picked the one with almost no boxes. _flats 2026-12-24_
 
 ## Code structure (agreed)
 
@@ -95,6 +97,8 @@ Rules for the entry:
 - **A form that takes a value copied from a browser or console accepts it however it was pasted: strip the name, quotes and neighbouring values in code, fill in what the page can read itself (`navigator.userAgent`), and refuse text that can't be right with a message naming the field.** Why: the owner wanted to paste the whole text, but a name pasted with its value was sent twice, which can never be accepted. _lucida ERR-011_
 - **Heavy visuals (WebGL scenes, chart libraries) are lazy-loaded; keep the main chunk small.** Respect reduced motion (show a still frame), pause when the tab is hidden, and show no private data before sign-in. _eac ERR-008, curation 2026-12-02_
 - **On a busy background, give the foreground its own ground layer** (e.g. a dark landmass under map dots, drawn once per layout). _curation 2026-12-02_
+
+- **Background sound on a site: quiet, from the visitor's first tap (browsers refuse it earlier), with a mute button that is remembered, and stopped while the page is out of sight. Offer three live choices, because taste cannot be measured.** The owner chose a soft piano and did not want birdsong. For a loop without a gap, let the file run on into its own beginning and loop between two inner points. _flats 2026-12-24_
 
 ### CSS pitfalls
 
@@ -213,6 +217,12 @@ Rules for the entry:
 - **Assert the property, not an incidental count** (fetch counts before and after, not "exactly 1"). Fix tests by fixing what they check; never loosen or delete them. _eac ERR-034/066/051_
 - **Vitest:** with globals off, register `afterEach(cleanup)`; import `defineConfig` from `vitest/config`; jsdom's `Blob` has no `stream()`; canvas and rAF code stays inert in jsdom (cancel only a pending frame); preload lazy routes so a cold import doesn't hit the timeout; jsdom has no `ResizeObserver`, so stub it (`vi.stubGlobal`) in tests that open Radix tooltips or popovers. _eac ERR-024/025/047, radar ERR-011, campaigns ERR-009, radar 2026-12-02_
 - **Check that DB tests did not silently skip.** A green run can hide skipped tests. _eac 2026-11-04_
+- **Postgres test isolation: build the schema once per run, then before each test DELETE every table's rows (children first) and set id sequences back with `setval`. Set `synchronous_commit off` on the throwaway test database only.**
+  - Why: on Windows, drop/create or TRUNCATE makes new files for every table and index, about 20 s per test, and each commit waited for the disk.
+  - Result: a 1,017-test suite went from 2 h 48 min to 4 min, with the same tests passing.
+  - Before changing the reset, profile with `pytest --durations` (setup vs call) and time the reset statement alone.
+
+  _eac ERR-122_
 - **Screenshots come from a production build (`vite build` + preview) and the viewport, not a full-page capture.** Full-page captures can catch charts mid-measure. _eac ERR-036, obs ERR-5_
 - **Read-only live checks run as a one-off job (`render jobs create`) inside `SET TRANSACTION READ ONLY`.** Never write to production without approval. _curation 2026-12-02_
 
@@ -221,6 +231,8 @@ Rules for the entry:
 - **`fromService ... property: host` gives the private hostname.** Browser-facing values (API URL, allowed origins) need the public `onrender.com` URL. _mela ERR-020_
 - **After a push, watch both services' deploys to `live`, then check the start-up logs and confirm with one read-only live check.** _curation 2026-12-02_
 - **Zero-downtime deploys overlap old and new instances.** Jobs need leases (see Background jobs). _curation ERR-042_
+- **Change production settings through the Render API one variable at a time: `PUT /v1/services/{id}/env-vars/{key}` saves only (no deploy), then read it back.** Never use the bulk `PUT .../env-vars`: it replaces every variable. Apply a saved value with a deploy of the live commit (`POST .../deploys` with `commitId`). To make the API go live before the static site, set the site's `autoDeployTrigger` to `off` before the push, deploy it by hand once the API is live, then set it back. _eac 2026-12-20_
+- **With Auto-Deploy "After CI Checks Pass", run the dependency audits (`npm audit`, `pip-audit`) right before merging.** Advisories published after the branch's last green run failed the merge's CI, so nothing deployed until patched versions were locked. _eac ERR-141_
 
 ## Deploys (Vercel)
 
