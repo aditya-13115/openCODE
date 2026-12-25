@@ -126,15 +126,19 @@ if (-not (Test-Path $rules)) {
 # ai-slop-guard: blocks risky shell commands before they run (the same check as the Claude Code hook).
 # OpenCode loads every file in ~/.config/opencode/plugins at startup. The plugin finds slop_scan.py
 # through the ~/.claude/skills junction (made by setup-claude-code.ps1) or OPENCODE_WORKSPACE.
-$guardSource = Join-Path $workspace '.agents\skills\ai-slop-guard\opencode\ai-slop-guard.js'
-$guardTarget = Join-Path $globalConfig 'plugins\ai-slop-guard.js'
-if (Test-Path $guardSource) {
-    New-Item -ItemType Directory -Force (Split-Path $guardTarget) | Out-Null
-    if (Test-Path $guardTarget) {
-        Copy-Item -Path $guardTarget -Destination (Join-Path $backup 'ai-slop-guard.js') -Force
+# pick-skills: sends the model the names of the skills instead of every description, and asks once per session
+# whether to go through them (what Claude Code does with its own list and a SessionStart hook).
+foreach ($plugin in 'ai-slop-guard', 'pick-skills') {
+    $pluginSource = Join-Path $workspace ".agents\skills\$plugin\opencode\$plugin.js"
+    $pluginTarget = Join-Path $globalConfig "plugins\$plugin.js"
+    if (Test-Path $pluginSource) {
+        New-Item -ItemType Directory -Force (Split-Path $pluginTarget) | Out-Null
+        if (Test-Path $pluginTarget) {
+            Copy-Item -Path $pluginTarget -Destination (Join-Path $backup "$plugin.js") -Force
+        }
+        Copy-Item -Path $pluginSource -Destination $pluginTarget -Force
+        Write-Host "Installed the $plugin plugin: $pluginTarget"
     }
-    Copy-Item -Path $guardSource -Destination $guardTarget -Force
-    Write-Host "Installed the ai-slop-guard plugin: $guardTarget"
 }
 
 $replaceJson = if ($Yes) { 'YES' } else { Read-Host 'Replace the active global opencode.jsonc with opencode.jsonc.example? This replaces its settings after backup. Type YES to continue' }

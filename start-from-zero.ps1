@@ -121,6 +121,7 @@ function Show-Check {
     Say (Test-Path "$open\AGENTS.md") 'global rules (AGENTS.md)' $runOpen
     if (Test-Path "$open\AGENTS.md") { Say (Same "$open\AGENTS.md" "$workspace\AGENTS.md") 'global rules are the same as in this repository' 'compare both AGENTS.md files' -Optional }
     Say (Same "$open\plugins\ai-slop-guard.js" "$workspace\.agents\skills\ai-slop-guard\opencode\ai-slop-guard.js") 'safety guard plugin' $runOpen
+    Say (Same "$open\plugins\pick-skills.js" "$workspace\.agents\skills\pick-skills\opencode\pick-skills.js") 'short skill list, and question about skills at the start' $runOpen
     Say (Test-Path "$open\agents\openagent.md") 'agents and commands' $runOpen
 
     Write-Host "`nClaude Code"
