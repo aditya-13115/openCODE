@@ -1,6 +1,9 @@
 #Requires -Version 5.1
 [CmdletBinding()]
-param()
+param(
+    [switch]$Yes,     # answer YES to both questions (for a computer with no OpenCode settings yet)
+    [switch]$Latest   # clone the newest skills instead of the versions this workspace was tested with
+)
 
 $ErrorActionPreference = 'Stop'
 
@@ -20,11 +23,12 @@ if (-not (Test-Path $template)) {
 }
 
 # Fetch source repositories only when absent. Existing directories are never deleted.
+# Commit = the version in use when this workspace was last checked (2026-12-25). `git pull` in the folder moves it on.
 $clones = @(
-    @{ Name = 'addyosmani-agent-skills'; Url = 'https://github.com/addyosmani/agent-skills.git'; Check = 'skills' },
-    @{ Name = 'anthropic-skills'; Url = 'https://github.com/anthropics/skills.git'; Check = 'skills' },
-    @{ Name = 'mlflow-skills'; Url = 'https://github.com/mlflow/skills.git'; Check = 'mlflow-onboarding' },
-    @{ Name = 'openagents-repo'; Url = 'https://github.com/remcocats/opencode-agents.git'; Check = '.opencode' }
+    @{ Name = 'addyosmani-agent-skills'; Url = 'https://github.com/addyosmani/agent-skills.git'; Check = 'skills'; Commit = '1be8e34187e34647bb83adc3a1323b26ae6f6abe' },
+    @{ Name = 'anthropic-skills'; Url = 'https://github.com/anthropics/skills.git'; Check = 'skills'; Commit = 'dbd4588f9e1033efb41dad4bef2f7947c8993d44' },
+    @{ Name = 'mlflow-skills'; Url = 'https://github.com/mlflow/skills.git'; Check = 'mlflow-onboarding'; Commit = '630316930230d971e3c555c0be0279506a91c069' },
+    @{ Name = 'openagents-repo'; Url = 'https://github.com/remcocats/opencode-agents.git'; Check = '.opencode'; Commit = '79110ed3fbe11457aca5fbd437493de00298195c' }
 )
 
 foreach ($item in $clones) {
@@ -33,8 +37,14 @@ foreach ($item in $clones) {
 
     if (-not (Test-Path $target)) {
         Write-Host "Cloning $($item.Name)..."
-        & git clone $item.Url $target
+        & git -c core.longpaths=true clone --quiet $item.Url $target
         if ($LASTEXITCODE -ne 0) { throw "git clone failed for $($item.Name)" }
+        if (-not $Latest) {
+            # Move the branch, not a detached HEAD, so `git pull --ff-only` still works later.
+            $branch = & git -C $target branch --show-current
+            & git -C $target -c core.longpaths=true checkout --quiet -B $branch $item.Commit
+            if ($LASTEXITCODE -ne 0) { throw "Could not switch $($item.Name) to $($item.Commit)" }
+        }
     }
 
     if (-not (Test-Path $expected)) {
@@ -59,7 +69,7 @@ foreach ($item in $sourceMap) {
     }
 }
 
-$replaceConfig = Read-Host 'Install OpenAgents agents/commands/context globally? Existing folders will be backed up first. Type YES to continue'
+$replaceConfig = if ($Yes) { 'YES' } else { Read-Host 'Install OpenAgents agents/commands/context globally? Existing folders will be backed up first. Type YES to continue' }
 if ($replaceConfig -cne 'YES') {
     Write-Host 'No global files were copied. OPENCODE_WORKSPACE was set for this user. Re-run the script and type YES to install the OpenAgents files.'
     return
@@ -104,6 +114,15 @@ if (Test-Path $openAgent) {
     }
 }
 
+# Global engineering rules. Claude Code reads the same file (setup-claude-code.ps1 links it).
+$rules = Join-Path $globalConfig 'AGENTS.md'
+if (-not (Test-Path $rules)) {
+    Copy-Item -Path (Join-Path $workspace 'AGENTS.md') -Destination $rules
+    Write-Host "Installed the global rules: $rules"
+} else {
+    Write-Host "Kept your existing global rules: $rules"
+}
+
 # ai-slop-guard: blocks risky shell commands before they run (the same check as the Claude Code hook).
 # OpenCode loads every file in ~/.config/opencode/plugins at startup. The plugin finds slop_scan.py
 # through the ~/.claude/skills junction (made by setup-claude-code.ps1) or OPENCODE_WORKSPACE.
@@ -118,7 +137,7 @@ if (Test-Path $guardSource) {
     Write-Host "Installed the ai-slop-guard plugin: $guardTarget"
 }
 
-$replaceJson = Read-Host 'Replace the active global opencode.jsonc with opencode.jsonc.example? This replaces its settings after backup. Type YES to continue'
+$replaceJson = if ($Yes) { 'YES' } else { Read-Host 'Replace the active global opencode.jsonc with opencode.jsonc.example? This replaces its settings after backup. Type YES to continue' }
 if ($replaceJson -ceq 'YES') {
     Copy-Item -Path $template -Destination $activeConfig -Force
     Write-Host 'Installed the portable OpenCode config template.'

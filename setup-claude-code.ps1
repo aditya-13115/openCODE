@@ -172,6 +172,13 @@ if (Test-Path $commandsSrc) {
 }
 
 # --- MCP servers (same as opencode.jsonc "mcp.servers") -----------------------
+# Windows PowerShell 5.1 turns a program's error text into a script error as soon as it is
+# redirected, so "no such server" would stop the setup. Only the exit code matters here.
+function Test-McpServer([string]$name) {
+    $ErrorActionPreference = 'Continue'
+    & claude mcp get $name *> $null
+    $LASTEXITCODE -eq 0
+}
 $mcpServers = [ordered]@{
     'skill-issue' = 'https://skill-issue.in/api/mcp'
     'context7'    = 'https://mcp.context7.com/mcp'
@@ -179,8 +186,7 @@ $mcpServers = [ordered]@{
     'huggingface' = 'https://huggingface.co/mcp?login'
 }
 foreach ($name in $mcpServers.Keys) {
-    & claude mcp get $name *> $null
-    if ($LASTEXITCODE -eq 0) { $summary.Present += "mcp $name"; continue }
+    if (Test-McpServer $name) { $summary.Present += "mcp $name"; continue }
     & claude mcp add --scope user --transport http $name $mcpServers[$name]
     if ($LASTEXITCODE -ne 0) { throw "claude mcp add failed for $name" }
     $summary.Linked += "mcp $name"
@@ -190,8 +196,7 @@ $stdioServers = [ordered]@{
     'chrome-devtools' = @('cmd', '/c', 'npx', '-y', 'chrome-devtools-mcp@latest')
 }
 foreach ($name in $stdioServers.Keys) {
-    & claude mcp get $name *> $null
-    if ($LASTEXITCODE -eq 0) { $summary.Present += "mcp $name"; continue }
+    if (Test-McpServer $name) { $summary.Present += "mcp $name"; continue }
     & claude mcp add --scope user $name -- @($stdioServers[$name])
     if ($LASTEXITCODE -ne 0) { throw "claude mcp add failed for $name" }
     $summary.Linked += "mcp $name"
@@ -200,8 +205,7 @@ foreach ($name in $stdioServers.Keys) {
 if (-not (Get-Command earshot -ErrorAction SilentlyContinue)) {
     $summary.Skipped += 'mcp earshot (earshot not on PATH; install it first, see the README sound-design section)'
 } else {
-    & claude mcp get earshot *> $null
-    if ($LASTEXITCODE -eq 0) {
+    if (Test-McpServer 'earshot') {
         $summary.Present += 'mcp earshot'
     } else {
         & claude mcp add --scope user earshot -e EARSHOT_THREADS=3 -- earshot mcp
@@ -217,8 +221,7 @@ $headerServers = [ordered]@{
 }
 foreach ($name in $headerServers.Keys) {
     $server = $headerServers[$name]
-    & claude mcp get $name *> $null
-    if ($LASTEXITCODE -eq 0) { $summary.Present += "mcp $name"; continue }
+    if (Test-McpServer $name) { $summary.Present += "mcp $name"; continue }
     & claude mcp add --scope user --transport http $name $server.Url --header $server.Header
     if ($LASTEXITCODE -ne 0) { throw "claude mcp add failed for $name" }
     $summary.Linked += "mcp $name"
@@ -228,14 +231,57 @@ foreach ($name in $headerServers.Keys) {
 }
 
 # --- Plugins (same as opencode.jsonc "plugins") --------------------------------
-$plugin = 'superpowers@claude-plugins-official'
-$installed = (& claude plugin list 2>$null) -join "`n"
-if ($installed -match [regex]::Escape($plugin)) {
-    $summary.Present += "plugin $plugin"
-} else {
+$installed = (& claude plugin list) -join "`n"
+foreach ($plugin in 'superpowers@claude-plugins-official', 'vercel@claude-plugins-official') {
+    if ($installed -match [regex]::Escape($plugin)) { $summary.Present += "plugin $plugin"; continue }
     & claude plugin install $plugin --scope user
     if ($LASTEXITCODE -ne 0) { throw "claude plugin install failed for $plugin" }
     $summary.Linked += "plugin $plugin"
+}
+
+# --- Settings: the safety guard, and no AI credit in commits and pull requests --
+# Only adds what is missing. The guard blocks every shell command when it can't run,
+# so it is switched on only after it has answered once here.
+$python = Join-Path $env:USERPROFILE '.local\bin\python.exe'
+$guard = Join-Path $skillsDir 'ai-slop-guard\scripts\slop_scan.py'
+$guardWorks = $false
+if ((Test-Path $python) -and (Test-Path $guard)) {
+    & $python -I $guard --cmd 'git status' | Out-Null
+    $guardWorks = $LASTEXITCODE -eq 0
+}
+if (-not $guardWorks) {
+    $summary.Skipped += 'safety guard and commit settings (needs Python: uv python install 3.12 --default, then run this again)'
+} else {
+    $addSettings = @'
+import json, os, sys
+path, python, guard = (a.replace(os.sep, '/') for a in sys.argv[1:4])
+data = json.load(open(path, encoding='utf-8-sig')) if os.path.exists(path) else {}
+added = []
+if 'attribution' not in data:
+    data['attribution'] = {'commit': '', 'pr': '', 'sessionUrl': False}
+    added.append('no AI credit in commits')
+hooks = data.setdefault('hooks', {}).setdefault('PreToolUse', [])
+if 'slop_scan.py' not in json.dumps(hooks):
+    hooks.append({'matcher': 'Bash|PowerShell', 'hooks': [{'type': 'command', 'command': python,
+                  'args': ['-I', guard, '--hook'], 'timeout': 10, 'onFailure': 'block'}]})
+    added.append('safety guard hook')
+picker = os.path.dirname(path) + '/skills/pick-skills/scripts/pick_skills.py'
+start = data['hooks'].setdefault('SessionStart', [])
+if os.path.exists(picker) and 'pick_skills.py' not in json.dumps(start):
+    start.append({'matcher': 'startup|clear', 'hooks': [{'type': 'command', 'command': python,
+                  'args': ['-I', picker, '--hook'], 'timeout': 10}]})
+    added.append('question about skills at the start')
+if not start:
+    del data['hooks']['SessionStart']
+if added:
+    with open(path + '.new', 'w', encoding='utf-8') as f:
+        json.dump(data, f, indent=2, ensure_ascii=False)
+    os.replace(path + '.new', path)
+print(', '.join(added))
+'@
+    $added = $addSettings | & $python -I - (Join-Path $claudeHome 'settings.json') $python $guard
+    if ($LASTEXITCODE -ne 0) { throw 'Could not update settings.json. It was left as it was.' }
+    if ($added) { $summary.Linked += "settings: $added" } else { $summary.Present += 'settings: safety guard, no AI credit, question about skills' }
 }
 
 # --- Summary -------------------------------------------------------------------

@@ -371,3 +371,14 @@ The global `lessons-learned` skill (`D:/CODIN PLAYGROUND/openCODE/.agents/skills
 - **Read it first.** Before planning, building or reviewing code, UI, data, API, deploy or tooling work, load the skill and read its "Working with this user" and "Code structure" sections plus the sections for the areas you will touch. Do not repeat a mistake it already records.
 - **Keep it updated, in every session and project.** When a fix or decision is verified by an observed check and the user has agreed with it, add or sharpen the lesson in that file, following the rules at its top. Never add guesses, open issues, secrets, personal data, or customer or people's names.
 - **Report it.** Name the lessons you added in the final response. The file is live for Claude Code and OpenCode as soon as it is saved; commit and push the openCODE repository only when the user asks.
+
+## 15. Default Browser: Microsoft Edge
+
+Microsoft Edge is the user's default browser for all agent work on this machine (Windows), in every project.
+
+- **Use Edge** whenever a task opens, tests or automates a web page: opening a local dev server or URL for the user, Playwright/Puppeteer scripts, browser tests, scrapers, PDF rendering and screenshots.
+- **Path:** `C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe`. Use this unversioned path, not the versioned subfolder, so it survives Edge updates. Confirm it exists before relying on it.
+- **Playwright:** prefer `channel: 'msedge'`, or `executablePath` set to the path above. When a project reads `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` (or a similar setting), set it in that project's gitignored `.env`, never in tracked files.
+- **Do not use** Dia, Google Chrome or Playwright's bundled Chromium unless the user asks for them in that task. Dia is the user's personal browser: never configure tools to drive it, and never touch its profile or install.
+- **Do not change the system default browser** or browser settings; this rule covers only what agents launch.
+- **Respect the project.** If a repository's own docs, CI or tests require a specific browser, follow them for those checks and tell the user. Run the user-facing check in Edge as well when practical.
