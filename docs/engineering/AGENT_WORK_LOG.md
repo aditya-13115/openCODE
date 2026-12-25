@@ -501,3 +501,48 @@
 - **Errors:** the safety hook refused to delete `scripts/__pycache__` (a wildcard in the path); left there, it is ignored by git.
 - **Approval:** the user asked to commit it here, have it in Claude Code and OpenCode, add it to the 3D project's repository too, and push everything to `main`. The waiting `lessons-learned` lessons go in as their own commit.
 - **Outcome:** COMPLETE. A copy is kept in the 3D project under `.claude/skills/3d-property-site/`; this one is the original.
+
+## [2026-12-25] Task: Add 3D, design and testing tools, document everything, rebuild the setup from zero
+
+- **User request / acceptance criteria:** make skills for the listed tools (Sculta, Craft Anything, Claude 3D Builds, awesome-design-md, the jailbreaks catalogue, MapAnything, MCP for Blender, Hunyuan3D-2, Poly Haven, Blender) for Claude Code and OpenCode; add a new 3D modelling skill; keep five more projects saved but unused until the user allows them; document every tool, Git link and MCP server; make the repository enough to start again on a new computer.
+- **Starting state:** branch `main`, one uncommitted change by the user in `lessons-learned/SKILL.md` (left alone, not part of this work).
+- **Changes made:**
+  - `.agents/skills/`: nine skills written here (`sculta`, `craft-anything`, `claude-3d-builds`, `awesome-design-md`, `llm-jailbreak-testing`, `map-anything`, `mcp-for-blender`, `hunyuan3d`, `poly-haven`), four of them with a tested script; `saved-for-later` with the five projects to suggest only; 12 `blender-*` skills from EL4CTEO/blender-skills (commit `04fbfe6`, in `skills-lock.json`).
+  - `remotion`, `video`, `video-sound-design`: one line each, so Remotion is used only after a yes. `ui-libraries-start-here`: one phrase.
+  - `start-from-zero.ps1` (new): installs missing programs, runs both setup scripts, ends with a checklist; `-Check` only looks; `-Extras` adds Blender, Craft Anything and Earshot's models.
+  - `setup-opencode.ps1`: `-Yes`, `-Latest`, sources at fixed versions, global `AGENTS.md` when there is none. `setup-claude-code.ps1`: Vercel plugin, safety hook and no-AI-credit setting when missing; works in Windows PowerShell 5.1.
+  - `docs/TOOLS.md` (new), `docs/LINKS.md` (new, written by `generate-links-doc.py`), `docs/SKILLS.md`, `README.md`, `links.txt`, `AGENTS.md` (section 15, copied from the live global file).
+  - Outside the repository: 22 links in `~/.claude/skills`; Craft Anything 0.7.0 unpacked in `%LOCALAPPDATA%\Programs`. No live Claude Code or OpenCode setting was changed.
+- **Checks run:**
+  - Setup in an empty test account, Windows PowerShell 5.1: FAIL (ERR-016), then PASS after the fix, 47 checks ok. PowerShell 7 with `-Extras`: PASS, 50 checks ok, 51 s (most programs were already on this computer).
+  - `start-from-zero.ps1 -Check` here: PASS. Live settings compared before and after the tests: the same, apart from the new skill links.
+  - OpenCode lists all 22 new skills (332 in total); Claude Code has a link for each: PASS.
+  - The new scripts and the commands in the nine skills, run on real files: PASS, except those listed under "Not run".
+  - Fresh agents on 12 requests for the nine skills and 8 for `saved-for-later`: they found unclear steps and three skills that used Remotion without asking; fixed.
+  - Retest by another fresh agent on 3 video requests: it asked before Remotion in both new videos, and didn't ask in a project that already uses it: PASS.
+  - Links between the documents, line endings, personal data and keys in new files, `git diff --check`: PASS.
+- **Not run:** the `blender-*` skills in Blender; the official Blender connector; MapAnything and Hunyuan3D on this graphics card; Craft Anything's `rebuild`; adding the Blender add-on to a window that is already open; installing the programs on a truly empty Windows; the five saved projects (on purpose).
+- **Errors:** ERR-016 to ERR-019.
+- **Approval:** nothing was committed or pushed. Changing the live global rules or the skill-list limit is left to the user.
+- **Outcome:** COMPLETE, apart from "Not run".
+
+### Follow-up, same day: all Blender skills, the 3D Builds article, descriptions for every skill
+
+- **User request:** add Claude 3D Builds from its article and EL4CTEO's Blender skill; make Claude Code show the description of every skill, or else ask at the start of a session.
+- **Changes made:**
+  - The other 16 `blender-*` skills, same commit `04fbfe6`, so all 28 are in; `saved-for-later` no longer lists them.
+  - `claude-3d-builds`: starting from a photo or sketch, building without a 3D printer, changing a design, link to the article.
+  - `skillListingBudgetFraction: 0.08` in the live `~/.claude/settings.json` (the user asked for it), in `setup-claude-code.ps1` and in the checklist (ERR-020). README updated.
+- **Checks run:** the 16 folders equal the scanned copy, no internet calls or hidden characters: PASS. Fresh session picks the right skill for 10 of 10 requests: PASS. Setup in two new empty accounts (Windows PowerShell 5.1 and PowerShell 7): PASS, 48 checks ok each. OpenCode lists all 38 skills added today (348 in total): PASS. `start-from-zero.ps1 -Check` here: PASS.
+- **Not run:** the `blender-*` skills in Blender (they need 5.2 or newer; 4.5 is on this computer).
+- **Outcome:** COMPLETE. Not committed.
+
+### Follow-up, same day: ask at the start instead of showing every description
+
+- **User request:** put the skill list back as it was, to save tokens, and ask at the start of a session instead.
+- **Changes made:** `skillListingBudgetFraction` removed from the live settings and the scripts. New skill `pick-skills` with one script: it writes the list of all skills for a Haiku subagent to read, and gives the `SessionStart` hook its question. The hook is in the live `~/.claude/settings.json` (backup kept), in `setup-claude-code.ps1` and in the checklist. README updated.
+- **Checks run:** sessions with a real question box: asked first in 4 of 4 work requests; "yes" led to a short fitting list, "no" started the work; a quick question and a scripted run (`claude -p`) weren't asked: PASS. With the live settings, in a real interactive window: asked after 3 s for a work request, not for a quick question: PASS. (Runs through `claude -p`, even with a question box, count as scripted, so the live hook stays quiet there.) Setup in two new empty accounts (Windows PowerShell 5.1 and PowerShell 7): PASS, 48 checks ok each.
+- **Cost:** about 160 tokens per new session for the question. A "yes" reads the list on Haiku (about 77,000 tokens there), outside the main chat.
+- **Outcome:** COMPLETE. Not committed.
+
+- **Approval, 2026-12-25:** the user asked to commit and push all of the work above, and their own three waiting `lessons-learned` lessons too (as their own commit).

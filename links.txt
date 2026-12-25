@@ -39,3 +39,24 @@ https://github.com/tldraw/tldraw
 https://github.com/rough-stuff/rough
 https://github.com/PavelDoGreat/WebGL-Fluid-Simulation
 https://github.com/danielgatis/rembg
+
+https://github.com/wrong-nebula/sculta
+https://github.com/storytold/craft-anything
+https://claude.com/resources/articles/claude-3d-builds
+https://support.claude.com/en/articles/19151300-get-started-with-claude-3d-builds
+https://github.com/VoltAgent/awesome-design-md
+https://github.com/togg53192-cmd/jailbreaks  (reference only: don't clone)
+https://github.com/facebookresearch/map-anything
+https://github.com/ahujasid/mcp-for-blender
+https://www.blender.org/download/
+https://github.com/Tencent-Hunyuan/Hunyuan3D-2
+https://polyhaven.com/
+
+https://github.com/JuneYaooo/rea-video
+https://github.com/remotion-dev/remotion
+https://github.com/rohitg00/agentmemory
+https://github.com/Vincentwei1021/video-shotcraft
+https://github.com/shinyobjectz/raea
+https://github.com/EL4CTEO/blender-skills
+https://projects.blender.org/lab/blender_mcp
+https://www.anthropic.com/news/claude-for-creative-work

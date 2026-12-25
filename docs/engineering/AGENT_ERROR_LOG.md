@@ -192,3 +192,60 @@ No errors recorded yet. The first task (2026-10-26, Claude Code config mirror) e
 - **Resolution:** not attempted with other paid providers. The user can run the README "Test the guard" step in OpenCode once a model is available.
 - **Verification:** blocked. Covered instead by the probe (2.2.6 calls `setup`, `ctx.tool.hook` registers) and the plugin unit test.
 - **Status:** OPEN
+
+## [2026-12-25] ERR-016: Setup stopped under Windows PowerShell 5.1, so a new computer got no MCP servers
+
+- **Context:** `setup-claude-code.ps1`, first run of `start-from-zero.ps1` in an empty test account with `powershell.exe`.
+- **Expected:** each MCP server is looked up, and added when missing.
+- **Observed:** the script ended at `claude mcp get <name> *> $null`, exit 1 after 18 s. No server was added.
+- **Classification:** PRE-EXISTING
+- **Root cause:** in Windows PowerShell 5.1, redirecting a program's error output with `$ErrorActionPreference = 'Stop'` turns its first error line into a stopping error. PowerShell 7 doesn't do this, so it never showed here.
+- **Resolution:** a `Test-McpServer` helper that looks up the server without the stop setting; `claude plugin list` no longer redirects errors.
+- **Verification:** the same empty account with `powershell.exe`: exit 0, 47 checks ok. A new empty account with `pwsh`: exit 0, 50 checks ok.
+- **Status:** RESOLVED
+
+## [2026-12-25] ERR-017: Parts of the setup existed only on this computer
+
+- **Context:** comparing the live setup with what the scripts install on a new one.
+- **Expected:** the repository can rebuild everything except sign-ins, keys and private files.
+- **Observed:** the global `AGENTS.md`, the Claude Code safety hook, the Vercel plugin and the no-AI-credit setting were added by hand and by no script. The source folders were cloned at whatever version was newest.
+- **Classification:** PRE-EXISTING
+- **Root cause:** added over time without updating the scripts.
+- **Resolution:** `setup-opencode.ps1` and `setup-claude-code.ps1` add them when missing, and clone the four sources at the versions in use. `start-from-zero.ps1` installs the programs and checks the result.
+- **Verification:** the two empty-account runs of ERR-016.
+- **Status:** RESOLVED
+
+## [2026-12-25] ERR-018: Three source folders have no Git history on this computer
+
+- **Context:** `addyosmani-agent-skills`, `anthropic-skills`, `openagents-repo`.
+- **Expected:** `git -C <folder> pull` updates that folder, as the README said.
+- **Observed:** the folders have no `.git`, so the command would act on this repository instead.
+- **Classification:** ENVIRONMENT
+- **Root cause:** not confirmed.
+- **Resolution:** the README warns about it, and `start-from-zero.ps1 -Check` lists such folders. The folders here were left as they are. Their files match the versions the setup now uses.
+- **Verification:** `-Check` lists the three. In a new account all four have their history.
+- **Status:** OPEN (works; can't be updated with `git pull` until cloned again)
+
+## [2026-12-25] ERR-019: The skills installer reordered the whole lock file
+
+- **Context:** `npx skills add EL4CTEO/blender-skills`.
+- **Expected:** 12 new entries in `skills-lock.json`.
+- **Observed:** every entry was rewritten with its keys in another order (about 1,200 changed lines). No value changed.
+- **Classification:** EXTERNAL-SERVICE
+- **Root cause:** a newer version of the installer writes its keys in another order.
+- **Resolution:** the original order was put back with the 12 entries added.
+- **Verification:** 84 lines added, 0 removed; the content equals the installer's.
+- **Status:** RESOLVED
+
+## [2026-12-25] ERR-020: Claude Code showed most skills without their description
+
+- **Context:** the list of skills a new Claude Code session gets.
+- **Expected:** every skill with its description, so the agent can pick one by itself.
+- **Observed:** debug log: "Skill listing over budget: 382 skills, 146480 chars > 30000 budget". About 325 skills showed only a name, new ones included.
+- **Classification:** ENVIRONMENT
+- **Root cause:** the list may use 1% of the model's context by default (`skillListingBudgetFraction` 0.01).
+- **Resolution:** set to `0.08` in `~/.claude/settings.json` (backup in `~/.claude/backups`), in `setup-claude-code.ps1` when missing, and in the checklist of `start-from-zero.ps1`. Cost: about 30,000 tokens more in every new chat.
+- **Verification:** a fresh session on the live settings has no warning and picked a fitting skill for 10 of 10 plain requests. The whole list also fits on Sonnet and Haiku.
+- **Status:** RESOLVED
+
+**ERR-020, later the same day:** the user preferred fewer tokens over seeing every description, so the limit is back to its default (live settings, setup script and checklist). Instead, a `SessionStart` hook has Claude ask once whether to go through all skills; after a yes, `pick-skills` lets a Haiku subagent read them. Status: RESOLVED this way.

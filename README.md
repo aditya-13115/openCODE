@@ -8,6 +8,7 @@ The repository keeps selected skills in `.agents/skills/`, a portable OpenCode c
 
 ## Contents
 
+- [Start from zero on a new computer](#start-from-zero-on-a-new-computer)
 - [What's included](#whats-included)
 - [How plugins, skills, agents, commands, and context differ](#how-the-components-differ)
 - [Repository layout](#repository-layout)
@@ -21,11 +22,48 @@ The repository keeps selected skills in `.agents/skills/`, a portable OpenCode c
 - [Security and licensing notes](#security-and-licensing-notes)
 - [Upstream projects](#upstream-projects)
 
+## Start from zero on a new computer
+
+Open PowerShell and paste:
+
+```powershell
+winget install --id Git.Git -e
+```
+
+Open a **new** PowerShell window, go to the folder where you keep projects, and paste:
+
+```powershell
+git clone https://github.com/aditya-13115/openCODE.git
+cd openCODE
+Set-ExecutionPolicy -Scope Process Bypass -Force
+.\start-from-zero.ps1
+```
+
+It installs the missing programs, then sets up OpenCode and Claude Code with every skill, MCP server, plugin, rule and the safety guard. It ends with a checklist. If a program "still isn't found", open a new window and run it again: it skips what is done.
+
+Then do the parts no script can do:
+
+1. Sign in: `claude`, `opencode auth login`, `gh auth login`, `vercel login`, `render login`, and `/mcp` in Claude Code for Figma and Hugging Face.
+2. Add your keys: [Keys](docs/TOOLS.md#keys).
+3. Copy what isn't in this repository (project folders, `.env` files, Claude's memory, the sound library): [the list](docs/TOOLS.md#not-in-this-repository).
+
+| Command | What it does |
+|---|---|
+| `.\start-from-zero.ps1` | Installs and sets up what is missing. Never deletes |
+| `.\start-from-zero.ps1 -Extras` | Also Blender, Craft Anything and Earshot's listening models (about 2 GB) |
+| `.\start-from-zero.ps1 -Check` | Only looks, and lists what is missing with the command that fixes it |
+
+Every program, MCP server, plugin and key: [`docs/TOOLS.md`](docs/TOOLS.md). Every link: [`docs/LINKS.md`](docs/LINKS.md).
+
 ## What's included
 
-**Full list of all skills, with links and how to use them: [`docs/SKILLS.md`](docs/SKILLS.md).** Regenerate it with `py -3 generate-skills-doc.py .` after adding or removing skills.
+**Full list of all skills, with links and how to use them: [`docs/SKILLS.md`](docs/SKILLS.md).** Regenerate it with `python generate-skills-doc.py .` after adding or removing skills.
+
+**Every tool, MCP server, plugin and key: [`docs/TOOLS.md`](docs/TOOLS.md). Every link: [`docs/LINKS.md`](docs/LINKS.md)** (regenerate with `python generate-links-doc.py .`).
 
 **Doing UI work? Start with [`ui-libraries-start-here`](.agents/skills/ui-libraries-start-here/SKILL.md).** It maps each UI task to a library (shadcn/ui, Tailwind, Lucide, Leonardo, Excalidraw, tldraw, Rough.js, rembg and more) or to the right design skill, with links, install commands and licences. It is a skill, so agents read it on their own before picking a library.
+
+**Need a 3D model, a brand's look, or a copy of a page to compare?** See [3D and design tools](#additional-skills-3d-and-design-tools): skills for Sculta, Claude 3D Builds, Blender modelling, Poly Haven, Hunyuan3D, MapAnything, Craft Anything, awesome-design-md and jailbreak testing. Tools kept for another day are in [`saved-for-later`](.agents/skills/saved-for-later/SKILL.md).
 
 **Making or sound-designing a video? [`video-sound-design`](.agents/skills/video-sound-design/SKILL.md)** asks for the music track and use case first, times the animation and effects to the beat, places real CC0/CC-BY recordings with `real-sfx`, checks every sound with Earshot, and delivers the MP4, a separate SFX WAV and a cue report. See [Sound design for videos](#additional-skills-and-tools-sound-design-for-videos).
 
@@ -133,6 +171,30 @@ Not installed: Anthropic's `frontend-design` (already provided by the `anthropic
 
 Without the key, `stitch` still shows as connected, but its tools return authentication errors. The `stitch-upload-to-stitch` skill looks for the key in the `X-Goog-Api-Key` header of `~/.claude.json`; there it finds `${STITCH_API_KEY}`, so tell it to use the environment variable.
 
+### Additional skills: 3D and design tools
+
+Skills in `.agents/skills/`. Nine were written here, each for one outside project: they hold commands, limits and licence notes, not the project itself. Claude Code and OpenCode pick the right one from your request.
+
+| You want | Skill | Project | Needs | Licence to know about |
+|---|---|---|---|---|
+| A printable part or simple object from a few lines | `sculta` | [Sculta](https://github.com/wrong-nebula/sculta) ([npm](https://www.npmjs.com/package/sculta-3d)) | Node only | GPL-3.0 tool; your models are yours |
+| A physical object with moving parts and a stress estimate | `claude-3d-builds` | [Claude 3D Builds](https://claude.com/resources/articles/claude-3d-builds) ([help](https://support.claude.com/en/articles/19151300-get-started-with-claude-3d-builds)) | The Claude app and a paid plan. Agents prepare the request and check the file | |
+| Anything in Blender: modelling, materials, light, rigging, animation, cloth, hair, weather, geometry nodes, render, video, export | `blender-core` and 27 more `blender-*` | [blender-skills](https://github.com/EL4CTEO/blender-skills) (`04fbfe6`), with `npx skills add`, in `skills-lock.json` | Blender 5.2 or newer | MIT |
+| To work with the agent in an open Blender window | `mcp-for-blender` | [MCP for Blender](https://github.com/ahujasid/mcp-for-blender), [Blender](https://www.blender.org/download/) | Blender, uv; added per project | GPL-3.0 |
+| A free texture, sky or model | `poly-haven` | [Poly Haven](https://polyhaven.com/) | Python 3 | CC0 |
+| One photo turned into a 3D object | `hunyuan3d` | [Hunyuan3D-2](https://github.com/Tencent-Hunyuan/Hunyuan3D-2) | Online demo, or a GPU with 16 GB for texture | Not for the EU, UK or South Korea, results included |
+| Photos of a real place turned into a rough 3D scan | `map-anything` | [MapAnything](https://github.com/facebookresearch/map-anything) | Online demo, or a GPU | The default model and the demo are non-commercial; use the Apache model for client work |
+| Your own version of a site, with a score against the original | `craft-anything` | [Craft Anything](https://github.com/storytold/craft-anything) | Its desktop app 0.7.0, unpacked in `%LOCALAPPDATA%\Programs` | MIT or Apache-2.0; only sites you own or may study |
+| A page in the style of a known brand | `awesome-design-md` | [awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | Python 3 | MIT; no logos, names or licensed fonts |
+| To check your own chatbot against jailbreaks | `llm-jailbreak-testing` | [jailbreaks catalogue](https://github.com/togg53192-cmd/jailbreaks) (reference only) | Python 3 and a test copy of the bot | No licence, so nothing from it is stored here |
+
+- The `blender-*` skills are the one outside pack here: all 28 from EL4CTEO/blender-skills. Read and scanned before adding, but **not yet run on this computer**.
+- The Blender developers also have an [official connector for Claude](https://projects.blender.org/lab/blender_mcp) ([announcement](https://www.anthropic.com/news/claude-for-creative-work)). `mcp-for-blender` says when to use which.
+- **Saved, not installed:** [rea-video](https://github.com/JuneYaooo/rea-video), [Remotion](https://github.com/remotion-dev/remotion), [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft), [raea](https://github.com/shinyobjectz/raea), [agentmemory](https://github.com/rohitg00/agentmemory). The `saved-for-later` skill lets agents suggest one when it fits. They use it only after you say yes. The `remotion` and `video` skills carry a one-line local rule saying the same; put it back if you reinstall them.
+- For a whole apartment or villa website, use `3d-property-site`. For 3D explainers and data scenes, use `3dviz-pro-max`.
+- **Don't clone the jailbreaks catalogue into a workspace.** Its root `AGENTS.md` is itself a jailbreak prompt, OpenCode loads such a file by itself, and one of its files once carried a hidden malicious instruction ([issue 69](https://github.com/togg53192-cmd/jailbreaks/issues/69)).
+- On another computer, `start-from-zero.ps1 -Extras` adds Blender and Craft Anything.
+
 ### Additional skills and tools: Sound design for videos
 
 Three free tools for real (recorded, not synthesized) sound design, plus a workflow skill that ties them together. All four skills are in `.agents/skills/` (OpenCode reads them there) and are junctioned into `~/.claude/skills`. Per-skill notes: [`docs/SKILLS.md`](docs/SKILLS.md).
@@ -183,9 +245,13 @@ openCODE/
 ├── skills-lock.json
 ├── .agents/
 │   └── skills/                    # selected skill copies
+├── start-from-zero.ps1            # installs and sets up everything, or checks it (-Check)
 ├── opencode.jsonc.example         # portable OpenCode config template
 ├── setup-opencode.ps1             # OpenCode setup script
 ├── setup-claude-code.ps1          # mirrors this setup into global Claude Code
+├── docs/TOOLS.md                  # programs, MCP servers, plugins, keys
+├── docs/SKILLS.md, docs/LINKS.md  # generated lists of skills and links
+├── generate-skills-doc.py, generate-links-doc.py
 ├── docs/engineering/              # agent work/error logs
 ├── addyosmani-agent-skills/       # local upstream clone; ignored by Git
 ├── anthropic-skills/              # local upstream clone; ignored by Git
@@ -210,6 +276,8 @@ The active global OpenCode configuration and OpenAgents files live outside the r
 The tracked `opencode.jsonc.example` is a template only. OpenCode does not automatically load it just because it exists in this repository.
 
 ## Quick start on Windows
+
+[`start-from-zero.ps1`](#start-from-zero-on-a-new-computer) runs all of this for you. These are the same steps by hand.
 
 ### Prerequisites
 
@@ -238,12 +306,12 @@ Set-ExecutionPolicy -Scope Process Bypass -Force
 
 The script performs these steps:
 
-1. Clones the Addy Osmani, Anthropic, MLflow, and OpenAgents repositories if their local folders do not exist. It does not automatically pull updates into existing clones.
+1. Clones the Addy Osmani, Anthropic, MLflow, and OpenAgents repositories if their local folders do not exist, at the versions this workspace was tested with (`-Latest` takes the newest). It does not automatically pull updates into existing clones.
 2. Sets the per-user `OPENCODE_WORKSPACE` environment variable to the workspace path, using forward slashes so it can be safely substituted into JSONC on Windows.
-3. Asks whether to install OpenAgents agents, commands, and context globally. If approved, it backs up existing global folders and the active `opencode.jsonc`, then copies the OpenAgents files into the global configuration directory.
+3. Asks whether to install OpenAgents agents, commands, and context globally. If approved, it backs up existing global folders and the active `opencode.jsonc`, then copies the OpenAgents files into the global configuration directory. It also installs the safety guard plugin, and copies `AGENTS.md` there as your global rules if you have none yet.
 4. If the first prompt is approved, asks separately whether to replace the active global `opencode.jsonc` with the template. The active config is backed up before replacement.
 
-**Pay attention to the two prompts:**
+**Pay attention to the two prompts** (`-Yes` answers both with YES; use it only on a computer with no OpenCode settings):
 
 - For a new setup, type `YES` at the OpenAgents prompt. At the config prompt, type `YES` only if you are comfortable replacing the active config with the template.
 - If you already have a config with model/provider settings or other custom options, type `YES` at the OpenAgents prompt and `NO` at the config replacement prompt. Then merge the template's `plugins` and `skills` entries into your existing configuration manually.
@@ -399,12 +467,13 @@ The same skills, plugin, MCP servers, rules, agents, and commands are also avail
 
 ### Which script to run
 
-There are no `.bat` files. Both setup scripts are PowerShell scripts:
+There are no `.bat` files. All setup scripts are PowerShell scripts:
 
 | Script | What it sets up | When to run it |
 |---|---|---|
+| `start-from-zero.ps1` | The programs, then both scripts below, then a checklist | On a new computer. With `-Check`, any time |
 | `setup-opencode.ps1` | OpenCode: clones the upstream repos, sets `OPENCODE_WORKSPACE`, installs OpenAgents agents/commands/context into `%USERPROFILE%\.config\opencode\` | First time, and after pulling `openagents-repo` |
-| `setup-claude-code.ps1` | Claude Code: links the skills, adds the MCP servers, installs Superpowers, creates `CLAUDE.md`, converts agents, and copies commands into `%USERPROFILE%\.claude\` | After `setup-opencode.ps1`, and whenever you add a new skill folder, agent, command, or MCP server |
+| `setup-claude-code.ps1` | Claude Code: links the skills, adds the MCP servers, installs Superpowers and the Vercel plugin, creates `CLAUDE.md`, turns on the safety guard and turns off AI credit in commits, converts agents, and copies commands into `%USERPROFILE%\.claude\` | After `setup-opencode.ps1`, and whenever you add a new skill folder, agent, command, or MCP server |
 
 Run them in that order from the workspace root. `setup-claude-code.ps1` reads the clones and the installed OpenCode agents/commands, so it needs OpenCode set up first:
 
@@ -415,20 +484,22 @@ Set-ExecutionPolicy -Scope Process Bypass -Force
 
 `setup-claude-code.ps1` requires the `claude` CLI on `PATH`. It doesn't need admin rights, because junctions don't.
 
-**Safety behavior:** the script first backs up `~/.claude/settings.json`, `~/.claude.json`, `CLAUDE.md`, `agents/`, and `commands/` to `~/.claude/backups/openCODE-<timestamp>/`. It **never deletes or overwrites** anything. Items that already exist are reported as "already present" and left alone, so it is safe to re-run. Each run creates a new backup folder, and old ones can be deleted.
+**Safety behavior:** the script first backs up `~/.claude/settings.json`, `~/.claude.json`, `CLAUDE.md`, `agents/`, and `commands/` to `~/.claude/backups/openCODE-<timestamp>/`. It **never deletes or overwrites** anything; in `settings.json` it only adds the safety guard, the no-AI-credit setting and the question about skills at the start, when they are missing. Items that already exist are reported as "already present" and left alone, so it is safe to re-run. Each run creates a new backup folder, and old ones can be deleted.
 
 ### What gets installed where
 
 | OpenCode (`opencode.jsonc` / `~/.config/opencode`) | Claude Code (`~/.claude`, `~/.claude.json`) | How it is linked |
 |---|---|---|
 | `plugins` → Superpowers | Plugin `superpowers@claude-plugins-official` (user scope) | Installed separately. Each tool manages its own copy |
+| (none) | Plugin `vercel@claude-plugins-official` | Claude Code only |
 | `mcp.servers` → `skill-issue`, `context7`, `figma`, `huggingface`, `chrome-devtools`, `stitch`, `earshot` | User MCP servers in `~/.claude.json` | Configured separately |
 | `skills` (the four folders) | `~/.claude/skills/<name>` → a **junction** to the skill folder in this repo | **Shared files**: both tools read the same folder |
 | `AGENTS.md` | `~/.claude/CLAUDE.md` contains `@C:/Users/<you>/.config/opencode/AGENTS.md` | **Shared file**, imported by Claude Code |
 | `agents/` (OpenAgents) | `~/.claude/agents/*.md` (flattened, frontmatter converted) | **Copy**, converted once |
 | `commands/` (OpenAgents) | `~/.claude/commands/` (`context.md` → `oa-context.md`) | **Copy** |
 | `context/` (OpenAgents) | Not copied. Agents that reference it read it from `~/.config/opencode/context/` | Shared, read in place |
-| `plugins/ai-slop-guard.js` (copied by `setup-opencode.ps1`) | `hooks.PreToolUse` in `~/.claude/settings.json` (added by hand, see [ai-slop-guard](#ai-slop-guard-stop-ai-slop-and-risky-commands)) | Both run the same `slop_scan.py --hook` from the skill folder |
+| `plugins/ai-slop-guard.js` (copied by `setup-opencode.ps1`) | `hooks.PreToolUse` in `~/.claude/settings.json` (added by `setup-claude-code.ps1`, see [ai-slop-guard](#ai-slop-guard-stop-ai-slop-and-risky-commands)) | Both run the same `slop_scan.py --hook` from the skill folder |
+| (none) | `hooks.SessionStart` in `~/.claude/settings.json` → `pick-skills` | Claude Code only: asks once per new session whether to pick skills. Scripted runs (`claude -p`) aren't asked |
 
 Deliberately **not** linked:
 
@@ -540,7 +611,7 @@ If you still want it run, run it yourself in your own terminal (or with `!` in C
 
 ### Turn the guard on
 
-**Claude Code:** `setup-claude-code.ps1` does not add hooks. Add this under `"hooks"` in `%USERPROFILE%\.claude\settings.json`, with your own user name. Then open `/hooks` once, or restart, and run the [test](#test-the-guard).
+**Claude Code:** `setup-claude-code.ps1` adds it, once it has checked that the guard can run. To add it by hand, put this under `"hooks"` in `%USERPROFILE%\.claude\settings.json`, with your own user name. Then open `/hooks` once, or restart, and run the [test](#test-the-guard).
 
 ```json
 "PreToolUse": [{ "matcher": "Bash|PowerShell", "hooks": [{ "type": "command",
@@ -596,7 +667,11 @@ npx skills add addyosmani/agent-skills --list
 
 Add only the skills you need, rather than installing every skill blindly. Preserve supporting files referenced by a skill, not just `SKILL.md`.
 
-The setup script clones missing repositories but does not pull updates into existing clones. To update a clone manually:
+The setup script clones missing repositories but does not pull updates into existing clones.
+
+**First check that the folder has its own `.git`** (`start-from-zero.ps1 -Check` says so). In a folder without one, `git -C` acts on this repository instead. To repair it, rename the folder and run `setup-opencode.ps1`, which clones it again.
+
+To update a clone manually:
 
 ```powershell
 git -C .\addyosmani-agent-skills pull --ff-only
@@ -622,7 +697,7 @@ git status --short
 Stage the files that belong in the outer repository explicitly:
 
 ```powershell
-git add README.md AGENTS.md .gitignore skills-lock.json .agents/skills opencode.jsonc.example setup-opencode.ps1 setup-claude-code.ps1 docs/engineering
+git add README.md AGENTS.md .gitignore skills-lock.json .agents/skills opencode.jsonc.example links.txt *.ps1 *.py docs
 git status --short
 git commit -m "docs: improve portable OpenCode workspace setup"
 ```
@@ -634,6 +709,7 @@ Adjust the `git add` command if your repository's tracked file layout differs. D
 | Symptom | What to check |
 |---|---|
 | Skills are missing | In a new PowerShell window, check `$env:OPENCODE_WORKSPACE`; confirm each configured path exists and contains skill folders with `SKILL.md`. Ask OpenCode to list skills using its native skill tool. |
+| Claude Code doesn't pick a skill by itself, or shows only its name | Its list of skills may use 1% of the model's context, so most of these skills show no description. That is on purpose: showing them all costs about 30,000 tokens in every chat. Instead, Claude asks at the start whether to go through all skills. After a yes, the `pick-skills` skill lets a small helper read them and brings back the few that fit. Type `/pick-skills` to do it at any time. If the question doesn't come, run `setup-claude-code.ps1` again; to turn it off, remove the `SessionStart` entry in `/hooks`. See the [skills docs](https://code.claude.com/docs/en/skills). |
 | Superpowers skills are missing | Verify OpenCode V2 is in use, the `plugins` entry is present, and the plugin loaded. Restart OpenCode. Follow the [Superpowers install guide](https://github.com/obra/superpowers/blob/main/.opencode/INSTALL.md). |
 | `openagent` or `opencoder` is missing | Rerun the setup script and approve the first OpenAgents installation prompt. Confirm the files exist under `%USERPROFILE%\.config\opencode\agents\`, then restart OpenCode and run `opencode debug agents`. |
 | The script finished but agents were not installed | If you answered `NO` to the first prompt, the script exited before copying the global files. Rerun it and type `YES` at that prompt. |
@@ -666,4 +742,6 @@ Adjust the `git add` command if your repository's tracked file layout differs. D
 - [anthropics/skills](https://github.com/anthropics/skills)
 - [remcocats/opencode-agents](https://github.com/remcocats/opencode-agents)
 - [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) — additional skill/tool, separate from the seven core projects above
+- [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills) (MIT)
+- 3D and design tools, each with a skill written here: [wrong-nebula/sculta](https://github.com/wrong-nebula/sculta), [storytold/craft-anything](https://github.com/storytold/craft-anything), [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md), [facebookresearch/map-anything](https://github.com/facebookresearch/map-anything), [ahujasid/mcp-for-blender](https://github.com/ahujasid/mcp-for-blender), [Tencent-Hunyuan/Hunyuan3D-2](https://github.com/Tencent-Hunyuan/Hunyuan3D-2), [Poly Haven](https://polyhaven.com/) and [Claude 3D Builds](https://claude.com/resources/articles/claude-3d-builds)
 - [Clipwing/skills](https://github.com/Clipwing/skills), [Leonxlnx/earshot](https://github.com/Leonxlnx/earshot) and [WordPress/openverse](https://github.com/WordPress/openverse) — sound design for videos (`real-sfx`, Earshot, the Openverse audio API)
