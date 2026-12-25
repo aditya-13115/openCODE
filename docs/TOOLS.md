@@ -71,6 +71,7 @@ The Vercel plugin brings its own server. Connectors such as Gmail or Google Shee
 | [Superpowers](https://github.com/obra/superpowers) | `superpowers@claude-plugins-official` | `superpowers@git+https://github.com/obra/superpowers.git` |
 | [Vercel](https://github.com/vercel/vercel-plugin) | `vercel@claude-plugins-official` | |
 | `ai-slop-guard` (written here) | Hook in `settings.json` | `~/.config/opencode/plugins/ai-slop-guard.js` |
+| `pick-skills` (written here) | `SessionStart` hook in `settings.json` | `~/.config/opencode/plugins/pick-skills.js` |
 
 Claude Code gets its plugins from [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official).
 

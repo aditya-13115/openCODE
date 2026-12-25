@@ -195,6 +195,24 @@ Skills in `.agents/skills/`. Nine were written here, each for one outside projec
 - **Don't clone the jailbreaks catalogue into a workspace.** Its root `AGENTS.md` is itself a jailbreak prompt, OpenCode loads such a file by itself, and one of its files once carried a hidden malicious instruction ([issue 69](https://github.com/togg53192-cmd/jailbreaks/issues/69)).
 - On another computer, `start-from-zero.ps1 -Extras` adds Blender and Craft Anything.
 
+### Additional skills: Company, branding and outreach packs
+
+423 skills from six packs, copied into `.agents/skills/` by `import-skill-packs.py`. Versions, new names and what was left out are in `skill-packs.json`; notes for each pack are in [`docs/SKILLS.md`](docs/SKILLS.md).
+
+| You want | Start with | From |
+|---|---|---|
+| A new brand, from strategy to logo files and a guidelines PDF | `/brand-identity` | [claude-brand-kit](https://github.com/mchine-ltda/claude-brand-kit) (MIT, `462d5e9`), 5 skills |
+| Only the visual side, measured for contrast and colour blindness | `/brand-identity-visual` | [brand-identity-skill](https://github.com/fatihaydost/brand-identity-skill) (MIT, `4639362`), 1 skill |
+| Real generated images (**needs a paid key**) | `/image-generation` | [designskills](https://github.com/ArnavPuri/designskills) (MIT, `a2196ab`), 1 of its skills |
+| Cold and warm outreach with every claim sourced; it never sends | `/icp`, then `/build-list`, `/map-contacts`, `/reach-out`, `/handle-reply` | [ai-marketing-bench](https://github.com/ashleahwilson/ai-marketing-bench) (MIT, `242158f`), its 6 outbound skills |
+| Positioning, voice, LinkedIn, case studies | `/positioning-basics` | [ai-marketing-claude-code-skills](https://github.com/BrianRWagner/ai-marketing-claude-code-skills) (MIT, `4925f84`), 20 skills |
+| Engineering, C-level advice, compliance, finance, product, research and more | the group's own guide: `/engineering-skills`, `/founder-mode`, `/marketing-skills`, `/finance-skills`, `/product-skills`, `/research-router`, `/pw` | [claude-skills](https://github.com/alirezarezvani/claude-skills) (MIT, `40b19f3`), 390 skills |
+
+- **On a new computer**, `brand-kit` needs its one package: `npm install --omit=dev --prefix .agents/skills/brand-kit`.
+- **Left out of claude-skills:** the 28 second copies, 16 skills that do the same job as one already here, and every plugin hook, persona and slash command. Nothing from these packs runs by itself.
+- **Renamed:** 27 skills whose names clash or say too little alone, such as `fix` → `pw-fix`. The list is under `rename` in `skill-packs.json`.
+- **Changed on the way in:** paths that pointed into the authors' plugin folders now point at the neighbouring skill, a copied file or GitHub. `<this skill>` in a text means that skill's own folder.
+
 ### Additional skills and tools: Sound design for videos
 
 Three free tools for real (recorded, not synthesized) sound design, plus a workflow skill that ties them together. All four skills are in `.agents/skills/` (OpenCode reads them there) and are junctioned into `~/.claude/skills`. Per-skill notes: [`docs/SKILLS.md`](docs/SKILLS.md).
@@ -247,6 +265,7 @@ openCODE/
 ├── AGENTS.md
 ├── .gitignore
 ├── skills-lock.json
+├── skill-packs.json               # packs added by import-skill-packs.py
 ├── .agents/
 │   └── skills/                    # selected skill copies
 ├── start-from-zero.ps1            # installs and sets up everything, or checks it (-Check)
@@ -256,6 +275,7 @@ openCODE/
 ├── docs/TOOLS.md                  # programs, MCP servers, plugins, keys
 ├── docs/SKILLS.md, docs/LINKS.md  # generated lists of skills and links
 ├── generate-skills-doc.py, generate-links-doc.py
+├── import-skill-packs.py          # copies and adapts the packs in skill-packs.json
 ├── docs/engineering/              # agent work/error logs
 ├── addyosmani-agent-skills/       # local upstream clone; ignored by Git
 ├── anthropic-skills/              # local upstream clone; ignored by Git
@@ -503,7 +523,7 @@ Set-ExecutionPolicy -Scope Process Bypass -Force
 | `commands/` (OpenAgents) | `~/.claude/commands/` (`context.md` → `oa-context.md`) | **Copy** |
 | `context/` (OpenAgents) | Not copied. Agents that reference it read it from `~/.config/opencode/context/` | Shared, read in place |
 | `plugins/ai-slop-guard.js` (copied by `setup-opencode.ps1`) | `hooks.PreToolUse` in `~/.claude/settings.json` (added by `setup-claude-code.ps1`, see [ai-slop-guard](#ai-slop-guard-stop-ai-slop-and-risky-commands)) | Both run the same `slop_scan.py --hook` from the skill folder |
-| (none) | `hooks.SessionStart` in `~/.claude/settings.json` → `pick-skills` | Claude Code only: asks once per new session whether to pick skills. Scripted runs (`claude -p`) aren't asked |
+| `plugins/pick-skills.js` (copied by `setup-opencode.ps1`) | `hooks.SessionStart` in `~/.claude/settings.json` → `pick-skills` | Both ask once per new session whether to pick skills. Scripted runs carry on without an answer. Claude Code shortens its skill list by itself; the OpenCode plugin does that too |
 
 Deliberately **not** linked:
 
@@ -661,6 +681,15 @@ npx skills update --project --yes
 git status --short
 ```
 
+The packs in `skill-packs.json` are updated separately. Change a pack's `commit` there, then look first and write second:
+
+```powershell
+python import-skill-packs.py --check
+python import-skill-packs.py --update
+```
+
+It writes only over skills it added itself, and never deletes a file. Read the new version's changes before you update: these are other people's instructions and scripts.
+
 To browse skills available from upstream sources:
 
 ```powershell
@@ -701,7 +730,7 @@ git status --short
 Stage the files that belong in the outer repository explicitly:
 
 ```powershell
-git add README.md AGENTS.md .gitignore skills-lock.json .agents/skills opencode.jsonc.example links.txt *.ps1 *.py docs
+git add README.md AGENTS.md .gitignore skills-lock.json skill-packs.json .agents/skills opencode.jsonc.example links.txt *.ps1 *.py docs
 git status --short
 git commit -m "docs: improve portable OpenCode workspace setup"
 ```
@@ -714,6 +743,7 @@ Adjust the `git add` command if your repository's tracked file layout differs. D
 |---|---|
 | Skills are missing | In a new PowerShell window, check `$env:OPENCODE_WORKSPACE`; confirm each configured path exists and contains skill folders with `SKILL.md`. Ask OpenCode to list skills using its native skill tool. |
 | Claude Code doesn't pick a skill by itself, or shows only its name | Its list of skills may use 1% of the model's context, so most of these skills show no description. That is on purpose: showing them all costs about 30,000 tokens in every chat. Instead, Claude asks at the start whether to go through all skills. After a yes, the `pick-skills` skill lets a small helper read them and brings back the few that fit. Type `/pick-skills` to do it at any time. If the question doesn't come, run `setup-claude-code.ps1` again; to turn it off, remove the `SessionStart` entry in `/hooks`. See the [skills docs](https://code.claude.com/docs/en/skills). |
+| OpenCode doesn't ask about skills, or uses many tokens from the first message | OpenCode sends every skill's description with each model call: 303,000 characters (about 76,000 tokens) for 736 skills. The `pick-skills` plugin sends the names instead, 14,000 characters, and asks at the start whether to go through all skills. Check that `%USERPROFILE%\.config\opencode\plugins\pick-skills.js` exists, then restart OpenCode; `setup-opencode.ps1` copies it. If a later OpenCode writes its list another way, the plugin leaves it alone and the full list is back. To turn it off, delete that file. |
 | Superpowers skills are missing | Verify OpenCode V2 is in use, the `plugins` entry is present, and the plugin loaded. Restart OpenCode. Follow the [Superpowers install guide](https://github.com/obra/superpowers/blob/main/.opencode/INSTALL.md). |
 | `openagent` or `opencoder` is missing | Rerun the setup script and approve the first OpenAgents installation prompt. Confirm the files exist under `%USERPROFILE%\.config\opencode\agents\`, then restart OpenCode and run `opencode debug agents`. |
 | The script finished but agents were not installed | If you answered `NO` to the first prompt, the script exited before copying the global files. Rerun it and type `YES` at that prompt. |

@@ -260,3 +260,49 @@ No errors recorded yet. The first task (2026-10-26, Claude Code config mirror) e
 - **Resolution:** none here, because the file belongs to the author. The skill itself isn't affected.
 - **Verification:** the same test passes in the author's copy on C:, where both folders share a drive.
 - **Status:** OPEN (in the author's test only)
+
+## [2026-12-26] ERR-022: brand-kit found no browser on Windows
+
+- **Context:** `brand-kit/scripts/render.mjs` and `capture.mjs` from mchine-ltda/claude-brand-kit.
+- **Expected:** the scripts find an installed browser.
+- **Observed:** their lists hold only macOS and Linux paths, so on this computer they would stop with "No Chrome found" unless `CHROME_PATH` is set.
+- **Classification:** ENVIRONMENT
+- **Root cause:** the pack was written for macOS and Linux.
+- **Resolution:** Edge's fixed path added to both lists, as a patch in `skill-packs.json`, so an update keeps it.
+- **Verification:** the sample moodboard was rendered to JPG and PDF with Edge and looked at.
+- **Status:** RESOLVED
+
+## [2026-12-26] ERR-023: skills taken out of their plugins point at files that aren't there
+
+- **Context:** claude-skills nests its skills in plugins; OpenCode and Claude Code read one flat folder here.
+- **Expected:** a skill finds its neighbours, scripts and references.
+- **Observed:** paths such as `${CLAUDE_PLUGIN_ROOT}/vendor/...`, `../../references/...` and `python3 markdown-html/skills/...` lead nowhere after a plain copy, without any warning. Two headers of ai-marketing-bench had an unquoted colon, which a strict YAML reader rejects.
+- **Classification:** ENVIRONMENT
+- **Root cause:** the packs are made to be installed as plugins.
+- **Resolution:** `import-skill-packs.py` resolves each path in the author's repository and writes where that file is now; it also quotes such headers.
+- **Verification:** no path broken by the move; 965 of 966 script commands end the same as in the author's layout.
+- **Status:** RESOLVED
+
+## [2026-12-26] ERR-024: OpenCode sends the description of every skill to the model
+
+- **Context:** OpenCode 2.2.6 with 772 skills. Its documentation says that it lists the ID, name and description of every permitted skill at each model step.
+- **Expected:** a small skill list, as in Claude Code, which shortens it.
+- **Observed:** names and descriptions are 233,564 characters, roughly 58,000 tokens; the 423 new skills are 107,880 of them, roughly 27,000 tokens (estimates at 4 characters a token).
+- **Classification:** EXTERNAL-SERVICE
+- **Root cause:** OpenCode's list has no length limit; the number of skills more than doubled.
+- **Resolution:** none yet. A `deny` permission for a skill name or pattern hides it in OpenCode only. Which groups to hide is the user's choice.
+- **Verification:** sizes measured from `opencode api GET /api/skill`; the real token use of a session was not measured.
+- **Status:** OPEN
+
+**ERR-024, later the same day:** measured in a real request, the list was larger than estimated: 303,094 characters, about 76,000 tokens at 4 characters a token. Fixed by the `pick-skills` plugin for OpenCode, which sends the names (14,209 characters) and lets a helper read the descriptions after a yes. Nothing had to be hidden. Status: RESOLVED.
+
+## [2026-12-26] ERR-025: OpenCode's selected Hugging Face model answers 402
+
+- **Context:** `opencode run` without `--model`; OpenCode picked `huggingface/tencent/Hy4.1-flash`.
+- **Expected:** an answer.
+- **Observed:** `provider.quota`, status 402: the Hugging Face account has no Inference Providers credits.
+- **Classification:** EXTERNAL-SERVICE
+- **Root cause:** no credits on that account; not related to the skills.
+- **Resolution:** none here. Choose one of OpenCode's free models, or add credits at Hugging Face.
+- **Verification:** the same request works with two free models.
+- **Status:** OPEN (the user's choice)

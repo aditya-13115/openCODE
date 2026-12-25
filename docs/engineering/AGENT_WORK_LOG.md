@@ -568,3 +568,53 @@
 
 - **OpenCode and Claude Code, 2026-12-25:** OpenCode lists 352 skills, the three new ones included; Claude Code reaches them through junctions.
 - **Approval, 2026-12-26:** the user saw the summary of the changes and asked to commit them and push to `main`.
+
+## [2026-12-26] Task: Add six outside skill packs (company, branding, outreach) to OpenCode, Claude Code and the repo
+
+- **User request / acceptance criteria:** every different skill of alirezarezvani/claude-skills except copies, plus the other packs the user had listed (claude-brand-kit, brand-identity-skill, `image-generation` from designskills, the outbound skills of ai-marketing-bench, BrianRWagner's pack), for both tools and this repository.
+- **Starting state:** `main` at `5c4e5f0`, nothing uncommitted, 269 folders in `.agents/skills`.
+- **Investigation:** 435 skills in claude-skills are 407 different ones (28 names held twice, the folders identical). 20 share a name with a skill already here; none has the same text. 16 of those do the same job and were left out; `brand-guidelines`, `chief-of-staff`, `design-system` and `research` are different skills and got another name. The packs are plugins: 76 skills point into another skill's folder and 47 at files outside any skill, which a plain copy would break.
+- **Changes made:**
+  - `import-skill-packs.py`, `skill-packs.json` (new) - copy the packs at fixed versions, rename 27, repair the paths, leave out plugin files so that no hook or MCP server is switched on. Only writes over skills it added, never deletes.
+  - `.agents/skills/` - 423 new folders (390 + 5 + 1 + 1 + 6 + 20), 40 MB. No existing skill changed.
+  - `brand-kit/scripts/render.mjs`, `capture.mjs` - Edge's path (ERR-022). Its npm package `playwright-core` installed in the skill folder (ignored by Git).
+  - `.gitignore` - keep the demo logos of `brand-identity-visual`, which sit in folders named `build`.
+  - `generate-skills-doc.py`, `docs/SKILLS.md`, `docs/LINKS.md`, `README.md` - the packs, how to start each, how to update.
+  - Outside the repository: 423 links in `~/.claude/skills`.
+- **Checks run:**
+  - Scan of all files for network calls, shell use, deletes, key access, hidden characters, instructions aimed at the agent, and headers that switch on hooks or tools; the findings were read: nothing harmful found.
+  - Trial import in a scratch folder first; every kind of changed line read; the installed copy is identical to the trial: PASS.
+  - Headers valid for a strict YAML reader, Python and JSON files parse, no link or path broken by the move: PASS (41 links were already broken in the authors' versions).
+  - 966 `--help` and `--sample` commands of claude-skills, run in the author's layout and in the new one: same exit code in 965. The other one is a self-check of `agent-memory` that looks for the hook file left out on purpose.
+  - `brand-kit`: sample moodboard (JPG and PDF) made with Edge, looked at: PASS. `brand-identity-visual`: `brand.py check`: PASS.
+  - Claude Code: 423 links, skills offered in a running session: PASS. OpenCode 2.2.6 (`opencode api GET /api/skill`): 772 skills, all 423 new ones: PASS. `start-from-zero.ps1 -Check`: PASS.
+- **Not run:** the skills in real tasks; `image-generation` (needs a paid key); tools that need accounts (Jira, Stripe, cloud, BrowserStack); `npm install` for `social-card-gen`.
+- **Not added:** emelia-io (paid platform) and the two brand packs of youssefjalloul and oakoss (no longer maintained), as the user's list says; personas, slash commands and hooks of claude-skills.
+- **Errors:** ERR-022, ERR-023, ERR-024.
+- **Remaining risks:** the texts were scanned, not each read in full. Several new skills overlap with others here (code review, LinkedIn, SEO, landing pages), so the agent may pick a different one than expected; name the skill to be sure.
+- **Outcome:** COMPLETE. Not committed.
+
+## [2026-12-26] Task: Short skill list and start question for OpenCode; two `.skill` files
+
+- **User request / acceptance criteria:** fix ERR-024 and make OpenCode work like Claude Code (ask at the start whether to go through all skills); say what youssefjalloul and oakoss offer; add the user's `cold-outreach-pitch` and `BeHuman` files, the second only if it isn't a copy.
+- **Starting state:** the skill packs of the entry above, not committed.
+- **Investigation:** a probe plugin in a scratch project recorded what OpenCode 2.2.6 sends. The skill list is one `<available_skills>` block in the system text: 303,094 characters for 736 skills, because each one is wrapped in tags with its ID twice. A plugin's `session` `context` hook may change it per request.
+- **Changes made:**
+  - `.agents/skills/pick-skills/opencode/pick-skills.js` (new) - sends names instead of descriptions (three skills the global rules point to keep theirs) and adds the question. A helper whose task starts with `pick-skills:` gets every description. No setting or permission changed.
+  - `pick-skills.test.mjs` (new), `pick-skills/SKILL.md` - tests, and the OpenCode steps.
+  - `setup-opencode.ps1`, `start-from-zero.ps1`, `README.md`, `docs/TOOLS.md`, `generate-skills-doc.py`, `docs/SKILLS.md` - install, check and describe it.
+  - `.agents/skills/cold-outreach-pitch/` (new) - the user's file, unchanged; linked into `~/.claude/skills`.
+  - Outside the repository: `~/.config/opencode/plugins/pick-skills.js`.
+- **Not added:** `BeHuman` (`be-human`). It isn't a copy of the new `behuman`, but `humanizer`, already here, comes from the same Wikipedia guide and has its rules, except a minor one about varying words.
+- **Checks run:**
+  - `node --test .agents/skills/pick-skills/opencode/pick-skills.test.mjs` - PASS, 5 of 5.
+  - Request recorded with the plugin: skill list 14,209 characters, the global rules still complete - PASS.
+  - Real runs with two free models (`nemotron-3.5-super-vl-free`, `deepseek-v4.1-flash-free`): a work request asked the question first; "yes" started one helper and returned 6 and 7 skills, the listed names all exist; a quick question was answered without asking - PASS. First call: 18,551 and 19,667 tokens in all.
+  - `opencode run` can't show a question: OpenCode cancels it and the work goes on - PASS.
+  - `start-from-zero.ps1 -Check` - PASS. `setup-opencode.ps1` parses; it was not run.
+- **Not run:** the question in the OpenCode window itself, answered by hand.
+- **Errors:** ERR-024 (resolved), ERR-025.
+- **Outcome:** COMPLETE. Not committed.
+
+- **Correction, 2026-12-26:** `BeHuman` was left out for overlapping with `humanizer`, but the user had asked to skip it only if it was a copy, which it isn't. Added unchanged as `.agents/skills/be-human/` and linked into `~/.claude/skills`. The user decided to leave out oakoss and youssefjalloul. Not committed.
+- **Later the same day:** the user chose to keep only `humanizer`, so `be-human` was removed again from the repository and OpenCode; its link in `~/.claude/skills` lies outside the project, so the guard leaves that delete to the user. The user then asked to push everything to `main`.
