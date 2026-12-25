@@ -10,7 +10,7 @@ TEXT = ('.md', '.mdx', '.txt', '.py', '.js', '.mjs', '.ts', '.tsx', '.sh', '.ps1
 SKIP_DIRS = {'.git', 'node_modules', 'vendor', '__pycache__', '.venv', 'venv'}
 # Names used as examples in instructions, and GitHub pages that aren't repositories.
 NOT_OWNERS = {'user', 'users', 'org', 'orgs', 'owner', 'username', 'your-org', 'your-username', 'yourname', 'you', 'example', 'acme', 'my-org', 'myorg',
-              'foo', 'settings', 'marketplace', 'features', 'apps', 'sponsors', 'topics', 'search', 'login', 'about', 'repos', 'raw', 'wiki', 'your-user', 'someone', 'company', 'team'}
+              'foo', 'settings', 'marketplace', 'features', 'apps', 'sponsors', 'topics', 'search', 'login', 'about', 'repos', 'raw', 'wiki', 'your-user', 'someone', 'company', 'team', 'manual'}
 
 repos, servers = collections.defaultdict(set), collections.defaultdict(set)
 names = {}

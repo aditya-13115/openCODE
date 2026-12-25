@@ -306,3 +306,14 @@ No errors recorded yet. The first task (2026-10-26, Claude Code config mirror) e
 - **Resolution:** none here. Choose one of OpenCode's free models, or add credits at Hugging Face.
 - **Verification:** the same request works with two free models.
 - **Status:** OPEN (the user's choice)
+
+## [2026-12-26] ERR-026: Windows launcher of `impeccable` written with the wrong line ends
+
+- **Context:** copying the new `impeccable/scripts/impeccable.cmd` from the author's Git data.
+- **Expected:** CRLF line ends, as the author's `.gitattributes` asks for.
+- **Observed:** the copy had LF only. The author notes that `cmd.exe` then breaks on `call :label` and `goto`.
+- **Classification:** INTRODUCED
+- **Root cause:** Git stores the file with LF and adds CRLF on checkout; the files were read from Git's data without a checkout.
+- **Resolution:** the file saved with CRLF. It is the only `.cmd`, `.bat` or `.ps1` among the copied files.
+- **Verification:** `file` shows CRLF, and Git's hash of the file equals the author's. The launcher was not run.
+- **Status:** RESOLVED

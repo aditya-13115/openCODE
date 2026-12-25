@@ -1,6 +1,6 @@
 # Links
 
-Every link behind this workspace: 55 saved by hand, 227 Git repositories used or mentioned in the skills, and 14 MCP servers they mention. Written by `generate-links-doc.py`; run it again after adding a skill or a link. What is installed, and how, is in [`TOOLS.md`](TOOLS.md).
+Every link behind this workspace: 55 saved by hand, 233 Git repositories used or mentioned in the skills, and 16 MCP servers they mention. Written by `generate-links-doc.py`; run it again after adding a skill or a link. What is installed, and how, is in [`TOOLS.md`](TOOLS.md).
 
 A link here only means that a skill mentions it. It has not been checked, and nothing here is a reason to install it.
 
@@ -84,11 +84,13 @@ A link here only means that a skill mentions it. It has not been checked, and no
 | [anthropics/anthropic-sdk-php](https://github.com/anthropics/anthropic-sdk-php) | `claude-api` |
 | [anthropics/anthropic-sdk-python](https://github.com/anthropics/anthropic-sdk-python) | `claude-api` |
 | [anthropics/anthropic-sdk-ruby](https://github.com/anthropics/anthropic-sdk-ruby) | `claude-api` |
+| [anthropics/anthropic-sdk-rust](https://github.com/anthropics/anthropic-sdk-rust) | `claude-api` |
 | [anthropics/anthropic-sdk-typescript](https://github.com/anthropics/anthropic-sdk-typescript) | `claude-api` |
 | [anthropics/claude-code](https://github.com/anthropics/claude-code) | `collab-proof` |
 | [anthropics/claude-plugins-official](https://github.com/anthropics/claude-plugins-official) | `code-simplification` |
 | [anthropics/launch-your-agent](https://github.com/anthropics/launch-your-agent) | `agent-launcher-orchestrator`, `grade-iterate`, `run-without-you`, `stage-launch` |
 | [anthropics/skills](https://github.com/anthropics/skills) | `ai-slop-guard`, `design-qa`, `memory-engineering` |
+| [anthropics/terraform-provider-anthropic](https://github.com/anthropics/terraform-provider-anthropic) | `claude-api` |
 | [apple/ml-sharp](https://github.com/apple/ml-sharp) | `huggingface-spaces` |
 | [ateliertriay/bricolage](https://github.com/ateliertriay/bricolage) | `canvas-design`, `ui-styling` |
 | [aws/deep-learning-containers](https://github.com/aws/deep-learning-containers) | `hf-cloud-serving-image-selection` |
@@ -103,6 +105,7 @@ A link here only means that a skill mentions it. It has not been checked, and no
 | [BrianRWagner/ai-marketing-claude-code-skills](https://github.com/BrianRWagner/ai-marketing-claude-code-skills) | `ai-discoverability-audit`, `brand-voice-extractor`, `founder-intelligence` |
 | [BrianRWagner/ai-marketing-claude-code-skills_](https://github.com/BrianRWagner/ai-marketing-claude-code-skills_) | `ai-discoverability-audit`, `voice-extractor` |
 | [BrianRWagner/ai-marketing-skills](https://github.com/BrianRWagner/ai-marketing-skills) | `ai-discoverability-audit`, `founder-intelligence`, `linkedin-profile-optimizer` |
+| [BurntSushi/ripgrep](https://github.com/BurntSushi/ripgrep) | `code-review-and-quality`, `context-engineering`, `debugging-and-error-recovery`, `git-workflow-and-versioning` |
 | [catdad/canvas-confetti](https://github.com/catdad/canvas-confetti) | `figma-implement-motion` |
 | [coder/code-server](https://github.com/coder/code-server) | `code-tour` |
 | [coleam00/claude-memory-compiler](https://github.com/coleam00/claude-memory-compiler) | `collab-proof` |
@@ -150,6 +153,7 @@ A link here only means that a skill mentions it. It has not been checked, and no
 | [gkjohnson/three-mesh-bvh](https://github.com/gkjohnson/three-mesh-bvh) | `3dviz-pro-max` |
 | [GLips/Figma-Context-MCP](https://github.com/GLips/Figma-Context-MCP) | `ui-libraries-start-here` |
 | [google-labs-code/design.md](https://github.com/google-labs-code/design.md) | `impeccable`, `ui-libraries-start-here` |
+| [google-labs-code/stitch-sdk](https://github.com/google-labs-code/stitch-sdk) | `stitch-generate-design` |
 | [google/fonts](https://github.com/google/fonts) | `brand-identity-visual`, `ui-ux-pro-max` |
 | [GoogleChrome/modern-web-guidance-src](https://github.com/GoogleChrome/modern-web-guidance-src) | `ui-ux-pro-max` |
 | [GoogleCloudPlatform/knowledge-catalog](https://github.com/GoogleCloudPlatform/knowledge-catalog) | `ai-seo` |
@@ -210,6 +214,7 @@ A link here only means that a skill mentions it. It has not been checked, and no
 | [ml-explore/mlx](https://github.com/ml-explore/mlx) | `huggingface-llm-trainer` |
 | [ml-explore/mlx-lm](https://github.com/ml-explore/mlx-lm) | `huggingface-llm-trainer` |
 | [mlflow/skills](https://github.com/mlflow/skills) | `.claude-plugin` |
+| [modelcontextprotocol/go-sdk](https://github.com/modelcontextprotocol/go-sdk) | `claude-api` |
 | [modelcontextprotocol/python-sdk](https://github.com/modelcontextprotocol/python-sdk) | `mcp-builder` |
 | [modelcontextprotocol/registry](https://github.com/modelcontextprotocol/registry) | `directory-submissions` |
 | [modelcontextprotocol/typescript-sdk](https://github.com/modelcontextprotocol/typescript-sdk) | `mcp-builder` |
@@ -219,6 +224,7 @@ A link here only means that a skill mentions it. It has not been checked, and no
 | [needle-tools/three-animation-pointer](https://github.com/needle-tools/three-animation-pointer) | `3dviz-pro-max` |
 | [newren/git-filter-repo](https://github.com/newren/git-filter-repo) | `commit-craft` |
 | [noirblancrouge/YoungSerif](https://github.com/noirblancrouge/YoungSerif) | `canvas-design`, `ui-styling` |
+| [npm/cli](https://github.com/npm/cli) | `code-review-and-quality`, `security-and-hardening`, `shipping-and-launch` |
 | [Nutlope/hallmark](https://github.com/Nutlope/hallmark) | `hallmark` |
 | [NVIDIA/garak](https://github.com/NVIDIA/garak) | `llm-jailbreak-testing` |
 | [o/r](https://github.com/o/r) | `source-audit` |
@@ -234,7 +240,7 @@ A link here only means that a skill mentions it. It has not been checked, and no
 | [Outfitio/Outfit-Fonts](https://github.com/Outfitio/Outfit-Fonts) | `brand-identity-visual`, `canvas-design`, `ui-styling` |
 | [pacocoursey/next-themes](https://github.com/pacocoursey/next-themes) | `pick-ui-library` |
 | [PavelDoGreat/WebGL-Fluid-Simulation](https://github.com/PavelDoGreat/WebGL-Fluid-Simulation) | `ui-libraries-start-here` |
-| [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | `ai-slop-guard`, `impeccable` |
+| [pbakaus/impeccable](https://github.com/pbakaus/impeccable) | `ai-slop-guard` |
 | [petergyang/human-review](https://github.com/petergyang/human-review) | `human-gate` |
 | [phosphor-icons/core](https://github.com/phosphor-icons/core) | `ui-ux-pro-max` |
 | [phosphor-icons/react](https://github.com/phosphor-icons/react) | `ui-ux-pro-max` |
@@ -302,7 +308,7 @@ The ones set up here are in [`TOOLS.md`](TOOLS.md#mcp-servers). The rest are exa
 |---|---|
 | `https://code.claude.com/docs/en/mcp` | `coding-agent-rollout` |
 | `https://mcp.amplitude.com/mcp` | `claude-api` |
-| `https://mcp.asana.com/sse` | `claude-api` |
+| `https://mcp.asana.com/v2/mcp` | `claude-api` |
 | `https://mcp.atlassian.com/v1/sse` | `pm-skills` |
 | `https://mcp.atlassian.com/v2/mcp` | `claude-api` |
 | `https://mcp.box.com` | `claude-api` |
@@ -313,4 +319,6 @@ The ones set up here are in [`TOOLS.md`](TOOLS.md#mcp-servers). The rest are exa
 | `https://mcp.notion.com/mcp` | `claude-api` |
 | `https://mcp.sentry.dev/mcp` | `claude-api` |
 | `https://mcp.slack.com/mcp` | `claude-api` |
+| `https://staging-stitch.sandbox.googleapis.com/mcp` | `stitch-upload-to-stitch` |
+| `https://stitch.googleapis.com/mcp` | `stitch-upload-to-stitch` |
 | `https://www.remotion.dev/docs/ai/mcp` | `remotion` |

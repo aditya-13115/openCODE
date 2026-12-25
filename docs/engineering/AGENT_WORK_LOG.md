@@ -618,3 +618,30 @@
 
 - **Correction, 2026-12-26:** `BeHuman` was left out for overlapping with `humanizer`, but the user had asked to skip it only if it was a copy, which it isn't. Added unchanged as `.agents/skills/be-human/` and linked into `~/.claude/skills`. The user decided to leave out oakoss and youssefjalloul. Not committed.
 - **Later the same day:** the user chose to keep only `humanizer`, so `be-human` was removed again from the repository and OpenCode; its link in `~/.claude/skills` lies outside the project, so the guard leaves that delete to the user. The user then asked to push everything to `main`.
+
+## [2026-12-26] Task: Update every older outside skill to its author's newest version
+
+- **User request / acceptance criteria:** update all skills that have a newer version, for this repository, OpenCode and Claude Code, then push to `main`.
+- **Starting state:** `main` at `5f296fa`, level with GitHub, nothing uncommitted. OpenCode lists 777 skills.
+- **Investigation:** every skill was matched with the author's commit it came from, which separates the author's changes from ours. The marketing, Matt Pocock, Hugging Face, Blender, founder, hallmark, 3dviz, lemo-opuscar, elayadesign, sound and six imported packs are already the newest. The changed lines of the others were read or scanned for network calls, downloads, deletes, key access, hidden characters and instructions aimed at the agent: nothing harmful found, no skill held back.
+- **Changes made:** 88 skills updated.
+  - `.agents/skills/`, 55 skills: `humanizer` 4.0.0 to 5.0.2 (`772ddef`), `impeccable` 4.11.1 to 4.13.21 (`baf94cc`), Emil Kowalski 20 (`82d613b`), Google Stitch 13 (`5f0a59a`), Figma 13 (`e72fb1f`), caveman 5 (`95227c7`), `ui-ux-pro-max` (`320c80e`), `agent-browser` (`335ab46`).
+  - Folders ignored by Git, 33 skills: Addy Osmani 24 (`702dac3`), Anthropic 6 (`719bc4d`), MLflow 3 (`5ca5553`, by `git pull --ff-only`). Hook and plugin files in these folders were not updated.
+  - New: `accessibility-engineering`, part of the Addy Osmani folder, linked into `~/.claude/skills`.
+  - Removed because the authors removed them: `caveman-learn/CLAUDE.md`, `impeccable/reference/foundations.md`, three files of `claude-api`.
+  - `setup-opencode.ps1` - a new computer gets the same versions of the three folders.
+  - `skills-lock.json` (28 entries, with the commit), `README.md`, `generate-skills-doc.py`, `docs/SKILLS.md`, `docs/LINKS.md`; `generate-links-doc.py` no longer lists the GitHub CLI manual as a repository.
+- **Our edits kept:** the Remotion rule in `remotion`, the names `emil-prototype` and `stitch-*`. New: links between the Stitch skills point at the renamed folders. `video` and `real-sfx` needed no update.
+- **Left out:** humanizer's Codex plugin files and its second copy of the skill. Not added: `fix-layout-shift`, `interrupt-ui`, `ui-research` (Emil Kowalski), `figma-add-prototyping` (Figma).
+- **Checks run:**
+  - Installed files against the authors' newest version, 142 skills - PASS: 131 identical, 11 differ only by the edits and files named above.
+  - Headers of all 748 `SKILL.md` read with a strict YAML reader - 747 PASS; `real-sfx` fails, as before (unchanged, both tools load it).
+  - Python, JS, JSON, YAML and shell files parse - PASS. Links to missing files: 172 before, 166 now, none new.
+  - `skills-lock.json`: 213 of 214 hashes match the folders; `video` has our rule.
+  - Claude Code: 744 entries, no broken link - PASS. OpenCode (`opencode api GET /api/skill`): 778 skills, the same 777 and the new one, with the new texts - PASS.
+  - `node --test .agents/skills/pick-skills/opencode/pick-skills.test.mjs` 5 of 5, `start-from-zero.ps1 -Check`, `git diff --check` - PASS.
+  - `slop_scan.py`: 32 candidates, all read. The two marked BLOCK are empty `catch` blocks in impeccable's launcher; they only skip an unreadable Codex settings file in a read-only check, so the author's code stays.
+- **Not run:** the authors' own tests and scripts, impeccable's helper program, the skills in real tasks, `setup-opencode.ps1` with the new versions.
+- **Errors:** ERR-026.
+- **Remaining risks:** the first use of `impeccable` downloads the author's new helper program (checksum checked). `claude-api` now prefers Anthropic's hosted agents, which cost extra. Image generation in the Figma skills uses Figma AI credits.
+- **Outcome:** COMPLETE.

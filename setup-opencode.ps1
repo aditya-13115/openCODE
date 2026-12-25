@@ -23,11 +23,11 @@ if (-not (Test-Path $template)) {
 }
 
 # Fetch source repositories only when absent. Existing directories are never deleted.
-# Commit = the version in use when this workspace was last checked (2026-12-25). `git pull` in the folder moves it on.
+# Commit = the version in use when this workspace was last checked (2026-12-26). `git pull` in the folder moves it on.
 $clones = @(
-    @{ Name = 'addyosmani-agent-skills'; Url = 'https://github.com/addyosmani/agent-skills.git'; Check = 'skills'; Commit = '1be8e34187e34647bb83adc3a1323b26ae6f6abe' },
-    @{ Name = 'anthropic-skills'; Url = 'https://github.com/anthropics/skills.git'; Check = 'skills'; Commit = 'dbd4588f9e1033efb41dad4bef2f7947c8993d44' },
-    @{ Name = 'mlflow-skills'; Url = 'https://github.com/mlflow/skills.git'; Check = 'mlflow-onboarding'; Commit = '630316930230d971e3c555c0be0279506a91c069' },
+    @{ Name = 'addyosmani-agent-skills'; Url = 'https://github.com/addyosmani/agent-skills.git'; Check = 'skills'; Commit = '702dac3bb2282d8c88c003acb15070e21331cd08' },
+    @{ Name = 'anthropic-skills'; Url = 'https://github.com/anthropics/skills.git'; Check = 'skills'; Commit = '719bc4d770751e89b8937629f83a2f87bcdef070' },
+    @{ Name = 'mlflow-skills'; Url = 'https://github.com/mlflow/skills.git'; Check = 'mlflow-onboarding'; Commit = '5ca5553403df3a434fba01782b06d0cf1f42f469' },
     @{ Name = 'openagents-repo'; Url = 'https://github.com/remcocats/opencode-agents.git'; Check = '.opencode'; Commit = '79110ed3fbe11457aca5fbd437493de00298195c' }
 )
 
