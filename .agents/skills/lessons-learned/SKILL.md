@@ -123,6 +123,7 @@ Rules for the entry:
 - **TanStack Query v5: `refetch()` during a retry wait (no data yet) only joins that wait.** For a "try now" button, `cancelQueries` first, then `refetchQueries`. Without the cancel, the click sent nothing. _radar ERR-081_
 - **`replaceChildren(null)` inserts the text "null".** Filter falsy children first. _mela ERR-003_
 - **When changing how a value renders, find every render site by usage, not by class-name pattern.** _campaigns ERR-029_
+- **When you remove a kind, status or event type, every reader of stored data still needs a fallback for it, with a test that feeds it an old record.** TypeScript can't help: the type says the old kind no longer exists. Why: a release dropped one event kind, the saved event log still held it, and one such row crashed the render and blanked the whole page after sign-in. _mela ERR-048_
 
 ## Backend, database and jobs
 
@@ -171,6 +172,7 @@ Rules for the entry:
 - **Never cache a failed provider answer, only successes.** A cached failure fallback made one message fail on every request until the API restarted. Pin it with a test: fail, then the next request must reach the provider. _resolveiq ERR-004_
 - **Bundle only fast, reliable requests.** A slow or sometimes-refused request goes alone, and a refused bundle re-asks each part alone. _curation ERR-044_
 - **Apify: read many Instagram profiles in one actor run and split the items back by each item's `inputUrl`, not its owner (collab posts carry another owner).** Pay-per-event actors cost the same per post bundled, a 6-profile run took about as long as one, and bundling saves each run's start fee. Allow one extra item per profile (a missing profile returns a `not_found` item that counts toward the limit), and read a profile alone when the bundle gives it nothing. _eac ERR-084, 2026-12-05 (owner chose bundling; live probe)_
+- **Apify's post scraper charges extra for each post's details: ask for `dataDetailLevel: basicData` when only likes, comments, type and date are needed, and count every charged event in an estimate.** Reading 270 posts both ways gave the same medians within 1 for 35% less. Basic rows have no plays and don't say when comments are off, so take views from the reel scraper. _eac ERR-155, 2026-12-25 (owner approved the paid comparison and the switch)_
 - **A rate-limit throttle shared by threads must make them take turns** (a lock around throttle plus one request; retry sleeps outside it). Without it, parallel API requests left at the same instant. _radar ERR-044_
 - **A request a person waits on fails fast; background work keeps full retries.** No retry on 429, at most one short retry otherwise, then a short process-wide cooldown with "try again in about N min" while cached results still load. The server sends the wait (`retry_after_seconds`), and an open panel waits it out (+5 s) and asks again by itself a few times, saying "trying again in about N min". A dead-end error, or the app's quick retry landing inside the cooldown, never reached the provider. _radar ERR-044, ERR-081_
 - **Pre-fetch jobs that a rate limit cuts short fill items in the order the page shows them** (the default list's own order, e.g. Google's rank), not newest first. Newest-first left the top row people open first unfetched in most runs. _radar ERR-081_
@@ -233,6 +235,7 @@ Rules for the entry:
 - **Zero-downtime deploys overlap old and new instances.** Jobs need leases (see Background jobs). _curation ERR-042_
 - **Change production settings through the Render API one variable at a time: `PUT /v1/services/{id}/env-vars/{key}` saves only (no deploy), then read it back.** Never use the bulk `PUT .../env-vars`: it replaces every variable. Apply a saved value with a deploy of the live commit (`POST .../deploys` with `commitId`). To make the API go live before the static site, set the site's `autoDeployTrigger` to `off` before the push, deploy it by hand once the API is live, then set it back. _eac 2026-12-20_
 - **With Auto-Deploy "After CI Checks Pass", run the dependency audits (`npm audit`, `pip-audit`) right before merging.** Advisories published after the branch's last green run failed the merge's CI, so nothing deployed until patched versions were locked. _eac ERR-141_
+- **No deploy within about 15 minutes of a push: open the CI run's page first; the jobs may never have started because of the account's billing.** Render shows no error for it, and an hour went on looking for a failing test. To release once without the checks, only on the owner's word: run CI's own commands by hand, then deploy that commit (`POST .../deploys` with `commitId`), API, worker, site, and leave the gate on. _eac ERR-165, 2026-12-25_
 
 ## Deploys (Vercel)
 
