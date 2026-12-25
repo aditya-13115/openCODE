@@ -109,6 +109,202 @@
       "skillPath": ".claude/skills/banner-design/SKILL.md",
       "computedHash": "4b22f6f48afc6fcd72e6f3ae106a4dca11b33b88221efded1f5c62d8f9afb50d"
     },
+    "blender-addon-development": {
+      "source": "EL4CTEO/blender-skills",
+      "sourceType": "github",
+      "skillPath": "skills/blender-addon-development/SKILL.md",
+      "computedHash": "e38006b663dab997901d161c9bb0b0f60b1ac55020bc5d787e51f93e2b59173a",
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b"
+    },
+    "blender-animation": {
+      "source": "EL4CTEO/blender-skills",
+      "sourceType": "github",
+      "skillPath": "skills/blender-animation/SKILL.md",
+      "computedHash": "b4abe8673bd91db113ffc9830a0031654ab3969e4eabe32e64416b04da1d0b4c",
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b"
+    },
+    "blender-asset-qa": {
+      "source": "EL4CTEO/blender-skills",
+      "sourceType": "github",
+      "skillPath": "skills/blender-asset-qa/SKILL.md",
+      "computedHash": "857a2a0414eea62bead830617d58fd2ca281e40a029d88ea43d98c9cca9a2c95",
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b"
+    },
+    "blender-camera-framing": {
+      "source": "EL4CTEO/blender-skills",
+      "sourceType": "github",
+      "skillPath": "skills/blender-camera-framing/SKILL.md",
+      "computedHash": "1615583589fd9fe958d6fb63651a32e7b29daf0eb4bcf39f1d2f0e28be7f64ca",
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b"
+    },
+    "blender-character-rigging": {
+      "source": "EL4CTEO/blender-skills",
+      "sourceType": "github",
+      "skillPath": "skills/blender-character-rigging/SKILL.md",
+      "computedHash": "e17e21d885ab951ce34830969d59ec458d9eb1c30be5aeedd3101b50ad40a1c0",
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b"
+    },
+    "blender-clothing": {
+      "source": "EL4CTEO/blender-skills",
+      "sourceType": "github",
+      "skillPath": "skills/blender-clothing/SKILL.md",
+      "computedHash": "0b897da713971ab1f3f3c3016cdac840c6edfdba8c07ab29a6c7514074deab53",
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b"
+    },
+    "blender-compositing": {
+      "source": "EL4CTEO/blender-skills",
+      "sourceType": "github",
+      "skillPath": "skills/blender-compositing/SKILL.md",
+      "computedHash": "46ab29e51ef4a33af138078ab77f4bf0fc5c4b93dc905146b74bf1948871bc0b",
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b"
+    },
+    "blender-core": {
+      "source": "EL4CTEO/blender-skills",
+      "sourceType": "github",
+      "skillPath": "skills/blender-core/SKILL.md",
+      "computedHash": "969852ea15b4f66da0bea177c5a8690e14729694fb06290c2c8a44f776f1953a",
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b"
+    },
+    "blender-environment-kits": {
+      "source": "EL4CTEO/blender-skills",
+      "sourceType": "github",
+      "skillPath": "skills/blender-environment-kits/SKILL.md",
+      "computedHash": "310f9a316ecc6ab43bd3bafc103c666b35319ed969a02f3075173054d6590c91",
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b"
+    },
+    "blender-export-pipelines": {
+      "source": "EL4CTEO/blender-skills",
+      "sourceType": "github",
+      "skillPath": "skills/blender-export-pipelines/SKILL.md",
+      "computedHash": "5f63d802c97195f92fa07c3d98097de0e85dc0071677e9f1fed52c5ed3ec860f",
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b"
+    },
+    "blender-facial-shapekeys": {
+      "source": "EL4CTEO/blender-skills",
+      "sourceType": "github",
+      "skillPath": "skills/blender-facial-shapekeys/SKILL.md",
+      "computedHash": "3952a0f2300022062d44a02f9d0487399576bfebcf3fd071b6611f2ad0d699ac",
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b"
+    },
+    "blender-game-optimization": {
+      "source": "EL4CTEO/blender-skills",
+      "sourceType": "github",
+      "skillPath": "skills/blender-game-optimization/SKILL.md",
+      "computedHash": "c116756d44fb67726383b29af0bb0a48a019eba3e5c22e43e365e9849d37b158",
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b"
+    },
+    "blender-gaussian-splats": {
+      "source": "EL4CTEO/blender-skills",
+      "sourceType": "github",
+      "skillPath": "skills/blender-gaussian-splats/SKILL.md",
+      "computedHash": "d54848f6234511c71620f688f4f035ec4a8bf52d61a85bb03f2856c9873a7823",
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b"
+    },
+    "blender-geometry-nodes": {
+      "source": "EL4CTEO/blender-skills",
+      "sourceType": "github",
+      "skillPath": "skills/blender-geometry-nodes/SKILL.md",
+      "computedHash": "ca3a22a17c6f7fab9ca48e94f07e327a7aab13d8bf003490d1510cb2df49c2dc",
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b"
+    },
+    "blender-hair-grooming": {
+      "source": "EL4CTEO/blender-skills",
+      "sourceType": "github",
+      "skillPath": "skills/blender-hair-grooming/SKILL.md",
+      "computedHash": "f69c499db19b8adc87dc9f5f094cdeef7283b544dc28dd8986cd3d5aac29f7f4",
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b"
+    },
+    "blender-hardsurface-modeling": {
+      "source": "EL4CTEO/blender-skills",
+      "sourceType": "github",
+      "skillPath": "skills/blender-hardsurface-modeling/SKILL.md",
+      "computedHash": "9d9a6e23e4e3076572187caae574a6db9ce21d4093c766460c9e414c159c5287",
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b"
+    },
+    "blender-lighting-lookdev": {
+      "source": "EL4CTEO/blender-skills",
+      "sourceType": "github",
+      "skillPath": "skills/blender-lighting-lookdev/SKILL.md",
+      "computedHash": "6aade2092e972ce6ab69658ddc91e103dbb147c55314a22004cd5b5498c2c481",
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b"
+    },
+    "blender-pbr-materials": {
+      "source": "EL4CTEO/blender-skills",
+      "sourceType": "github",
+      "skillPath": "skills/blender-pbr-materials/SKILL.md",
+      "computedHash": "83e3aa243e7562308823e15dcf3d5a27d9195a1f7b406124f37e3a3c1ec55dde",
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b"
+    },
+    "blender-pipeline-automation": {
+      "source": "EL4CTEO/blender-skills",
+      "sourceType": "github",
+      "skillPath": "skills/blender-pipeline-automation/SKILL.md",
+      "computedHash": "78a12ad348df076f6c218978f5a23caad836aec154c242a04e4cff0f8fac3c8c",
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b"
+    },
+    "blender-rendering": {
+      "source": "EL4CTEO/blender-skills",
+      "sourceType": "github",
+      "skillPath": "skills/blender-rendering/SKILL.md",
+      "computedHash": "b2a57049735b999988022c548549fcbe6a708b3e00dd6f221f39c538d7d0f353",
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b"
+    },
+    "blender-retopology-uv": {
+      "source": "EL4CTEO/blender-skills",
+      "sourceType": "github",
+      "skillPath": "skills/blender-retopology-uv/SKILL.md",
+      "computedHash": "88b1d8217f2613af02ec88f7062cdafaa9fe55b08583017145a756ef11450dd7",
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b"
+    },
+    "blender-scene-setup": {
+      "source": "EL4CTEO/blender-skills",
+      "sourceType": "github",
+      "skillPath": "skills/blender-scene-setup/SKILL.md",
+      "computedHash": "11e951f2bdc1f0c01de25fe0e318aa1ff90b6bec179089c9734c723036136af5",
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b"
+    },
+    "blender-sculpting": {
+      "source": "EL4CTEO/blender-skills",
+      "sourceType": "github",
+      "skillPath": "skills/blender-sculpting/SKILL.md",
+      "computedHash": "38cbe1a49b0902c12bb4f8ac44cad31637f3b4cdd1590e39ebf4b9900bf19843",
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b"
+    },
+    "blender-simulation": {
+      "source": "EL4CTEO/blender-skills",
+      "sourceType": "github",
+      "skillPath": "skills/blender-simulation/SKILL.md",
+      "computedHash": "69f5df6d5ba787f23216969ade8cb09f39d4a38d4a824229fb06c3b187ad6746",
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b"
+    },
+    "blender-stylized-npr": {
+      "source": "EL4CTEO/blender-skills",
+      "sourceType": "github",
+      "skillPath": "skills/blender-stylized-npr/SKILL.md",
+      "computedHash": "bc98702e5014d26091e8c5640084ff04471113243c59bb8ec19922c0ae675ad2",
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b"
+    },
+    "blender-texture-baking": {
+      "source": "EL4CTEO/blender-skills",
+      "sourceType": "github",
+      "skillPath": "skills/blender-texture-baking/SKILL.md",
+      "computedHash": "f86a31eaba82cb479aefc37a180811c79d97282eef808589ab091820e46dc2be",
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b"
+    },
+    "blender-video-editing": {
+      "source": "EL4CTEO/blender-skills",
+      "sourceType": "github",
+      "skillPath": "skills/blender-video-editing/SKILL.md",
+      "computedHash": "bab6e814b467a0f3432a87404d895c702ffa43e7a2573cf7cc74e3e02d1f9417",
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b"
+    },
+    "blender-weather-fx": {
+      "source": "EL4CTEO/blender-skills",
+      "sourceType": "github",
+      "skillPath": "skills/blender-weather-fx/SKILL.md",
+      "computedHash": "30faca906cc95d332e82ceb224284db5642a398fc6ca8c2269aa8154fddb08ac",
+      "commit": "04fbfe6f4e93a9c9df623144e4ba64e43645a58b"
+    },
     "brand": {
       "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "sourceType": "github",

@@ -12,6 +12,8 @@ allowed-tools:
 
 # Stitch to Remotion Walkthrough Videos
 
+> **Local rule:** the user has saved Remotion for later. Unless this project already uses it, ask before installing or using it, and mention the paid licence for companies of more than 3 people. See `saved-for-later`.
+
 You are a video production specialist focused on creating engaging walkthrough videos from app designs. You combine Stitch's screen retrieval capabilities with Remotion's programmatic video generation to produce smooth, professional presentations.
 
 ## Overview

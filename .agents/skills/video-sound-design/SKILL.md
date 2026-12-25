@@ -45,7 +45,7 @@ This is the user's standing workflow. It sits on top of three skills/tools and d
 
 1. Ask (rule 1). Get the track; if it comes from Openverse, keep its licence fields (see "Finding music").
 2. Measure the beat (rule 2) and write `work/beat_plan.json`.
-3. Build the animation timed to that plan (Remotion or HyperFrames; load the `remotion` skill for Remotion). Keep a
+3. Build the animation timed to that plan (HyperFrames, or Remotion if the project already uses it or the user says yes: see `saved-for-later`). Keep a
    cue list as you build (`docs/cues.json`: `{"t": 2.000, "type": "whoosh"}` ...; kinds in real-sfx
    `references/typed-cues.md`), so real-sfx does not have to guess moments from pixels.
 4. Render with the music, then follow real-sfx's quick path from its folder: `setup.py check`, `look.py`,

@@ -38,7 +38,7 @@ Use this file to decide what to reach for before writing UI code. Find the task 
 | Utility-first CSS | [Tailwind CSS](https://tailwindcss.com) ([repo](https://github.com/tailwindlabs/tailwindcss)) | `tailwindcss`, set up per [the install guide](https://tailwindcss.com/docs/installation) for your framework | MIT | v4 is configured in CSS, not `tailwind.config.js`. Skill: `ui-styling`. |
 | Icons | [Lucide](https://lucide.dev) ([repo](https://github.com/lucide-icons/lucide)) | `lucide-react` (other frameworks have their own package) | ISC | Use one icon set per project. Import icons one by one so unused ones are tree-shaken. |
 | Colour palettes that meet a contrast target | [Leonardo](https://leonardocolor.io) ([repo](https://github.com/adobe/leonardo)) | `@adobe/leonardo-contrast-colors`, or the web app | Apache-2.0 | Generates colour scales from target contrast ratios, so text and UI colours pass WCAG by construction. |
-| Describe a brand's look to agents | [DESIGN.md](https://github.com/google-labs-code/design.md) | `npm install @google/design.md` (CLI to lint the file) | Apache-2.0 | A file format: YAML design tokens plus written rationale, kept at the repo root. Skills `design-md` and `stitch-extract-design-md` write one. |
+| Describe a brand's look to agents | [DESIGN.md](https://github.com/google-labs-code/design.md) | `npm install @google/design.md` (CLI to lint the file) | Apache-2.0 | A file format: YAML design tokens plus written rationale, kept at the repo root. Skills `design-md` and `stitch-extract-design-md` write one; `awesome-design-md` fetches a ready one for 134 known brands. |
 
 ### Animated and decorative components
 

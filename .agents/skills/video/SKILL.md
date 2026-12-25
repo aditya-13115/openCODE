@@ -67,6 +67,8 @@ npx hyperframes render -o output.mp4  # render index.html
 
 ### Remotion (React)
 
+> **Local rule:** the user has saved Remotion for later. Unless this project already uses it, ask before installing or using it, and mention the paid licence for companies of more than 3 people. See `saved-for-later`.
+
 Framework where compositions are React components. Docs: [remotion.dev](https://www.remotion.dev/docs).
 
 ```bash
