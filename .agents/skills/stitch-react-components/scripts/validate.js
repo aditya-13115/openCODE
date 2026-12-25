@@ -36,6 +36,19 @@ async function validateComponent(filePath) {
 
     const scanClassName = (node) => {
       if (!node || typeof node !== 'object') return;
+      // Conditions select classes but do not contribute their string contents.
+      if (node.type === 'ConditionalExpression') {
+        scanClassName(node.consequent);
+        scanClassName(node.alternate);
+        return;
+      }
+      if (node.type === 'BinaryExpression') {
+        if (node.operator === '&&') {
+          scanClassName(node.right);
+          return;
+        }
+        if (!['+', '||', '??'].includes(node.operator)) return;
+      }
       const text = node.type === 'StringLiteral' ? node.value
         : node.type === 'TemplateElement' ? (node.cooked ?? node.raw) : null;
       if (typeof text === 'string' && HEX_COLOR_REGEX.test(text)) {
@@ -54,11 +67,13 @@ async function validateComponent(filePath) {
         for (const item of node) walk(item);
         return;
       }
-      if (typeof node.type !== 'string') return;
-      if (node.type === 'TsInterfaceDeclaration' && node.id.value.endsWith('Props')) hasInterface = true;
+      if ((node.type === 'TsInterfaceDeclaration' || node.type === 'TsTypeAliasDeclaration') && node.id?.value?.endsWith('Props')) hasInterface = true;
       if (node.type === 'JSXAttribute' && (node.name?.value === 'className' || node.name?.name === 'className')) {
         scanClassName(node.value);
       }
+      // Descend into every object, not only into nodes with a `type`: SWC keeps
+      // call arguments and array elements in `{ spread, expression }` wrappers
+      // and class method bodies in a `function` object, all without a `type`.
       for (const key in node) {
         if (key === 'span') continue;
         if (node[key] && typeof node[key] === 'object') walk(node[key]);
