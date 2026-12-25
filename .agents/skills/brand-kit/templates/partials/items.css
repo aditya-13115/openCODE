@@ -1,0 +1,304 @@
+  /* =====================================================================
+     brand-kit · APPLICATION ITEMS (the items.css partial).
+     Every item is a drawn mockup that fills whatever tile it sits in: the
+     tile is a size container, and everything inside is measured in
+     container units (cqw / cqh / cqmin), so the same item works as a small
+     moodboard tile and as a big brand-book picture. Brand colours and fonts
+     come from the page's :root tokens; the mark is <use href="#mark">.
+     ===================================================================== */
+  .slot, .t { container-type: size; }
+  .app { position: absolute; inset: 0; overflow: hidden; isolation: isolate; }
+  .app .lbl { position: absolute; left: 50%; bottom: 5cqh; translate: -50% 0; font-family: var(--mono); font-size: max(7px, 2.2cqmin); letter-spacing: 0.3em; text-transform: uppercase; color: color-mix(in oklab, var(--light) 55%, transparent); white-space: nowrap; }
+  /* a studio backdrop: a soft light from above, a floor shadow, a little accent */
+  .app.studio { background: radial-gradient(70% 50% at 50% 0%, color-mix(in oklab, var(--base) 70%, #fff 8%), transparent 70%), radial-gradient(60% 30% at 50% 100%, color-mix(in oklab, var(--accent) 22%, transparent), transparent 70%), linear-gradient(#232323, #121212); }
+  .app .shadow { position: absolute; left: 50%; translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / 0.75), transparent); filter: blur(4px); }
+  .app svg.mk { display: block; }
+  .app .wm { display: inline-flex; align-items: baseline; font-weight: 600; letter-spacing: -0.045em; line-height: 1; white-space: nowrap; }
+
+  /* ---------- the summary card: category, type and palette (standard in every kit) ----------
+     --u is one unit of the card at its moodboard size (612 x 440), so it scales to any tile */
+  .app-summary { --u: min(1cqw, 1.39cqh); display: flex; flex-direction: column; padding: calc(var(--u) * 6.2) calc(var(--u) * 6.5) calc(var(--u) * 5.5); color: var(--light); font-family: var(--sans); background: radial-gradient(55% 70% at 100% 0%, color-mix(in oklab, var(--accent) 75%, transparent), color-mix(in oklab, var(--accent) 8%, transparent) 60%, transparent 75%), radial-gradient(70% 60% at 0% 100%, #3a3a3a, transparent 70%), linear-gradient(160deg, #262626, #141414); }
+  .app-summary .kick { font-family: var(--mono); font-size: calc(var(--u) * 1.8); letter-spacing: 0.32em; text-transform: uppercase; color: color-mix(in oklab, var(--light) 82%, transparent); }
+  .app-summary h3 { margin-top: calc(var(--u) * 2.6); font-size: calc(var(--u) * 10.8); line-height: 0.92; font-weight: 700; letter-spacing: -0.03em; text-transform: uppercase; }
+  .app-summary .pair { margin-top: calc(var(--u) * 2); display: flex; gap: calc(var(--u) * 3.6); align-items: baseline; color: color-mix(in oklab, var(--light) 82%, transparent); }
+  .app-summary .pair em { font-family: var(--serif); font-size: calc(var(--u) * 4.25); color: var(--light); }
+  .app-summary .pair span { font-family: var(--mono); font-size: calc(var(--u) * 1.8); letter-spacing: 0.18em; text-transform: uppercase; }
+  .app-summary .pal { margin-top: auto; }
+  .app-summary .sw { margin-top: calc(var(--u) * 2.6); display: flex; gap: calc(var(--u) * 2.3); }
+  .app-summary .sw div { display: grid; gap: calc(var(--u) * 1.15); }
+  .app-summary .sw i { display: block; width: calc(var(--u) * 15); height: calc(var(--u) * 3.6); border-radius: 99px; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14); }
+  .app-summary .sw small { font-family: var(--mono); font-size: calc(var(--u) * 1.5); letter-spacing: 0.12em; color: color-mix(in oklab, var(--light) 70%, transparent); text-transform: uppercase; white-space: nowrap; }
+
+  /* ---------- billboard: the headline left, the mark giant and cropped right ---------- */
+  .app-billboard { background: linear-gradient(#141414, #0c0c0c 55%, #1a1a1a); }
+  .app-billboard .ceiling i { position: absolute; height: 1.1cqh; border-radius: 3px; background: #f7f7f2; box-shadow: 0 0 18px 4px rgb(255 255 255 / 0.55), 0 0 60px 10px rgb(255 255 255 / 0.15); }
+  .app-billboard .ceiling i:nth-child(1) { left: 6%; width: 18%; top: 15%; transform: rotate(-9deg); }
+  .app-billboard .ceiling i:nth-child(2) { left: 34%; width: 20%; top: 10%; transform: rotate(-6deg); }
+  .app-billboard .ceiling i:nth-child(3) { left: 64%; width: 24%; top: 5%; transform: rotate(-4deg); }
+  .app-billboard .frame { position: absolute; left: 7%; right: 9%; top: 26%; height: 50%; transform: perspective(900px) rotateY(-9deg); transform-origin: left center; padding: 1.2cqmin; background: #222; border-radius: 3px; box-shadow: 0 30px 50px -10px rgb(0 0 0 / 0.8), 0 0 80px -10px color-mix(in oklab, var(--accent) 25%, transparent); }
+  .app-billboard .screen { position: relative; height: 100%; overflow: hidden; container-type: size; background: linear-gradient(100deg, var(--light) 0%, color-mix(in oklab, var(--light) 92%, #000) 52%, color-mix(in oklab, var(--light) 82%, var(--base)) 100%); color: var(--ink); }
+  .app-billboard .giant { position: absolute; right: -20%; top: -10%; height: 150%; color: var(--base); filter: drop-shadow(-10px 0 18px rgb(0 0 0 / 0.25)); }
+  .app-billboard .glowcorner { position: absolute; right: -10%; bottom: -30%; width: 55%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in oklab, var(--accent) 95%, transparent), color-mix(in oklab, var(--accent) 20%, transparent) 60%, transparent); }
+  .app-billboard .copy { position: absolute; left: 7%; top: 20%; width: 42%; }
+  .app-billboard h2 { font-size: min(11.5cqh, 5.4cqw); line-height: 0.95; font-weight: 700; letter-spacing: -0.045em; text-transform: uppercase; }
+  .app-billboard h2 em { font-family: var(--serif); font-weight: 400; text-transform: none; letter-spacing: -0.01em; }
+  .app-billboard h2 b { display: inline-block; width: 0.26em; height: 0.26em; margin-left: 0.06em; border-radius: 50%; background: var(--accent-deep); }
+  .app-billboard .fine { margin-top: 5cqh; display: grid; gap: 1.3cqh; }
+  .app-billboard .fine span { display: block; height: 0.9cqh; background: color-mix(in oklab, var(--ink) 35%, transparent); }
+  .app-billboard .fine span:nth-child(1) { width: 70%; } .app-billboard .fine span:nth-child(2) { width: 52%; } .app-billboard .fine span:nth-child(3) { width: 60%; }
+  .app-billboard .url { position: absolute; left: 7%; bottom: 8%; font-family: var(--mono); font-size: 2.6cqh; letter-spacing: 0.12em; color: color-mix(in oklab, var(--ink) 60%, transparent); }
+  .app-billboard .floor { position: absolute; left: 0; right: 0; bottom: 0; height: 24%; background: linear-gradient(to bottom, rgb(255 255 255 / 0.05), transparent 40%), repeating-linear-gradient(90deg, transparent 0 60px, rgb(255 255 255 / 0.03) 60px 61px), #0d0d0d; }
+
+  /* ---------- material close-up: the wordmark pressed into a surface, a glowing seam ----------
+     data-material: knit (default) · clay · leather · wood · paper · concrete · linen */
+  .app-material { background: radial-gradient(1.1px 1.1px at 3px 3px, rgb(0 0 0 / 0.55) 99%, transparent) 0 0 / 7px 7px, linear-gradient(162deg, #3a3a3a 0%, #222 22%, #4b4b4b 34%, #1b1b1b 48%, #3c3c3c 60%, #161616 74%, #343434 88%, #1f1f1f 100%); }
+  .app-material[data-material="clay"] { background: radial-gradient(1.1px 1.1px at 3px 4px, rgb(20 12 8 / 0.55) 99%, transparent) 0 0 / 9px 11px, radial-gradient(1.3px 1.3px at 6px 2px, rgb(255 240 220 / 0.16) 99%, transparent) 0 0 / 13px 7px, linear-gradient(158deg, #6e4634 0%, #3d2820 32%, #5b3b2e 55%, #33221c 78%, #4a3027 100%); }
+  .app-material[data-material="leather"] { background: radial-gradient(2px 1.4px at 4px 5px, rgb(0 0 0 / 0.35) 99%, transparent) 0 0 / 7px 9px, linear-gradient(150deg, #5a3a26, #2e1d13 45%, #4a2f1f 70%, #24170f); }
+  .app-material[data-material="wood"] { background: repeating-linear-gradient(94deg, rgb(0 0 0 / 0.12) 0 2px, transparent 2px 9px, rgb(255 255 255 / 0.05) 9px 10px, transparent 10px 23px), linear-gradient(160deg, #a77a4f, #6e4a2c 50%, #8c613c); }
+  .app-material[data-material="paper"] { background: radial-gradient(1px 1px at 2px 2px, rgb(0 0 0 / 0.08) 99%, transparent) 0 0 / 5px 5px, linear-gradient(160deg, color-mix(in oklab, var(--light) 96%, #000), color-mix(in oklab, var(--light) 86%, #000)); }
+  .app-material[data-material="concrete"] { background: radial-gradient(1.4px 1.4px at 3px 3px, rgb(0 0 0 / 0.25) 99%, transparent) 0 0 / 8px 6px, radial-gradient(1px 1px at 5px 1px, rgb(255 255 255 / 0.12) 99%, transparent) 0 0 / 11px 9px, linear-gradient(160deg, #8a8986, #5f5e5b 60%, #737270); }
+  .app-material[data-material="linen"] { background: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.05) 0 1px, transparent 1px 4px), repeating-linear-gradient(90deg, rgb(0 0 0 / 0.05) 0 1px, transparent 1px 4px), linear-gradient(160deg, #d9d2c3, #b9b09e); }
+  .app-material::before { content: ""; position: absolute; inset: -20%; z-index: -1; background: radial-gradient(60% 18% at 30% 22%, rgb(255 255 255 / 0.14), transparent 70%), radial-gradient(70% 14% at 70% 58%, rgb(255 255 255 / 0.1), transparent 70%); transform: rotate(-12deg); }
+  .app-material .seam { position: absolute; left: -10%; right: -10%; top: 66%; height: 0.7cqmin; transform: rotate(-10deg); background: linear-gradient(90deg, transparent, var(--accent) 30%, color-mix(in oklab, var(--accent) 50%, #fff) 55%, var(--accent) 75%, transparent); box-shadow: 0 0 14px 2px color-mix(in oklab, var(--accent) 75%, transparent), 0 0 50px 8px color-mix(in oklab, var(--accent) 30%, transparent); }
+  .app-material .emb { position: absolute; left: 50%; top: 40%; translate: -50% -50%; rotate: -10deg; font-size: 24cqmin; color: color-mix(in oklab, var(--light) 96%, #000); text-shadow: 0 1px 0 rgb(255 255 255 / 0.4), 0 -1px 0 rgb(0 0 0 / 0.5), 0 10px 24px rgb(0 0 0 / 0.55); opacity: 0.94; }
+  .app-material[data-material="paper"] .emb, .app-material[data-material="linen"] .emb { color: color-mix(in oklab, var(--ink) 85%, transparent); text-shadow: 0 1px 0 rgb(255 255 255 / 0.6), 0 -1px 0 rgb(0 0 0 / 0.2); }
+
+  /* ---------- hang tag / pass ---------- */
+  .app-tag { background: radial-gradient(90% 60% at 0% 20%, color-mix(in oklab, var(--light) 85%, transparent), transparent 65%), radial-gradient(80% 70% at 100% 100%, #121212, transparent 70%), linear-gradient(120deg, color-mix(in oklab, var(--light) 70%, var(--base)), var(--base) 45%, #262626 80%); }
+  .app-tag .fold { position: absolute; right: -30%; top: -10%; width: 80%; height: 130%; border-radius: 45%; background: linear-gradient(100deg, #2a2a2a, #121212 60%); box-shadow: -18px 0 40px rgb(0 0 0 / 0.45); rotate: 8deg; }
+  .app-tag .fold::after { content: ""; position: absolute; left: 12%; top: 0; bottom: 0; width: 0.8cqmin; background: var(--accent); box-shadow: 0 0 14px 2px color-mix(in oklab, var(--accent) 60%, transparent); opacity: 0.85; }
+  .app-tag .cord { position: absolute; left: 47%; top: 0; width: 0.8cqmin; height: 22%; background: linear-gradient(#111, #2c2c2c); border-radius: 2px; }
+  .app-tag .card { position: absolute; left: 50%; top: 21%; width: min(58cqw, 40cqh); aspect-ratio: 0.62; translate: -55% 0; rotate: -6deg; border-radius: 4cqmin; padding: 22% 10% 0; background: linear-gradient(165deg, #232323, #0f0f0f); box-shadow: 0 30px 50px -14px rgb(0 0 0 / 0.75), inset 0 1px 0 rgb(255 255 255 / 0.08); display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .app-tag .hole { position: absolute; left: 50%; top: 6%; width: 9%; aspect-ratio: 1; translate: -50% 0; border-radius: 50%; background: #9c9b96; box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.6); }
+  .app-tag .card svg { width: 46%; margin-bottom: 16%; color: var(--light); }
+  .app-tag .card p { font-family: var(--mono); font-size: 2.4cqmin; line-height: 1.9; color: color-mix(in oklab, var(--light) 82%, transparent); letter-spacing: 0.28em; text-transform: uppercase; }
+  .app-tag .stripe { position: absolute; left: 22%; right: 22%; bottom: 12%; height: 1.1cqmin; border-radius: 2px; background: linear-gradient(90deg, var(--light) 0 50%, var(--accent) 50%); }
+
+  /* ---------- phone: the site or app on a phone (an <img>, or the drawn screen partial) ---------- */
+  .app-phone { background: radial-gradient(70% 50% at 50% 100%, color-mix(in oklab, var(--accent) 35%, transparent), transparent 70%), radial-gradient(90% 60% at 50% 0%, #3a3a3a, transparent 70%), #121212; }
+  .app-phone .device { position: absolute; left: 50%; top: 9%; width: min(64cqw, 38cqh); translate: -50% 0; rotate: 6deg; padding: 1.6cqmin; border-radius: 9cqmin; background: linear-gradient(135deg, #3a3a3a, #0c0c0c 40%, #2a2a2a); box-shadow: 0 30px 40px -16px rgb(0 0 0 / 0.9), inset 0 0 0 1px rgb(255 255 255 / 0.12), 2px 0 0 0 color-mix(in oklab, var(--accent) 50%, transparent); container-type: inline-size; }
+  .app-phone .device > img, .app-phone .scr { display: block; width: 100%; aspect-ratio: 390 / 844; object-fit: cover; object-position: top; border-radius: 7.5cqmin; overflow: hidden; }
+  .app-phone .device::before { content: ""; position: absolute; left: 50%; top: 4%; width: 26%; height: 2.6%; translate: -50% 0; border-radius: 9px; background: #000; z-index: 1; }
+  /* the drawn screen (partials/phone-screen.html), sized to the phone's width */
+  .scr { display: flex; flex-direction: column; gap: 3cqw; padding: 15cqw 5cqw 5cqw; background: var(--base); color: var(--light); }
+  .scr .hero { display: flex; flex-direction: column; border-radius: 5cqw; padding: 7cqw 5cqw; background: var(--light); color: var(--ink); font-weight: 700; font-size: 7.5cqw; line-height: 0.95; text-transform: uppercase; letter-spacing: -0.03em; }
+  .scr .btn { white-space: nowrap; align-self: flex-start; margin-top: 5cqw; padding: 2.4cqw 4cqw; border-radius: 999px; background: var(--ink); color: var(--accent); font-size: 4.2cqw; text-transform: none; letter-spacing: 0; }
+  .scr .card { flex: 1; border-radius: 5cqw; background: color-mix(in oklab, var(--base) 60%, #000); box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.08); }
+
+  /* ---------- laptop: the site on a laptop (an <img>, or the drawn site partial) ---------- */
+  .app-laptop { background: radial-gradient(60% 50% at 50% 100%, color-mix(in oklab, var(--accent) 25%, transparent), transparent 70%), linear-gradient(#202020, #101010); }
+  .app-laptop .lid { position: absolute; left: 50%; top: 14%; width: min(80cqw, 110cqh); translate: -50% 0; padding: 1.4cqmin 1.4cqmin 2cqmin; background: #0c0c10; border-radius: 2.4cqmin 2.4cqmin 0 0; box-shadow: inset 0 0 0 1px #2c2c33, 0 0 90px -14px color-mix(in oklab, var(--accent) 60%, transparent); container-type: inline-size; }
+  .app-laptop .lid > img, .app-laptop .site { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top; border-radius: 0.6cqmin; overflow: hidden; }
+  .app-laptop .base { position: absolute; left: 50%; width: min(92cqw, 126cqh); height: 2.6cqmin; translate: -50% 0; top: calc(14% + min(80cqw, 110cqh) * 0.625 + 3.4cqmin); border-radius: 0 0 40% 40% / 0 0 100% 100%; background: linear-gradient(#e3e5ea, #6c6f78); }
+  /* the drawn site (partials/site-hero.html), sized to the screen's width */
+  .site { position: relative; background: var(--base); color: var(--light); padding: 4cqw 5cqw; }
+  .site .nav { display: flex; justify-content: space-between; align-items: center; font-size: 2cqw; }
+  .site .nav .wm { font-size: 3.4cqw; }
+  .site .nav i { font-style: normal; padding: 0.8cqw 1.8cqw; border-radius: 999px; background: var(--accent); color: var(--ink); }
+  .site h3 { margin-top: 7cqw; max-width: 60%; font-size: 6cqw; font-weight: 700; line-height: 0.95; letter-spacing: -0.04em; text-transform: uppercase; }
+  .site h3 em { font-family: var(--serif); font-weight: 400; text-transform: none; color: var(--accent); }
+  .site .tiles { position: absolute; left: 5cqw; right: 5cqw; bottom: 4cqw; display: grid; grid-template-columns: repeat(3, 1fr); gap: 2cqw; }
+  .site .tiles span { height: 11cqw; border-radius: 1.6cqw; background: color-mix(in oklab, var(--light) 12%, transparent); }
+  .site .tiles span:first-child { background: color-mix(in oklab, var(--accent) 70%, transparent); }
+
+  /* ---------- mug ---------- */
+  .app-mug .shadow { bottom: 13%; width: 54cqmin; height: 6cqmin; }
+  .app-mug .body { position: absolute; left: 50%; top: 50%; width: 42cqmin; height: 46cqmin; translate: -58% -46%; border-radius: 1.6cqmin 1.6cqmin 6cqmin 6cqmin; background: linear-gradient(90deg, #070707 0%, #2a2a2a 22%, #4a4a48 34%, #1d1d1d 52%, #0a0a0a 78%, #1e1e1e 100%); }
+  .app-mug .body.light { background: linear-gradient(90deg, color-mix(in oklab, var(--light) 60%, #000) 0%, var(--light) 28%, #fff 36%, var(--light) 52%, color-mix(in oklab, var(--light) 70%, #000) 100%); }
+  .app-mug .rim { position: absolute; left: -2%; right: -2%; top: -7%; height: 14%; border-radius: 50%; background: radial-gradient(closest-side, #050505 60%, #3c3c3a 75%, #151515); }
+  .app-mug .handle { position: absolute; right: -27%; top: 18%; width: 36%; height: 46%; border-radius: 50%; border: 2.6cqmin solid #2b2b2b; border-left-color: transparent; }
+  .app-mug .body.light .handle { border-color: color-mix(in oklab, var(--light) 80%, #000); border-left-color: transparent; }
+  .app-mug .band { position: absolute; left: 66%; top: 24%; bottom: 14%; width: 5%; border-radius: 3px; background: linear-gradient(var(--accent), var(--accent-deep)); box-shadow: 0 0 10px color-mix(in oklab, var(--accent) 50%, transparent); }
+  .app-mug .body svg { position: absolute; left: 26%; top: 28%; width: 36%; color: color-mix(in oklab, var(--light) 96%, #000); }
+  .app-mug .body.light svg { color: var(--ink); }
+  .app-mug .steam { position: absolute; left: 50%; top: 8%; width: 24cqmin; height: 24cqmin; translate: -60% 0; background: radial-gradient(40% 60% at 50% 70%, color-mix(in oklab, var(--light) 16%, transparent), transparent 70%); filter: blur(6px); }
+
+  /* ---------- takeaway cup ---------- */
+  .app-cup .shadow { bottom: 12%; width: 40cqmin; height: 5cqmin; }
+  .app-cup .cup { position: absolute; left: 50%; top: 18%; width: 36cqmin; height: 62cqmin; translate: -50% 0; }
+  .app-cup .lid { position: absolute; left: -4%; right: -4%; top: 0; height: 9%; border-radius: 2cqmin 2cqmin 1cqmin 1cqmin; background: linear-gradient(90deg, #1a1a1a, #3a3a3a 30%, #151515 70%, #2a2a2a); }
+  .app-cup .lid::before { content: ""; position: absolute; left: 10%; right: 10%; top: -40%; height: 50%; border-radius: 2cqmin 2cqmin 0 0; background: linear-gradient(90deg, #151515, #333 30%, #121212); }
+  .app-cup .body { position: absolute; left: 0; right: 0; top: 8%; bottom: 0; clip-path: polygon(0 0, 100% 0, 88% 100%, 12% 100%); background: linear-gradient(90deg, color-mix(in oklab, var(--light) 65%, #000), var(--light) 30%, #fff 38%, var(--light) 55%, color-mix(in oklab, var(--light) 70%, #000)); }
+  .app-cup .sleeve { position: absolute; left: 2%; right: 2%; top: 34%; height: 34%; clip-path: polygon(0 0, 100% 0, 96% 100%, 4% 100%); background: linear-gradient(90deg, color-mix(in oklab, var(--base) 60%, #000), var(--base) 30%, color-mix(in oklab, var(--base) 80%, #fff) 38%, var(--base) 55%, color-mix(in oklab, var(--base) 60%, #000)); display: grid; place-items: center; }
+  .app-cup .sleeve svg { width: 34%; color: var(--light); }
+  .app-cup .sleeve::after { content: ""; position: absolute; left: 0; right: 0; bottom: 8%; height: 5%; background: var(--accent); box-shadow: 0 0 8px color-mix(in oklab, var(--accent) 60%, transparent); }
+
+  /* ---------- bottle / jar with a label ---------- */
+  .app-bottle .shadow { bottom: 9%; width: 40cqmin; height: 5cqmin; }
+  .app-bottle .bottle { position: absolute; left: 50%; top: 10%; width: 30cqmin; height: 78cqmin; translate: -50% 0; }
+  .app-bottle .cap { position: absolute; left: 32%; right: 32%; top: 0; height: 10%; border-radius: 1cqmin; background: linear-gradient(90deg, #111, #444 35%, #111); }
+  .app-bottle .neck { position: absolute; left: 36%; right: 36%; top: 9%; height: 12%; background: linear-gradient(90deg, color-mix(in oklab, var(--base) 50%, #000), color-mix(in oklab, var(--base) 80%, #fff) 35%, color-mix(in oklab, var(--base) 55%, #000)); }
+  .app-bottle .glass { position: absolute; left: 0; right: 0; top: 18%; bottom: 0; border-radius: 30% 30% 6cqmin 6cqmin / 12% 12% 6cqmin 6cqmin; background: linear-gradient(90deg, color-mix(in oklab, var(--base) 45%, #000), color-mix(in oklab, var(--base) 85%, #fff) 25%, var(--base) 45%, color-mix(in oklab, var(--base) 50%, #000)); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08); }
+  .app-bottle .label { position: absolute; left: 0; right: 0; top: 42%; height: 34%; background: var(--light); display: grid; place-content: center; justify-items: center; gap: 1.4cqmin; color: var(--ink); box-shadow: inset 6px 0 10px rgb(0 0 0 / 0.25), inset -6px 0 10px rgb(0 0 0 / 0.25); }
+  .app-bottle .label svg { width: 11cqmin; color: var(--ink); }
+  .app-bottle .label .wm { font-size: 5cqmin; }
+  .app-bottle .label::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 9%; background: var(--accent); }
+
+  /* ---------- shopping bag ---------- */
+  .app-bag .shadow { bottom: 9%; width: 62cqmin; height: 6cqmin; }
+  .app-bag .bag { position: absolute; left: 50%; top: 26%; width: 50cqmin; height: 58cqmin; translate: -50% 0; background: linear-gradient(90deg, color-mix(in oklab, var(--base) 75%, #000), var(--base) 18%, color-mix(in oklab, var(--base) 90%, #fff) 60%, var(--base) 85%, color-mix(in oklab, var(--base) 70%, #000)); border-radius: 0.6cqmin 0.6cqmin 1cqmin 1cqmin; display: grid; place-content: center; justify-items: center; gap: 3cqmin; color: var(--light); }
+  .app-bag .bag::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 9%; background: linear-gradient(color-mix(in oklab, var(--base) 60%, #000), transparent); }
+  .app-bag .handle { position: absolute; top: -26%; width: 30%; height: 38%; border: 1.2cqmin solid color-mix(in oklab, var(--ink) 90%, transparent); border-bottom: 0; border-radius: 50% 50% 0 0; }
+  .app-bag .handle.l { left: 16%; } .app-bag .handle.r { right: 16%; }
+  .app-bag .bag svg { width: 16cqmin; }
+  .app-bag .bag .wm { font-size: 7cqmin; }
+  .app-bag .bag .strip { position: absolute; left: 0; right: 0; bottom: 10%; height: 2.4%; background: var(--accent); box-shadow: 0 0 10px color-mix(in oklab, var(--accent) 60%, transparent); }
+  .app-bag .bag.light { background: linear-gradient(90deg, color-mix(in oklab, var(--light) 75%, #000), var(--light) 18%, #fff 60%, var(--light) 85%, color-mix(in oklab, var(--light) 70%, #000)); color: var(--ink); }
+
+  /* ---------- product box (shoebox, gift box, shipping box): a real 3D box, lid on ---------- */
+  .app-box { perspective: 1000px; }
+  .app-box .shadow { bottom: 16%; width: 78cqmin; height: 9cqmin; }
+  .app-box .cube { --w: 58cqmin; --h: 24cqmin; --d: 40cqmin; position: absolute; left: 50%; top: 50%; width: var(--w); height: var(--h); transform-style: preserve-3d; transform: translate(-50%, -38%) rotateX(-26deg) rotateY(-34deg); }
+  .app-box .f { position: absolute; left: 50%; top: 50%; }
+  .app-box .front { width: var(--w); height: var(--h); transform: translate(-50%, -50%) translateZ(calc(var(--d) / 2)); background: linear-gradient(180deg, color-mix(in oklab, var(--base) 88%, #fff) 0 34%, color-mix(in oklab, var(--base) 70%, #000) 34% 36%, var(--base) 36%); }
+  .app-box .front::after { content: ""; position: absolute; left: 0; right: 0; bottom: 20%; height: 9%; background: var(--accent); box-shadow: 0 0 10px color-mix(in oklab, var(--accent) 50%, transparent); }
+  .app-box .side { width: var(--d); height: var(--h); transform: translate(-50%, -50%) rotateY(90deg) translateZ(calc(var(--w) / 2)); background: linear-gradient(180deg, color-mix(in oklab, var(--base) 70%, #000) 0 34%, color-mix(in oklab, var(--base) 45%, #000) 34% 36%, color-mix(in oklab, var(--base) 58%, #000) 36%); }
+  .app-box .side::after { content: ""; position: absolute; left: 0; right: 0; bottom: 20%; height: 9%; background: color-mix(in oklab, var(--accent) 70%, #000); }
+  .app-box .top { width: var(--w); height: var(--d); transform: translate(-50%, -50%) rotateX(90deg) translateZ(calc(var(--h) / 2)); background: linear-gradient(135deg, color-mix(in oklab, var(--base) 80%, #fff 12%), var(--base)); display: flex; align-items: center; justify-content: center; gap: 2cqmin; color: var(--light); }
+  .app-box .top svg { width: 9cqmin; } .app-box .top .wm { font-size: 7cqmin; }
+
+  /* ---------- business cards ---------- */
+  .app-cards { background: radial-gradient(70% 60% at 30% 30%, color-mix(in oklab, var(--light) 18%, transparent), transparent 70%), linear-gradient(140deg, #2a2a2a, #121212); }
+  .app-cards .card { position: absolute; width: min(56cqw, 80cqh); aspect-ratio: 85 / 55; border-radius: 1.2cqmin; box-shadow: 0 24px 40px -14px rgb(0 0 0 / 0.8); container-type: inline-size; }
+  .app-cards .back { left: 12%; top: 16%; rotate: -8deg; background: var(--base); display: grid; place-items: center; color: var(--light); }
+  .app-cards .back svg { width: 24cqw; }
+  .app-cards .front { right: 10%; bottom: 14%; rotate: 5deg; background: var(--light); color: var(--ink); padding: 7cqw; display: flex; flex-direction: column; justify-content: space-between; }
+  .app-cards .front .wm { font-size: 10cqw; }
+  .app-cards .front p { font-family: var(--mono); font-size: 3.4cqw; line-height: 1.7; letter-spacing: 0.12em; text-transform: uppercase; color: color-mix(in oklab, var(--ink) 70%, transparent); }
+  .app-cards .front::after { content: ""; position: absolute; left: 0; bottom: 0; width: 34%; height: 3%; background: var(--accent-deep); }
+
+  /* ---------- letterhead + envelope ---------- */
+  .app-letterhead { background: radial-gradient(70% 60% at 70% 20%, color-mix(in oklab, var(--light) 16%, transparent), transparent 70%), linear-gradient(150deg, #262626, #111); }
+  .app-letterhead .env { position: absolute; left: 8%; bottom: 12%; width: min(56cqw, 64cqh); aspect-ratio: 22 / 11; rotate: -6deg; background: linear-gradient(160deg, color-mix(in oklab, var(--base) 85%, #fff), var(--base)); border-radius: 0.6cqmin; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12), 0 20px 30px -12px rgb(0 0 0 / 0.8); display: grid; place-items: center; color: var(--light); }
+  .app-letterhead .env::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom right, transparent 49.6%, rgb(0 0 0 / 0.25) 50%, transparent 50.4%), linear-gradient(to bottom left, transparent 49.6%, rgb(0 0 0 / 0.25) 50%, transparent 50.4%); background-size: 100% 60%; background-repeat: no-repeat; }
+  .app-letterhead .env svg { width: 14cqmin; }
+  .app-letterhead .sheet { position: absolute; right: 10%; top: 8%; height: 84%; aspect-ratio: 210 / 297; rotate: 4deg; background: var(--light); color: var(--ink); box-shadow: 0 24px 40px -14px rgb(0 0 0 / 0.8); padding: 8% 9%; display: flex; flex-direction: column; gap: 4%; container-type: inline-size; }
+  .app-letterhead .sheet .wm { font-size: 12cqw; }
+  .app-letterhead .sheet .rule { height: 0.8cqw; width: 22%; background: var(--accent-deep); }
+  .app-letterhead .sheet i { display: block; height: 1.4cqw; border-radius: 1px; background: color-mix(in oklab, var(--ink) 18%, transparent); }
+  .app-letterhead .sheet i:nth-of-type(3n) { width: 70%; }
+  .app-letterhead .sheet small { margin-top: auto; font-family: var(--mono); font-size: 3.2cqw; letter-spacing: 0.14em; text-transform: uppercase; color: color-mix(in oklab, var(--ink) 60%, transparent); }
+
+  /* ---------- storefront ---------- */
+  .app-storefront { background: linear-gradient(#141414, #0b0b0b); }
+  .app-storefront .wall { position: absolute; left: 6%; right: 6%; top: 10%; bottom: 14%; background: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.18) 0 1px, transparent 1px 3.4cqh), color-mix(in oklab, var(--base) 85%, #000); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.05); }
+  .app-storefront .fascia { position: absolute; left: 0; right: 0; top: 0; height: 22%; background: var(--ink); display: flex; align-items: center; justify-content: center; gap: 2.4cqmin; color: var(--light); box-shadow: 0 6px 18px rgb(0 0 0 / 0.5); }
+  .app-storefront .fascia .wm { font-size: 9cqmin; text-shadow: 0 0 18px color-mix(in oklab, var(--light) 50%, transparent); }
+  .app-storefront .fascia svg { width: 8cqmin; color: var(--light); filter: drop-shadow(0 0 8px color-mix(in oklab, var(--accent) 80%, transparent)); }
+  .app-storefront .win { position: absolute; top: 32%; bottom: 0; background: radial-gradient(70% 60% at 50% 70%, color-mix(in oklab, var(--accent) 55%, transparent), color-mix(in oklab, var(--accent) 12%, transparent) 70%), #1b1410; box-shadow: inset 0 0 0 1cqmin #0d0d0d; }
+  .app-storefront .win.l { left: 6%; width: 40%; } .app-storefront .win.r { right: 6%; width: 26%; }
+  .app-storefront .door { position: absolute; left: 50%; width: 16%; top: 32%; bottom: 0; background: linear-gradient(#2a2a2a, #161616); box-shadow: inset 0 0 0 1cqmin #0d0d0d; }
+  .app-storefront .door::after { content: ""; position: absolute; right: 16%; top: 52%; width: 8%; height: 10%; border-radius: 2px; background: var(--accent); }
+  .app-storefront .win p { position: absolute; left: 10%; bottom: 12%; font-family: var(--serif); font-style: italic; font-size: 5cqmin; color: var(--light); }
+  .app-storefront .street { position: absolute; left: 0; right: 0; bottom: 0; height: 14%; background: linear-gradient(rgb(255 255 255 / 0.06), transparent 50%), #0d0d0d; }
+
+  /* ---------- poster on a wall ---------- */
+  .app-poster { background: radial-gradient(50% 50% at 50% 35%, rgb(255 255 255 / 0.12), transparent 70%), linear-gradient(#2a2a2a, #161616); }
+  .app-poster .poster { position: absolute; left: 50%; top: 9%; height: 76%; aspect-ratio: 1 / 1.414; translate: -50% 0; background: var(--base); color: var(--light); padding: 9%; display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 30px 50px -16px rgb(0 0 0 / 0.85); container-type: inline-size; overflow: hidden; }
+  .app-poster .poster::before { content: ""; position: absolute; right: -30%; bottom: -20%; width: 90%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in oklab, var(--accent) 80%, transparent), transparent); z-index: -1; }
+  .app-poster .poster svg { width: 26cqw; color: var(--light); }
+  .app-poster .poster h2 { font-size: 11cqw; font-weight: 700; line-height: 0.92; letter-spacing: -0.045em; text-transform: uppercase; }
+  .app-poster .poster h2 em { font-family: var(--serif); font-weight: 400; text-transform: none; color: var(--accent); }
+  .app-poster .poster small { font-family: var(--mono); font-size: 3.6cqw; letter-spacing: 0.2em; text-transform: uppercase; color: color-mix(in oklab, var(--light) 70%, transparent); }
+
+  /* ---------- t-shirt / uniform ---------- */
+  .app-tee .tee { position: absolute; left: 50%; top: 12%; width: 74cqmin; translate: -50% 0; filter: drop-shadow(0 24px 30px rgb(0 0 0 / 0.7)); }
+  .app-tee .tee .cloth { fill: var(--base); }
+  .app-tee .tee .shade { fill: url(#tee-shade); }
+  .app-tee .chest { position: absolute; left: 50%; top: 42%; width: 15cqmin; translate: -50% 0; color: var(--light); }
+
+  /* ---------- sticker / seal on kraft paper ---------- */
+  .app-sticker { background: radial-gradient(1px 1px at 2px 3px, rgb(0 0 0 / 0.12) 99%, transparent) 0 0 / 6px 5px, linear-gradient(150deg, #c9a77c, #a8845a 60%, #b8956a); }
+  .app-sticker .seal { position: absolute; left: 50%; top: 50%; width: 64cqmin; aspect-ratio: 1; translate: -50% -50%; rotate: -8deg; border-radius: 50%; background: var(--base); color: var(--light); box-shadow: 0 10px 18px -6px rgb(0 0 0 / 0.5), inset 0 0 0 1.4cqmin color-mix(in oklab, var(--accent) 80%, transparent); }
+  .app-sticker .seal svg.ring { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .app-sticker .seal svg.ring text { font-family: var(--mono); font-size: 7.4px; letter-spacing: 2.6px; text-transform: uppercase; fill: var(--light); }
+  .app-sticker .seal svg.mk { position: absolute; left: 50%; top: 50%; width: 34%; translate: -50% -50%; }
+
+  /* ---------- product on a stage: the business's own product, drawn per brand ----------
+     Put an SVG (or a generated image) in .stage .product. Keep it simple and
+     bold: a few shapes, the brand colours, the logo where it would really be. */
+  .app-product { background: radial-gradient(60% 45% at 50% 40%, color-mix(in oklab, var(--accent) 22%, transparent), transparent 70%), linear-gradient(#232323, #101010); }
+  .app-product .plinth { position: absolute; left: 50%; bottom: 14%; width: min(92cqw, 80cqh); height: min(18cqw, 15cqh); translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, color-mix(in oklab, var(--light) 18%, #2a2a2a), #1a1a1a 70%, transparent 72%); }
+  .app-product .product { position: absolute; left: 50%; bottom: 20%; width: min(92cqw, 82cqh); translate: -50% 0; filter: drop-shadow(0 20px 22px rgb(0 0 0 / 0.65)); }
+  .app-product .product svg, .app-product .product img { display: block; width: 100%; height: auto; }
+
+  /* ---------- a generated photo (image generator), with the real logo laid on top ---------- */
+  .app-photo img.bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .app-photo .logo-on { position: absolute; color: var(--light); }
+
+  /* =====================================================================
+     MERCH (used by /merch-mockup, and anywhere else): garments are SVG
+     shapes in the brand's colours with the print laid on top in HTML, so
+     the real wordmark and mark are used. .g is the garment's box; the
+     print sits in % of it.
+     ===================================================================== */
+  .app .g { position: absolute; left: 50%; translate: -50% 0; container-type: inline-size; }
+  .app .g > svg:first-child { display: block; width: 100%; height: auto; overflow: visible; }
+
+  /* ---------- hoodie ---------- */
+  .app-hoodie .shadow { bottom: 6%; width: 70cqmin; height: 6cqmin; }
+  .app-hoodie .g { top: 8%; width: 80cqmin; filter: drop-shadow(0 24px 30px rgb(0 0 0 / 0.7)); }
+  .app-hoodie .cloth { fill: var(--base); }
+  .app-hoodie .cord { fill: none; stroke: var(--accent); stroke-width: 1.1; stroke-linecap: round; filter: drop-shadow(0 0 1.5px color-mix(in oklab, var(--accent) 80%, transparent)); }
+  .app-hoodie .print { position: absolute; left: 50%; top: 50%; translate: -50% -50%; color: var(--light); }
+  .app-hoodie .print .wm { font-size: 9cqw; }
+
+  /* ---------- tee, back print ---------- */
+  .app-teeback .g { top: 10%; width: 78cqmin; filter: drop-shadow(0 24px 30px rgb(0 0 0 / 0.7)); }
+  .app-teeback .cloth { fill: var(--base); }
+  .app-teeback .neck { position: absolute; left: 50%; top: 14%; width: 4.4cqw; translate: -50% 0; color: color-mix(in oklab, var(--light) 80%, transparent); }
+  .app-teeback .print { position: absolute; left: 50%; top: 30%; width: 46%; translate: -50% 0; display: grid; justify-items: center; gap: 3cqw; color: var(--light); text-align: center; }
+  .app-teeback .print .wm { font-size: 13cqw; }
+  .app-teeback .print small { font-family: var(--mono); font-size: 2.2cqw; letter-spacing: 0.34em; text-transform: uppercase; color: color-mix(in oklab, var(--light) 80%, transparent); white-space: nowrap; }
+
+  /* ---------- cap (three-quarter view from slightly above, facing left) ---------- */
+  .app-cap .shadow { bottom: 22%; width: 70cqmin; height: 8cqmin; }
+  .app-cap .g { top: 20%; left: 50%; width: 80cqmin; filter: drop-shadow(0 18px 22px rgb(0 0 0 / 0.6)); }
+  .app-cap .cloth, .app-cap .brim { fill: var(--ink); }
+  .app-cap .edge { fill: none; stroke: var(--accent); stroke-width: 0.8; stroke-linecap: round; opacity: 0.9; }
+  .app-cap .btn { fill: var(--accent); }
+  /* centred on the front seam, where a cap's logo is embroidered */
+  .app-cap .emb { position: absolute; left: 51%; top: 33%; width: 17cqw; translate: -50% 0; transform: skewY(3deg); color: var(--light); filter: drop-shadow(0 0.25cqw 0 rgb(0 0 0 / 0.55)); }
+
+  /* ---------- beanie (ribbed knit) ---------- */
+  .app-beanie .shadow { bottom: 15%; width: 64cqmin; height: 6cqmin; }
+  .app-beanie .g { top: 16%; width: 58cqmin; aspect-ratio: 1 / 1.05; filter: drop-shadow(0 22px 26px rgb(0 0 0 / 0.65)); }
+  .app-beanie .crown, .app-beanie .cuff { position: absolute; left: 0; right: 0; background-color: var(--base); }
+  .app-beanie .crown { top: 0; height: 66%; border-radius: 50% 50% 6% 6% / 70% 70% 6% 6%; background-image: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.22) 0 1.2cqw, rgb(255 255 255 / 0.05) 1.2cqw 2.6cqw), linear-gradient(90deg, rgb(0 0 0 / 0.45), transparent 30%, rgb(255 255 255 / 0.08) 45%, transparent 65%, rgb(0 0 0 / 0.5)); }
+  .app-beanie .crown::before { content: ""; position: absolute; left: 50%; top: -4%; width: 10%; aspect-ratio: 1; translate: -50% 0; border-radius: 50%; background: var(--base); box-shadow: inset -2px -2px 4px rgb(0 0 0 / 0.4); }
+  .app-beanie .cuff { left: -3%; right: -3%; top: 60%; height: 36%; border-radius: 4cqw; background-image: repeating-linear-gradient(90deg, rgb(0 0 0 / 0.26) 0 1.4cqw, rgb(255 255 255 / 0.06) 1.4cqw 3cqw), linear-gradient(90deg, rgb(0 0 0 / 0.5), transparent 28%, rgb(255 255 255 / 0.06) 45%, transparent 65%, rgb(0 0 0 / 0.55)); box-shadow: 0 -0.6cqw 1.4cqw rgb(0 0 0 / 0.45); }
+  .app-beanie .label { position: absolute; left: 50%; top: 50%; translate: -50% -50%; display: inline-flex; align-items: center; gap: 2cqw; padding: 2.2cqw 4cqw; border-radius: 0.8cqw; background: var(--light); color: var(--ink); box-shadow: 0 0.6cqw 1.2cqw rgb(0 0 0 / 0.35), inset 0 0 0 0.4cqw color-mix(in oklab, var(--ink) 10%, transparent); }
+  .app-beanie .label svg { width: 7cqw; } .app-beanie .label .wm { font-size: 6.4cqw; }
+  .app-beanie .label .wm .acc { color: var(--accent-deep); }
+
+  /* ---------- canvas tote ---------- */
+  .app-tote .shadow { bottom: 6%; width: 60cqmin; height: 5cqmin; }
+  .app-tote .g { top: 8%; width: 56cqmin; height: 84cqmin; }
+  .app-tote .canvas { position: absolute; left: 0; right: 0; bottom: 0; height: 64%; border-radius: 0.6cqw; background: radial-gradient(1px 1px at 2px 2px, rgb(0 0 0 / 0.1) 99%, transparent) 0 0 / 4px 4px, linear-gradient(90deg, #b9ad97, #e6dcc8 20%, #efe6d4 55%, #d9ceb7 85%, #a99d87); box-shadow: 0 24px 30px -14px rgb(0 0 0 / 0.75); display: grid; place-content: center; justify-items: center; gap: 3cqw; color: var(--ink); }
+  .app-tote .canvas::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 7%; background: linear-gradient(rgb(0 0 0 / 0.16), transparent); }
+  .app-tote .canvas svg { width: 22cqw; } .app-tote .canvas .wm { font-size: 13cqw; }
+  .app-tote .canvas .wm .acc { color: var(--accent-deep); }
+  .app-tote .canvas small { font-family: var(--mono); font-size: 2.6cqw; letter-spacing: 0.3em; text-transform: uppercase; opacity: 0.75; white-space: nowrap; }
+  .app-tote .handle { position: absolute; top: 0; width: 26%; height: 50%; border: 2.6cqw solid #d8ccb4; border-bottom: 0; border-radius: 50% 50% 0 0 / 70% 70% 0 0; box-shadow: inset 0 0.4cqw 0 rgb(255 255 255 / 0.25); }
+  .app-tote .handle.l { left: 18%; } .app-tote .handle.r { right: 18%; }
+
+  /* ---------- hardback notebook + pen ---------- */
+  .app-notebook { background: radial-gradient(60% 50% at 40% 30%, rgb(255 255 255 / 0.1), transparent 70%), linear-gradient(150deg, #2a2a2a, #121212); }
+  .app-notebook .desk { position: absolute; inset: 0; background: repeating-linear-gradient(98deg, rgb(255 255 255 / 0.015) 0 2px, transparent 2px 14px); }
+  .app-notebook .book { position: absolute; left: 50%; top: 50%; width: min(56cqw, 52cqh); aspect-ratio: 148 / 210; translate: -52% -50%; rotate: -8deg; container-type: inline-size; }
+  .app-notebook .pages { position: absolute; inset: 1.5% -2% -1.5% 1.5%; border-radius: 0 2cqw 2cqw 0; background: repeating-linear-gradient(0deg, #e9e4da 0 1px, #f7f3ec 1px 3px); box-shadow: 0 30px 40px -16px rgb(0 0 0 / 0.85); }
+  .app-notebook .cover { position: absolute; inset: 0; border-radius: 1cqw 3cqw 3cqw 1cqw; background: linear-gradient(90deg, rgb(0 0 0 / 0.35) 0 4%, rgb(255 255 255 / 0.06) 4% 5%, transparent 5%), radial-gradient(80% 60% at 30% 20%, rgb(255 255 255 / 0.1), transparent 70%), var(--base); display: grid; place-content: center; justify-items: center; gap: 6cqw; color: color-mix(in oklab, var(--base) 70%, #000); }
+  .app-notebook .cover svg { width: 30cqw; filter: drop-shadow(0 -1px 0 rgb(0 0 0 / 0.5)) drop-shadow(0 1px 0 rgb(255 255 255 / 0.18)); }
+  .app-notebook .cover .wm { font-size: 12cqw; color: var(--light); opacity: 0.9; }
+  .app-notebook .band { position: absolute; right: 12%; top: -1%; bottom: -1%; width: 3cqw; background: linear-gradient(90deg, color-mix(in oklab, var(--accent) 70%, #000), var(--accent) 50%, color-mix(in oklab, var(--accent) 70%, #000)); box-shadow: 0 0 1.2cqw color-mix(in oklab, var(--accent) 60%, transparent); }
+  .app-notebook .pen { position: absolute; right: 9%; top: 18%; width: 3cqmin; height: 62cqmin; rotate: 14deg; border-radius: 2cqmin 2cqmin 0.6cqmin 0.6cqmin; background: linear-gradient(90deg, #0d0d0d, #3a3a3a 40%, #111); box-shadow: 0 20px 20px -8px rgb(0 0 0 / 0.7); }
+  .app-notebook .pen::after { content: ""; position: absolute; left: 50%; top: 8%; width: 30%; height: 26%; translate: -50% 0; border-radius: 1cqmin; background: var(--accent); }
+
+  /* ---------- enamel pin on a backing card ---------- */
+  .app-pin { background: radial-gradient(60% 50% at 50% 30%, rgb(255 255 255 / 0.12), transparent 70%), linear-gradient(160deg, #2a2a2a, #111); }
+  .app-pin .card { position: absolute; left: 50%; top: 50%; width: min(56cqw, 46cqh); aspect-ratio: 0.7; translate: -50% -50%; rotate: 4deg; border-radius: 2cqmin; background: var(--light); color: var(--ink); box-shadow: 0 30px 44px -16px rgb(0 0 0 / 0.85); display: flex; flex-direction: column; align-items: center; padding-top: 22%; container-type: inline-size; }
+  .app-pin .hole { position: absolute; left: 50%; top: 5%; width: 18%; height: 5%; translate: -50% 0; border-radius: 99px; background: #1a1a1a; box-shadow: inset 0 2px 3px rgb(0 0 0 / 0.7); }
+  .app-pin .badge { width: 54cqw; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; color: var(--light); background: radial-gradient(70% 70% at 35% 30%, color-mix(in oklab, var(--base) 75%, #fff 20%), var(--base) 60%, color-mix(in oklab, var(--base) 70%, #000)); box-shadow: 0 0 0 2.4cqw #c9b98f, 0 0 0 3cqw #8a7a52, 0 2.4cqw 3cqw 2cqw rgb(0 0 0 / 0.35), inset 0 0.8cqw 1cqw rgb(255 255 255 / 0.25); }
+  .app-pin .badge svg { width: 56%; filter: drop-shadow(0 0.4cqw 0 rgb(0 0 0 / 0.35)); }
+  .app-pin p { margin-top: 13cqw; font-weight: 700; font-size: 9cqw; letter-spacing: 0.04em; }
+  .app-pin small { margin-top: 3cqw; font-family: var(--mono); font-size: 3.4cqw; letter-spacing: 0.24em; text-transform: uppercase; color: color-mix(in oklab, var(--ink) 65%, transparent); }

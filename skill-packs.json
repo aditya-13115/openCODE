@@ -1,0 +1,1892 @@
+{
+  "packs": {
+    "alirezarezvani/claude-skills": {
+      "commit": "40b19f35dbeb989f87fae219f700cbc7af635a61",
+      "licence": "MIT",
+      "ignore": ".*/assets/",
+      "skip": {
+        "ad-creative": "does the same job as the skill of this name already here",
+        "caveman": "does the same job as the skill of this name already here",
+        "churn-prevention": "does the same job as the skill of this name already here",
+        "cold-email": "does the same job as the skill of this name already here",
+        "content-strategy": "does the same job as the skill of this name already here",
+        "copy-editing": "does the same job as the skill of this name already here",
+        "copywriting": "does the same job as the skill of this name already here",
+        "grill-me": "does the same job as the skill of this name already here",
+        "grill-with-docs": "does the same job as the skill of this name already here",
+        "handoff": "does the same job as the skill of this name already here",
+        "internal-comms": "does the same job as the skill of this name already here",
+        "marketing-ideas": "does the same job as the skill of this name already here",
+        "marketing-psychology": "does the same job as the skill of this name already here",
+        "programmatic-seo": "does the same job as the skill of this name already here",
+        "seo-audit": "does the same job as the skill of this name already here",
+        "site-architecture": "does the same job as the skill of this name already here"
+      },
+      "rename": {
+        "brand-guidelines": "brand-guidelines-builder",
+        "chief-of-staff": "c-level-chief-of-staff",
+        "design-system": "md-design-system",
+        "research": "research-router",
+        "browserstack": "pw-browserstack",
+        "coverage": "pw-coverage",
+        "fix": "pw-fix",
+        "generate": "pw-generate",
+        "migrate": "pw-migrate",
+        "report": "pw-report",
+        "testrail": "pw-testrail",
+        "extract": "si-extract",
+        "promote": "si-promote",
+        "remember": "si-remember",
+        "board": "hub-board",
+        "eval": "hub-eval",
+        "merge": "hub-merge",
+        "spawn": "hub-spawn",
+        "setup": "ar-setup",
+        "brief": "c-level-brief",
+        "decide": "c-level-decide",
+        "execute": "c-level-execute",
+        "freeze": "c-level-freeze",
+        "onboard": "c-level-onboard",
+        "interview": "agent-launch-interview",
+        "wrap-up": "agent-launch-wrap-up"
+      },
+      "commands": {
+        "pw": "engineering-team/playwright-pro",
+        "si": "engineering-team/self-improving-agent",
+        "hub": "engineering/agenthub",
+        "agenthub": "engineering/agenthub",
+        "ar": "engineering/autoresearch-agent",
+        "autoresearch-agent": "engineering/autoresearch-agent",
+        "c-level-agents": "c-level-agents",
+        "compliance-os": "compliance-os",
+        "executive-mentor": "c-level-advisor/executive-mentor"
+      },
+      "shared": [
+        "agent-launcher/(assets|references)(/|$)",
+        "c-level-agents/references/"
+      ],
+      "extra": {
+        "grade-iterate": {
+          "agent-launcher/assets": "shared/assets"
+        },
+        "run-without-you": {
+          "agent-launcher/assets": "shared/assets"
+        },
+        "stage-launch": {
+          "agent-launcher/assets": "shared/assets"
+        },
+        "wrap-up": {
+          "agent-launcher/assets": "shared/assets"
+        },
+        "skillopt-sleep": {
+          "engineering/skillopt-sleep/scripts": "scripts",
+          "engineering/skillopt-sleep/skillopt_sleep": "skillopt_sleep"
+        },
+        "agent-memory": {
+          "engineering/agent-memory/DESIGN.md": "DESIGN.md"
+        }
+      },
+      "replace": [
+        {
+          "in": "agent-launcher/.*\\.py$",
+          "find": "parents\\[3\\] / \"assets\"",
+          "with": "parents[1] / \"shared\" / \"assets\""
+        },
+        {
+          "in": "markdown-html/.*\\.py$",
+          "find": "\"design-system\" / \"scripts\"",
+          "with": "\"md-design-system\" / \"scripts\""
+        },
+        {
+          "in": "markdown-html/.*\\.py$",
+          "find": "markdown-html/skills/design-system/",
+          "with": "<skills folder>/md-design-system/"
+        },
+        {
+          "in": "markdown-html/.*\\.md$",
+          "find": "`design-system`",
+          "with": "`md-design-system`"
+        },
+        {
+          "in": "agent-launcher/.*\\.md$",
+          "find": "`(interview|wrap-up)`",
+          "with": "`agent-launch-\\1`"
+        },
+        {
+          "in": "c-level-(advisor|agents)/.*\\.md$",
+          "find": "`chief-of-staff`",
+          "with": "`c-level-chief-of-staff`"
+        },
+        {
+          "in": "research/.*\\.md$",
+          "find": "`research`",
+          "with": "`research-router`"
+        },
+        {
+          "in": "marketing-skill/.*\\.md$",
+          "find": "\\*\\*brand-guidelines\\*\\*",
+          "with": "**brand-guidelines-builder**"
+        },
+        {
+          "in": "engineering/book-to-skill/.*\\.py$",
+          "find": "\\.\\./\\.\\./\\.\\./LICENSE",
+          "with": "../LICENSE"
+        }
+      ],
+      "from_skills_folder": [
+        "engineering/agent-harness/.*/harnesses/.*\\.json$",
+        "product-team/.*/product_goal_router\\.py$",
+        "project-management/.*/pm_goal_router\\.py$"
+      ],
+      "patches": [
+        {
+          "file": "agent-harness/SKILL.md",
+          "find": "--task T1 --cwd <repo-root>",
+          "with": "--task T1 --cwd <skills folder>  # the folder that holds this skill; the manifests' commands are written from there"
+        }
+      ]
+    },
+    "mchine-ltda/claude-brand-kit": {
+      "commit": "462d5e90e231e68fa9ee38593d784a4ce6522d4a",
+      "licence": "MIT",
+      "patches": [
+        {
+          "file": "brand-kit/scripts/render.mjs",
+          "find": "  process.env.CHROME_PATH,\n",
+          "with": "  process.env.CHROME_PATH,\n  \"C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe\",\n"
+        },
+        {
+          "file": "brand-kit/scripts/capture.mjs",
+          "find": "[process.env.CHROME_PATH, ",
+          "with": "[process.env.CHROME_PATH, \"C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe\", "
+        }
+      ]
+    },
+    "fatihaydost/brand-identity-skill": {
+      "commit": "4639362602153ddeed49b593dd7f286bfa9627c2",
+      "licence": "MIT",
+      "ignore": "translations/",
+      "rename": {
+        "brand-identity": "brand-identity-visual"
+      }
+    },
+    "ArnavPuri/designskills": {
+      "commit": "a2196abf00ec9a2ef149b745fb74025ddd64fc6e",
+      "licence": "MIT",
+      "only": [
+        "image-generation"
+      ]
+    },
+    "ashleahwilson/ai-marketing-bench": {
+      "commit": "242158fae9a5253b8e33d1e7c762e80b722b85a1",
+      "licence": "MIT",
+      "ignore": ".*/evals/",
+      "only": [
+        "reach-out",
+        "handle-reply",
+        "competitor-intel",
+        "icp",
+        "build-list",
+        "map-contacts"
+      ]
+    },
+    "BrianRWagner/ai-marketing-claude-code-skills": {
+      "commit": "4925f84454348cb756d979d30239b0db967d239c",
+      "licence": "MIT"
+    }
+  },
+  "skills": {
+    "a11y-audit": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/a11y-audit/skills/a11y-audit"
+    },
+    "ab-test-setup": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/ab-test-setup"
+    },
+    "access-lifecycle": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "ra-qm-team/skills/access-lifecycle"
+    },
+    "adversarial-reviewer": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/adversarial-reviewer"
+    },
+    "aeo": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/aeo"
+    },
+    "agent-decision-receipts": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "ra-qm-team/skills/agent-decision-receipts"
+    },
+    "agent-designer": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/agent-designer"
+    },
+    "agent-harness": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/agent-harness/skills/agent-harness"
+    },
+    "agent-launch-interview": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "agent-launcher/skills/interview"
+    },
+    "agent-launch-wrap-up": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "agent-launcher/skills/wrap-up"
+    },
+    "agent-launcher-orchestrator": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "agent-launcher/skills/agent-launcher-orchestrator"
+    },
+    "agent-memory": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/agent-memory/skills/agent-memory"
+    },
+    "agent-protocol": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/skills/agent-protocol"
+    },
+    "agent-regression-evals": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/agent-regression-evals"
+    },
+    "agent-run-forensics": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/agent-run-forensics"
+    },
+    "agent-workflow-designer": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/agent-workflow-designer"
+    },
+    "agenthub": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/agenthub/skills/agenthub"
+    },
+    "agile-product-owner": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "product-team/agile-product-owner/skills/agile-product-owner"
+    },
+    "ai-act-readiness": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "compliance-os/skills/ai-act-readiness"
+    },
+    "ai-decision-authority": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/ai-decision-authority"
+    },
+    "ai-discoverability-audit": {
+      "source": "BrianRWagner/ai-marketing-claude-code-skills",
+      "path": "ai-discoverability-audit"
+    },
+    "ai-security": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/ai-security"
+    },
+    "aims-audit": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "compliance-os/skills/aims-audit"
+    },
+    "analytics-tracking": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/analytics-tracking"
+    },
+    "andreessen": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "productivity/andreessen/skills/andreessen"
+    },
+    "api-design-reviewer": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/api-design-reviewer"
+    },
+    "api-test-suite-builder": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/api-test-suite-builder"
+    },
+    "app-store-optimization": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/app-store-optimization"
+    },
+    "apple-hig-expert": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "product-team/apple-hig-expert/skills/apple-hig-expert"
+    },
+    "ar-loop": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/autoresearch-agent/skills/ar-loop"
+    },
+    "ar-resume": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/autoresearch-agent/skills/ar-resume"
+    },
+    "ar-run": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/autoresearch-agent/skills/ar-run"
+    },
+    "ar-setup": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/autoresearch-agent/skills/setup"
+    },
+    "ar-status": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/autoresearch-agent/skills/ar-status"
+    },
+    "arquiteto-de-empresa": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/skills/arquiteto-de-empresa"
+    },
+    "atlassian-admin": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "project-management/skills/atlassian-admin"
+    },
+    "atlassian-templates": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "project-management/skills/atlassian-templates"
+    },
+    "autoresearch-agent": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/autoresearch-agent/skills/autoresearch-agent"
+    },
+    "aws-solution-architect": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/aws-solution-architect"
+    },
+    "azure-cloud-architect": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/azure-cloud-architect"
+    },
+    "behuman": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/behuman/skills/behuman"
+    },
+    "board-deck-builder": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/skills/board-deck-builder"
+    },
+    "board-meeting": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/skills/board-meeting"
+    },
+    "board-prep": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/executive-mentor/skills/board-prep"
+    },
+    "boardroom": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-agents/skills/boardroom"
+    },
+    "book-to-skill": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/book-to-skill/skills/book-to-skill"
+    },
+    "boost-asio-pro": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/boost-asio-pro"
+    },
+    "brand-guidelines-builder": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/brand-guidelines"
+    },
+    "brand-identity": {
+      "source": "mchine-ltda/claude-brand-kit",
+      "path": "skills/brand-identity"
+    },
+    "brand-identity-visual": {
+      "source": "fatihaydost/brand-identity-skill",
+      "path": "skills/brand-identity"
+    },
+    "brand-kit": {
+      "source": "mchine-ltda/claude-brand-kit",
+      "path": "skills/brand-kit"
+    },
+    "brand-positioning-audit": {
+      "source": "BrianRWagner/ai-marketing-claude-code-skills",
+      "path": "brand-positioning-audit"
+    },
+    "brand-voice-extractor": {
+      "source": "BrianRWagner/ai-marketing-claude-code-skills",
+      "path": "brand-voice-extractor"
+    },
+    "browser-automation": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/browser-automation"
+    },
+    "build-list": {
+      "source": "ashleahwilson/ai-marketing-bench",
+      "path": "skills/build-list"
+    },
+    "business-growth-skills": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "business-growth/skills/business-growth-skills"
+    },
+    "business-investment-advisor": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "finance/business-investment-advisor/skills/business-investment-advisor"
+    },
+    "business-name-fit": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/business-name-fit"
+    },
+    "business-operations-skills": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "business-operations/skills/business-operations-skills"
+    },
+    "c-level-agents": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-agents/skills/c-level-agents"
+    },
+    "c-level-brief": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-agents/skills/brief"
+    },
+    "c-level-chief-of-staff": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/skills/chief-of-staff"
+    },
+    "c-level-decide": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-agents/skills/decide"
+    },
+    "c-level-execute": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-agents/skills/execute"
+    },
+    "c-level-freeze": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-agents/skills/freeze"
+    },
+    "c-level-onboard": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-agents/skills/onboard"
+    },
+    "c-level-skills": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/skills/c-level-skills"
+    },
+    "caio-review": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-agents/skills/caio-review"
+    },
+    "campaign-analytics": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/campaign-analytics"
+    },
+    "capa-officer": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "ra-qm-team/skills/capa-officer"
+    },
+    "capacity-planner": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "business-operations/skills/capacity-planner"
+    },
+    "capture": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "productivity/capture/skills/capture"
+    },
+    "case-study-builder": {
+      "source": "BrianRWagner/ai-marketing-claude-code-skills",
+      "path": "case-study-builder"
+    },
+    "cco-review": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-agents/skills/cco-review"
+    },
+    "cdo-review": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-agents/skills/cdo-review"
+    },
+    "ceo-advisor": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/skills/ceo-advisor"
+    },
+    "cfo-advisor": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/skills/cfo-advisor"
+    },
+    "cfo-review": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-agents/skills/cfo-review"
+    },
+    "challenge": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/executive-mentor/skills/challenge"
+    },
+    "change-management": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/skills/change-management"
+    },
+    "changelog-generator": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/changelog-generator"
+    },
+    "channel-economics": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "commercial/skills/channel-economics"
+    },
+    "chaos-engineering": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/chaos-engineering"
+    },
+    "chief-ai-officer-advisor": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/skills/chief-ai-officer-advisor"
+    },
+    "chief-customer-officer-advisor": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/skills/chief-customer-officer-advisor"
+    },
+    "chief-data-officer-advisor": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/skills/chief-data-officer-advisor"
+    },
+    "chro-advisor": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/skills/chro-advisor"
+    },
+    "ci-cd-pipeline-builder": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/ci-cd-pipeline-builder"
+    },
+    "cinematic-shot-prompting": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/cinematic-shot-prompting"
+    },
+    "ciso-advisor": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/skills/ciso-advisor"
+    },
+    "ciso-review": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-agents/skills/ciso-review"
+    },
+    "claude-coach": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/claude-coach/skills/claude-coach"
+    },
+    "clinical-research": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "research-ops/skills/clinical-research"
+    },
+    "cloud-finops": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/cloud-finops"
+    },
+    "cloud-security": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/cloud-security"
+    },
+    "cmmc-readiness": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "ra-qm-team/skills/cmmc-readiness"
+    },
+    "cmo-advisor": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/skills/cmo-advisor"
+    },
+    "cmo-review": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-agents/skills/cmo-review"
+    },
+    "code-reviewer": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/code-reviewer"
+    },
+    "code-to-prd": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "product-team/code-to-prd/skills/code-to-prd"
+    },
+    "code-tour": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/code-tour/skills/code-tour"
+    },
+    "codebase-onboarding": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/codebase-onboarding"
+    },
+    "coding-agent-rollout": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/coding-agent-rollout"
+    },
+    "cold-outreach-sequence": {
+      "source": "BrianRWagner/ai-marketing-claude-code-skills",
+      "path": "cold-outreach-sequence"
+    },
+    "collab-proof": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/collab-proof/skills/collab-proof"
+    },
+    "commercial-forecaster": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "commercial/skills/commercial-forecaster"
+    },
+    "commercial-policy": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "commercial/skills/commercial-policy"
+    },
+    "commercial-skills": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "commercial/skills/commercial-skills"
+    },
+    "commit-craft": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/commit-craft"
+    },
+    "company-os": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/skills/company-os"
+    },
+    "competitive-intel": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/skills/competitive-intel"
+    },
+    "competitive-teardown": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "product-team/skills/competitive-teardown"
+    },
+    "competitor-alternatives": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/competitor-alternatives"
+    },
+    "competitor-intel": {
+      "source": "ashleahwilson/ai-marketing-bench",
+      "path": "skills/competitor-intel"
+    },
+    "competitor-intel-brief": {
+      "source": "BrianRWagner/ai-marketing-claude-code-skills",
+      "path": "competitor-intel-brief"
+    },
+    "compliance-os": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "compliance-os/skills/compliance-os"
+    },
+    "compliance-readiness": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "compliance-os/skills/compliance-readiness"
+    },
+    "confluence-expert": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "project-management/skills/confluence-expert"
+    },
+    "content-creator": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/content-creator"
+    },
+    "content-humanizer": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/content-humanizer"
+    },
+    "content-idea-generator": {
+      "source": "BrianRWagner/ai-marketing-claude-code-skills",
+      "path": "content-idea-generator"
+    },
+    "content-production": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/content-production"
+    },
+    "context-engine": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/skills/context-engine"
+    },
+    "contract-and-proposal-writer": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "business-growth/skills/contract-and-proposal-writer"
+    },
+    "coo-advisor": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/skills/coo-advisor"
+    },
+    "cpo-advisor": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/skills/cpo-advisor"
+    },
+    "cpo-review": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-agents/skills/cpo-review"
+    },
+    "cra-readiness": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "ra-qm-team/skills/cra-readiness"
+    },
+    "cro-advisor": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/skills/cro-advisor"
+    },
+    "cro-review": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-agents/skills/cro-review"
+    },
+    "cross-eval": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-agents/skills/cross-eval"
+    },
+    "cs-onboard": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/skills/cs-onboard"
+    },
+    "cto-advisor": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/skills/cto-advisor"
+    },
+    "cto-review": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-agents/skills/cto-review"
+    },
+    "culture-architect": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/skills/culture-architect"
+    },
+    "customer-success-manager": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "business-growth/skills/customer-success-manager"
+    },
+    "daily-briefing-builder": {
+      "source": "BrianRWagner/ai-marketing-claude-code-skills",
+      "path": "daily-briefing-builder"
+    },
+    "data-quality-auditor": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/data-quality-auditor/skills/data-quality-auditor"
+    },
+    "database-designer": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/database-designer"
+    },
+    "database-schema-designer": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/database-schema-designer"
+    },
+    "deal-desk": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "commercial/skills/deal-desk"
+    },
+    "decision-logger": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/skills/decision-logger"
+    },
+    "deep-learning-book": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/deep-learning-book/skills/deep-learning-book"
+    },
+    "deep-work": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "productivity/deep-work/skills/deep-work"
+    },
+    "deepread": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "research/deepread"
+    },
+    "demo-video": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/demo-video/skills/demo-video"
+    },
+    "dependency-auditor": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/dependency-auditor"
+    },
+    "design-qa": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "product-team/skills/design-qa"
+    },
+    "docker-development": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/docker-development/skills/docker-development"
+    },
+    "dora-readiness": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "ra-qm-team/skills/dora-readiness"
+    },
+    "dossier": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "research/dossier/skills/dossier"
+    },
+    "email-sequence": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/email-sequence"
+    },
+    "email-template-builder": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/email-template-builder"
+    },
+    "embedded-iot-mentor": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/embedded-iot-mentor"
+    },
+    "engineering-advanced-skills": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/engineering-advanced-skills"
+    },
+    "engineering-skills": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/engineering-skills"
+    },
+    "env-secrets-manager": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/env-secrets-manager"
+    },
+    "epic-design": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/epic-design"
+    },
+    "eu-ai-act-specialist": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "ra-qm-team/skills/eu-ai-act-specialist"
+    },
+    "executive-mentor": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/executive-mentor/skills/executive-mentor"
+    },
+    "experiment-designer": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "product-team/skills/experiment-designer"
+    },
+    "fable-goal": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "productivity/fable-goal/skills/fable-goal"
+    },
+    "fda-consultant-specialist": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "ra-qm-team/skills/fda-consultant-specialist"
+    },
+    "fda-qsr-audit-prep": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "compliance-os/skills/fda-qsr-audit-prep"
+    },
+    "feature-flags-architect": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/feature-flags-architect"
+    },
+    "figure-view": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/figure-view"
+    },
+    "finance-skills": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "finance/skills/finance-skills"
+    },
+    "financial-analyst": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "finance/skills/financial-analyst"
+    },
+    "focused-fix": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/focused-fix"
+    },
+    "form-cro": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/form-cro"
+    },
+    "founder-coach": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/skills/founder-coach"
+    },
+    "founder-intelligence": {
+      "source": "BrianRWagner/ai-marketing-claude-code-skills",
+      "path": "founder-intelligence"
+    },
+    "founder-mode": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-agents/skills/founder-mode"
+    },
+    "free-tool-strategy": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/free-tool-strategy"
+    },
+    "full-page-screenshot": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/full-page-screenshot"
+    },
+    "game-universe-studio": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/game-universe-studio"
+    },
+    "gc-review": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-agents/skills/gc-review"
+    },
+    "gcp-cloud-architect": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/gcp-cloud-architect"
+    },
+    "gdpr-audit-prep": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "compliance-os/skills/gdpr-audit-prep"
+    },
+    "gdpr-dsgvo-expert": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "ra-qm-team/skills/gdpr-dsgvo-expert"
+    },
+    "general-counsel-advisor": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/skills/general-counsel-advisor"
+    },
+    "git-worktree-manager": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/git-worktree-manager"
+    },
+    "google-workspace-cli": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/google-workspace-cli/skills/google-workspace-cli"
+    },
+    "grade-iterate": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "agent-launcher/skills/grade-iterate"
+    },
+    "grants": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "research/grants/skills/grants"
+    },
+    "handle-reply": {
+      "source": "ashleahwilson/ai-marketing-bench",
+      "path": "skills/handle-reply"
+    },
+    "hard-call": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/executive-mentor/skills/hard-call"
+    },
+    "helm-chart-builder": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/helm-chart-builder/skills/helm-chart-builder"
+    },
+    "hivemind": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/hivemind"
+    },
+    "homepage-audit": {
+      "source": "BrianRWagner/ai-marketing-claude-code-skills",
+      "path": "homepage-audit"
+    },
+    "hub-board": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/agenthub/skills/board"
+    },
+    "hub-eval": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/agenthub/skills/eval"
+    },
+    "hub-init": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/agenthub/skills/hub-init"
+    },
+    "hub-merge": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/agenthub/skills/merge"
+    },
+    "hub-run": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/agenthub/skills/hub-run"
+    },
+    "hub-spawn": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/agenthub/skills/spawn"
+    },
+    "hub-status": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/agenthub/skills/hub-status"
+    },
+    "human-gate": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/human-gate/skills/human-gate"
+    },
+    "i18n-localization": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/i18n-localization"
+    },
+    "icp": {
+      "source": "ashleahwilson/ai-marketing-bench",
+      "path": "skills/icp"
+    },
+    "image-generation": {
+      "source": "ArnavPuri/designskills",
+      "path": "skills/image-generation"
+    },
+    "inbox-setup": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "productivity/email/skills/inbox-setup"
+    },
+    "inbox-triage": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "productivity/email/skills/inbox-triage"
+    },
+    "incident-commander": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/incident-commander"
+    },
+    "incident-response": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/incident-response"
+    },
+    "information-security-manager-iso27001": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "ra-qm-team/skills/information-security-manager-iso27001"
+    },
+    "internal-narrative": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/skills/internal-narrative"
+    },
+    "interview-mapper": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "research-ops/skills/interview-mapper"
+    },
+    "interview-system-designer": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/interview-system-designer"
+    },
+    "intl-expansion": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/skills/intl-expansion"
+    },
+    "isms-audit-expert": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "ra-qm-team/skills/isms-audit-expert"
+    },
+    "iso13485-audit-prep": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "compliance-os/skills/iso13485-audit-prep"
+    },
+    "iso27001-audit-prep": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "compliance-os/skills/iso27001-audit-prep"
+    },
+    "iso42001-specialist": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "ra-qm-team/skills/iso42001-specialist"
+    },
+    "jira-expert": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "project-management/skills/jira-expert"
+    },
+    "karpathy-coder": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/karpathy-coder/skills/karpathy-coder"
+    },
+    "knowledge-ops": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "business-operations/skills/knowledge-ops"
+    },
+    "kubernetes-operator": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/kubernetes-operator"
+    },
+    "landing": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing/landing/skills/landing"
+    },
+    "landing-page-generator": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "product-team/skills/landing-page-generator"
+    },
+    "launch-strategy": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/launch-strategy"
+    },
+    "linkedin-analytics": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing/linkedin/skills/linkedin-analytics"
+    },
+    "linkedin-authority-builder": {
+      "source": "BrianRWagner/ai-marketing-claude-code-skills",
+      "path": "linkedin-authority-builder"
+    },
+    "linkedin-content": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing/linkedin/skills/linkedin-content"
+    },
+    "linkedin-engagement": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing/linkedin/skills/linkedin-engagement"
+    },
+    "linkedin-profile": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing/linkedin/skills/linkedin-profile"
+    },
+    "linkedin-profile-optimizer": {
+      "source": "BrianRWagner/ai-marketing-claude-code-skills",
+      "path": "linkedin-profile-optimizer"
+    },
+    "linkedin-skills": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing/linkedin/skills/linkedin-skills"
+    },
+    "linkedin-strategy": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing/linkedin/skills/linkedin-strategy"
+    },
+    "litreview": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "research/litreview/skills/litreview"
+    },
+    "llm-cost-optimizer": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/llm-cost-optimizer/skills/llm-cost-optimizer"
+    },
+    "llm-wiki": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/llm-wiki/skills/llm-wiki"
+    },
+    "local-seo-manager": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/local-seo-manager"
+    },
+    "logo": {
+      "source": "mchine-ltda/claude-brand-kit",
+      "path": "skills/logo"
+    },
+    "loop-library": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "loop-library"
+    },
+    "ma-playbook": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/skills/ma-playbook"
+    },
+    "map-contacts": {
+      "source": "ashleahwilson/ai-marketing-bench",
+      "path": "skills/map-contacts"
+    },
+    "markdown-html-orchestrator": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "markdown-html/skills/markdown-html-orchestrator"
+    },
+    "market-research": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "research-ops/skills/market-research"
+    },
+    "marketing-context": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/marketing-context"
+    },
+    "marketing-demand-acquisition": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/marketing-demand-acquisition"
+    },
+    "marketing-ops": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/marketing-ops"
+    },
+    "marketing-principles": {
+      "source": "BrianRWagner/ai-marketing-claude-code-skills",
+      "path": "marketing-principles"
+    },
+    "marketing-skills": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/marketing-skills"
+    },
+    "marketing-strategy-pmm": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/marketing-strategy-pmm"
+    },
+    "mcp-oauth-triage": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/mcp-oauth-triage"
+    },
+    "mcp-server-builder": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/mcp-server-builder"
+    },
+    "md-design-system": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "markdown-html/skills/design-system"
+    },
+    "md-document": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "markdown-html/skills/md-document"
+    },
+    "md-review": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "markdown-html/skills/md-review"
+    },
+    "md-slides": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "markdown-html/skills/md-slides"
+    },
+    "mdr-745-specialist": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "ra-qm-team/skills/mdr-745-specialist"
+    },
+    "medical-device-software": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "ra-qm-team/skills/medical-device-software"
+    },
+    "meeting-analyzer": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "project-management/skills/meeting-analyzer"
+    },
+    "meeting-prep": {
+      "source": "BrianRWagner/ai-marketing-claude-code-skills",
+      "path": "meeting-prep"
+    },
+    "meetings": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "productivity/meetings/skills/meetings"
+    },
+    "memory-engineering": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/memory-engineering/skills/memory-engineering"
+    },
+    "memory-review": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/self-improving-agent/skills/memory-review"
+    },
+    "memory-status": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/self-improving-agent/skills/memory-status"
+    },
+    "merch-mockup": {
+      "source": "mchine-ltda/claude-brand-kit",
+      "path": "skills/merch-mockup"
+    },
+    "meta-research": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "research/meta-research/skills/meta-research"
+    },
+    "migration-architect": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/migration-architect"
+    },
+    "minimalist": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/minimalist"
+    },
+    "mobile-release": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/mobile-release"
+    },
+    "monetize": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "productivity/monetize"
+    },
+    "monorepo-navigator": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/monorepo-navigator"
+    },
+    "month-end-close": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "finance/skills/month-end-close"
+    },
+    "moodboard": {
+      "source": "mchine-ltda/claude-brand-kit",
+      "path": "skills/moodboard"
+    },
+    "ms365-tenant-manager": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/ms365-tenant-manager"
+    },
+    "named-persona-adversarial-review": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/named-persona-adversarial-review"
+    },
+    "nis2-readiness": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "ra-qm-team/skills/nis2-readiness"
+    },
+    "notebooklm": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "research/notebooklm/skills/notebooklm"
+    },
+    "observability-designer": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/observability-designer"
+    },
+    "office-hours": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-agents/skills/office-hours"
+    },
+    "onboarding-cro": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/onboarding-cro"
+    },
+    "org-health-diagnostic": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/skills/org-health-diagnostic"
+    },
+    "page-cro": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/page-cro"
+    },
+    "paid-ads": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/paid-ads"
+    },
+    "partnerships-architect": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "commercial/skills/partnerships-architect"
+    },
+    "passive-deal-screener": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "finance/skills/passive-deal-screener"
+    },
+    "patent": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "research/patent/skills/patent"
+    },
+    "paywall-upgrade-cro": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/paywall-upgrade-cro"
+    },
+    "performance-profiler": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/performance-profiler"
+    },
+    "pm-skills": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "project-management/skills/pm-skills"
+    },
+    "popup-cro": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/popup-cro"
+    },
+    "positioning-basics": {
+      "source": "BrianRWagner/ai-marketing-claude-code-skills",
+      "path": "positioning-basics"
+    },
+    "post-mortem": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-agents/skills/post-mortem"
+    },
+    "postmortem": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/executive-mentor/skills/postmortem"
+    },
+    "pr-review-expert": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/pr-review-expert"
+    },
+    "pricing-strategist": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "commercial/skills/pricing-strategist"
+    },
+    "pricing-strategy": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/pricing-strategy"
+    },
+    "process-mapper": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "business-operations/skills/process-mapper"
+    },
+    "procurement-optimizer": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "business-operations/skills/procurement-optimizer"
+    },
+    "product-analytics": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "product-team/skills/product-analytics"
+    },
+    "product-discovery": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "product-team/skills/product-discovery"
+    },
+    "product-manager-toolkit": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "product-team/skills/product-manager-toolkit"
+    },
+    "product-research": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "research-ops/skills/product-research"
+    },
+    "product-skills": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "product-team/skills/product-skills"
+    },
+    "product-strategist": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "product-team/skills/product-strategist"
+    },
+    "prompt-engineer-toolkit": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/prompt-engineer-toolkit"
+    },
+    "prompt-governance": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/prompt-governance/skills/prompt-governance"
+    },
+    "pulse": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "research/pulse/skills/pulse"
+    },
+    "pw": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/playwright-pro/skills/pw"
+    },
+    "pw-browserstack": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/playwright-pro/skills/browserstack"
+    },
+    "pw-coverage": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/playwright-pro/skills/coverage"
+    },
+    "pw-fix": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/playwright-pro/skills/fix"
+    },
+    "pw-generate": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/playwright-pro/skills/generate"
+    },
+    "pw-init": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/playwright-pro/skills/pw-init"
+    },
+    "pw-migrate": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/playwright-pro/skills/migrate"
+    },
+    "pw-report": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/playwright-pro/skills/report"
+    },
+    "pw-review": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/playwright-pro/skills/pw-review"
+    },
+    "pw-testrail": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/playwright-pro/skills/testrail"
+    },
+    "qms-audit-expert": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "ra-qm-team/skills/qms-audit-expert"
+    },
+    "quality-documentation-manager": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "ra-qm-team/skills/quality-documentation-manager"
+    },
+    "quality-manager-qmr": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "ra-qm-team/skills/quality-manager-qmr"
+    },
+    "quality-manager-qms-iso13485": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "ra-qm-team/skills/quality-manager-qms-iso13485"
+    },
+    "ra-qm-skills": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "ra-qm-team/skills/ra-qm-skills"
+    },
+    "rag-architect": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/rag-architect"
+    },
+    "reach-out": {
+      "source": "ashleahwilson/ai-marketing-bench",
+      "path": "skills/reach-out"
+    },
+    "readme-polish": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/readme-polish"
+    },
+    "red-green-proof": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/red-green-proof"
+    },
+    "red-team": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/red-team"
+    },
+    "referral-program": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/referral-program"
+    },
+    "reflect": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "productivity/reflect/skills/reflect"
+    },
+    "regulatory-affairs-head": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "ra-qm-team/skills/regulatory-affairs-head"
+    },
+    "research-finance": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "research-ops/skills/research-finance"
+    },
+    "research-ops-skills": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "research-ops/skills/research-ops-skills"
+    },
+    "research-router": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "research/research/skills/research"
+    },
+    "research-summarizer": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "product-team/research-summarizer/skills/research-summarizer"
+    },
+    "revenue-operations": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "business-growth/skills/revenue-operations"
+    },
+    "rfp-responder": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "commercial/skills/rfp-responder"
+    },
+    "risk-management-specialist": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "ra-qm-team/skills/risk-management-specialist"
+    },
+    "roadmap-communicator": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "product-team/skills/roadmap-communicator"
+    },
+    "roast": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "productivity/roast/skills/roast"
+    },
+    "run-without-you": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "agent-launcher/skills/run-without-you"
+    },
+    "runbook-generator": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/runbook-generator"
+    },
+    "saas-metrics-coach": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "finance/skills/saas-metrics-coach"
+    },
+    "saas-scaffolder": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "product-team/skills/saas-scaffolder"
+    },
+    "sales-engineer": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "business-growth/skills/sales-engineer"
+    },
+    "scenario-war-room": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/skills/scenario-war-room"
+    },
+    "schema-markup": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/schema-markup"
+    },
+    "scrum-master": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "project-management/skills/scrum-master"
+    },
+    "secrets-vault-manager": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/secrets-vault-manager"
+    },
+    "security-guidance": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/security-guidance/skills/security-guidance"
+    },
+    "security-pen-testing": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/security-pen-testing"
+    },
+    "self-eval": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/self-eval"
+    },
+    "self-improving-agent": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/self-improving-agent/skills/self-improving-agent"
+    },
+    "senior-architect": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/senior-architect"
+    },
+    "senior-backend": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/senior-backend"
+    },
+    "senior-computer-vision": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/senior-computer-vision"
+    },
+    "senior-data-engineer": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/senior-data-engineer"
+    },
+    "senior-data-scientist": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/senior-data-scientist"
+    },
+    "senior-devops": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/senior-devops"
+    },
+    "senior-frontend": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/senior-frontend"
+    },
+    "senior-fullstack": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/senior-fullstack"
+    },
+    "senior-ml-engineer": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/senior-ml-engineer"
+    },
+    "senior-pm": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "project-management/skills/senior-pm"
+    },
+    "senior-prompt-engineer": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/senior-prompt-engineer"
+    },
+    "senior-qa": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/senior-qa"
+    },
+    "senior-secops": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/senior-secops"
+    },
+    "senior-security": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/senior-security"
+    },
+    "session-handoff": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "productivity/handoff/skills/session-handoff"
+    },
+    "ship-gate": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/ship-gate"
+    },
+    "si-extract": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/self-improving-agent/skills/extract"
+    },
+    "si-promote": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/self-improving-agent/skills/promote"
+    },
+    "si-remember": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/self-improving-agent/skills/remember"
+    },
+    "signup-flow-cro": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/signup-flow-cro"
+    },
+    "skill-retro": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skill-retro/skills/skill-retro"
+    },
+    "skill-security-auditor": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/skill-security-auditor"
+    },
+    "skill-tester": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/skill-tester"
+    },
+    "skillopt-sleep": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skillopt-sleep/skills/skillopt-sleep"
+    },
+    "slo-architect": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/slo-architect"
+    },
+    "snowflake-development": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/snowflake-development/skills/snowflake-development"
+    },
+    "soc2-audit-prep": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "compliance-os/skills/soc2-audit-prep"
+    },
+    "soc2-compliance": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "ra-qm-team/skills/soc2-compliance"
+    },
+    "social-card-gen": {
+      "source": "BrianRWagner/ai-marketing-claude-code-skills",
+      "path": "social-card-gen"
+    },
+    "social-content": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/social-content"
+    },
+    "social-media-analyzer": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/social-media-analyzer"
+    },
+    "social-media-manager": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/social-media-manager"
+    },
+    "source-audit": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/source-audit"
+    },
+    "spec-driven-workflow": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/spec-driven-workflow"
+    },
+    "spec-to-repo": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "product-team/skills/spec-to-repo"
+    },
+    "spinning-up-deep-rl": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/spinning-up-deep-rl/skills/spinning-up-deep-rl"
+    },
+    "sql-database-assistant": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/sql-database-assistant"
+    },
+    "stage-launch": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "agent-launcher/skills/stage-launch"
+    },
+    "statistical-analyst": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/statistical-analyst/skills/statistical-analyst"
+    },
+    "stock-analysis": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "finance/skills/stock-analysis"
+    },
+    "strategic-alignment": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/skills/strategic-alignment"
+    },
+    "stress-test": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/executive-mentor/skills/stress-test"
+    },
+    "strict-api": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/strict-api"
+    },
+    "stripe-integration-expert": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/stripe-integration-expert"
+    },
+    "support-ops": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "business-growth/skills/support-ops"
+    },
+    "swedish-mentor": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "productivity/swedish-mentor"
+    },
+    "syllabus": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "research/syllabus/skills/syllabus"
+    },
+    "tc-tracker": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/tc-tracker"
+    },
+    "tdd-guide": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/tdd-guide"
+    },
+    "team-communications": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "project-management/skills/team-communications"
+    },
+    "tech-debt-tracker": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/skills/tech-debt-tracker"
+    },
+    "tech-stack-evaluator": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/tech-stack-evaluator"
+    },
+    "terraform-patterns": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/terraform-patterns/skills/terraform-patterns"
+    },
+    "testimonial-collector": {
+      "source": "BrianRWagner/ai-marketing-claude-code-skills",
+      "path": "testimonial-collector"
+    },
+    "threat-detection": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering-team/skills/threat-detection"
+    },
+    "tweet-draft-reviewer": {
+      "source": "BrianRWagner/ai-marketing-claude-code-skills",
+      "path": "tweet-draft-reviewer"
+    },
+    "ui-design-system": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "product-team/skills/ui-design-system"
+    },
+    "universal-scraping-architect": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/universal-scraping-architect/skills/universal-scraping-architect"
+    },
+    "ux-researcher-designer": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "product-team/skills/ux-researcher-designer"
+    },
+    "vault-cleanup-auditor": {
+      "source": "BrianRWagner/ai-marketing-claude-code-skills",
+      "path": "vault-cleanup-auditor"
+    },
+    "vendor-management": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "business-operations/skills/vendor-management"
+    },
+    "video-animatic": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "video/skills/video-animatic"
+    },
+    "video-beat-board": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "video/skills/video-beat-board"
+    },
+    "video-conform": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "video/skills/video-conform"
+    },
+    "video-content-strategist": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/video-content-strategist/skills/video-content-strategist"
+    },
+    "video-director": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "video/skills/video-director"
+    },
+    "voice-extractor": {
+      "source": "BrianRWagner/ai-marketing-claude-code-skills",
+      "path": "voice-extractor"
+    },
+    "vpe-advisor": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-advisor/skills/vpe-advisor"
+    },
+    "vpe-review": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "c-level-agents/skills/vpe-review"
+    },
+    "webinar-marketing": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/webinar-marketing"
+    },
+    "weekly-review": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "productivity/weekly-review/skills/weekly-review"
+    },
+    "workflow-builder": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/workflow-builder/skills/workflow-builder"
+    },
+    "write-a-skill": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/write-a-skill/skills/write-a-skill"
+    },
+    "x-twitter-growth": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/x-twitter-growth"
+    },
+    "youtube-full": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "marketing-skill/skills/youtube-full"
+    },
+    "zero-hallucination-coder": {
+      "source": "alirezarezvani/claude-skills",
+      "path": "engineering/zero-hallucination-coder/skills/zero-hallucination-coder"
+    }
+  }
+}

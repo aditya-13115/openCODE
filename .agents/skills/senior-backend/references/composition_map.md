@@ -1,0 +1,58 @@
+# Backend Engineer — Composition Map
+
+**Principle (Karpathy #2, Simplicity First):** do not reimplement scope that the POWERFUL-tier specialists already own. This skill is the *backend orchestrator*; the specialists are the *implementers*.
+
+This map is the routing table for the `cs-backend-engineer` agent and the `/cs-backend-review` command.
+
+## Composition routing table
+
+| User concern | Fork into | When to fork | Path |
+|---|---|---|---|
+| API contract / REST / GraphQL design / breaking-change risk | **api-design-reviewer** | After Q1–Q3 reveal API shape | `<this skill>/../api-design-reviewer/` |
+| Schema design / ERD / normalization / indexing | **database-designer** + **database-schema-designer** | After Q1 (read/write ratio) is known | `<this skill>/../database-designer/`, `<this skill>/../database-schema-designer/` |
+| Zero-downtime schema migrations | **migration-architect** | Before any production schema change | `<this skill>/../migration-architect/` |
+| SLO + SLI + error-budget design | **slo-architect** | After Q7 (SLO) is set | `<this skill>/../slo-architect/` |
+| Observability / golden signals / alert design | **observability-designer** | Concurrent with SLO design | `<this skill>/../observability-designer/` |
+| MCP server build (tools-from-OpenAPI) | **mcp-server-builder** | When backend exposes tools to LLM agents | `<this skill>/../mcp-server-builder/` |
+| CI/CD pipeline for backend service | **ci-cd-pipeline-builder** | After Q2 (tenancy) and Q5 (pattern) are set | `<this skill>/../ci-cd-pipeline-builder/` |
+| Dependency vulnerability + license risk | **dependency-auditor** | Before every release | `<this skill>/../dependency-auditor/` |
+| API test suite + contract tests | **api-test-suite-builder** | After API contract is stable | `<this skill>/../api-test-suite-builder/` |
+| Security hardening / threat model / authZ | **senior-security** + **adversarial-reviewer** | Before public launch; before handling PII/PHI/PCI | `<this skill>/../senior-security/`, `<this skill>/../adversarial-reviewer/` |
+| Cloud architecture (AWS / Azure / GCP) | **aws-solution-architect** / **azure-cloud-architect** / **gcp-cloud-architect** | When infrastructure choice is the bottleneck | `<this skill>/../aws-solution-architect/` (and siblings) |
+| Feature-flag investment + cleanup | **feature-flags-architect** | After Q5 (pattern) is set; before per-PR cadence | `<this skill>/../feature-flags-architect/` |
+| Chaos engineering / failure-injection experiments | **chaos-engineering** | After SLO is in place + stable | `<this skill>/../chaos-engineering/` |
+| Pre-commit Karpathy review | **cs-karpathy-reviewer** | Before EVERY commit | `<this skill>/../karpathy-coder/` |
+| Pre-flight architecture grill | **cs-grill-master** | Before locking pattern or DB choice | `<this skill>/../grill-me/` |
+| RA/QM compliance evidence (HIPAA, ISO 27001, SOC2) | **ra-qm-team** | After Q4 reveals regulated data | `https://github.com/alirezarezvani/claude-skills/tree/40b19f35dbeb989f87fae219f700cbc7af635a61/ra-qm-team` |
+
+## Composition rules
+
+1. **Fork via `context: fork`** — the agent forks its own context, runs the sub-skill, returns a ≤ 200-word digest.
+2. **One sub-skill at a time.** Matt Pocock's depth-first rule. Finish the DB branch before opening the API branch.
+3. **Honor sub-skill outputs as inputs.** If `database-designer` recommends a schema, the next call to `api-design-reviewer` uses it.
+4. **Never reimplement specialist scope.** If the user asks "what's my index strategy?" do not answer with handcrafted advice — fork into `database-designer`.
+5. **SLO before scale.** If Q7 (SLO) is not set, don't burn cycles on caching / sharding / queue topology. Fork into `slo-architect` first.
+
+## Anti-patterns
+
+- ❌ Recommending Kafka before naming a second team that needs it (premature event-driven).
+- ❌ Recommending microservices before Q5 (team-size justification) passes.
+- ❌ Designing API contracts without forking into `api-design-reviewer` (consistency, breaking-change risk).
+- ❌ Skipping `cs-karpathy-reviewer` before commit — every commit must pass the diff-noise gate.
+- ❌ Auto-approving a production schema migration — every migration names the on-call + DBA approver.
+
+## When to escalate out of backend
+
+- **Frontend integration questions** → escalate to `cs-frontend-engineer`.
+- **Org-design / capacity / hiring** → escalate to `cs-vpe-advisor` (engineering) or `cs-bizops-orchestrator` (cross-functional ops).
+- **Strategic build-vs-buy at company level** → escalate to `cs-cto-advisor`.
+- **AI/ML pipeline + model serving** → escalate to `senior-ml-engineer`.
+- **Data warehouse / dbt / lakehouse** → escalate to `senior-data-engineer`.
+- **Pure security threat model** → escalate to `cs-ciso-advisor` (strategic) or `senior-security` (tactical).
+
+## References
+
+- Karpathy 4 principles → `<this skill>/../karpathy-coder/references/karpathy-principles.md`
+- Matt Pocock grill discipline → `https://github.com/alirezarezvani/claude-skills/blob/40b19f35dbeb989f87fae219f700cbc7af635a61/engineering/grill-me/skills/grill-me/references/forcing_question_patterns.md`
+- Path-B 11-file contract → `https://github.com/alirezarezvani/claude-skills/blob/40b19f35dbeb989f87fae219f700cbc7af635a61/business-operations/CLAUDE.md`
+- SLO canon → `<this skill>/../slo-architect/references/slo_principles.md`

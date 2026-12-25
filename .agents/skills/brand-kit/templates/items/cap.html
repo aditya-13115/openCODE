@@ -1,0 +1,42 @@
+<!-- a six-panel cap in the ink colour, three-quarter view from slightly above: the brim hangs from the crown's front edge (one shared seam), the mark embroidered across the front panels, an accent button and brim trim -->
+<div class="app app-cap studio">
+  <div class="shadow"></div>
+  <div class="g">
+    <svg viewBox="0 0 106 84" aria-hidden="true">
+      <defs>
+        <radialGradient id="cp-crown" cx=".4" cy=".28" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".2" /><stop offset=".5" stop-color="#fff" stop-opacity=".02" /><stop offset="1" stop-color="#000" stop-opacity=".55" /></radialGradient>
+        <linearGradient id="cp-brim" x1="0" y1="0" x2=".2" y2="1"><stop offset="0" stop-color="#000" stop-opacity=".1" /><stop offset=".45" stop-color="#fff" stop-opacity=".12" /><stop offset="1" stop-color="#fff" stop-opacity=".02" /></linearGradient>
+        <clipPath id="cp-brimclip"><path d="M26 52 C44 62 76 63 93 55 C91.5 64 71 74.5 46 74.5 C26 74.5 12 69 11 62.6 C11 58 18 54 26 52 Z" /></clipPath>
+        <filter id="cp-blur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="1.8" /></filter>
+      </defs>
+      <!-- brim thickness under its front edge -->
+      <path d="M93 55 C91.5 64 71 74.5 46 74.5 C26 74.5 12 69 11 62.6 L11 65 C12.4 71.6 26 77 46 77 C72 77 92.2 66.2 93.4 56.6 Z" fill="#000" opacity=".6" />
+      <!-- crown -->
+      <path class="cloth" d="M26 52 C24 28 42 12 63 11 C85 10 101 25 100 47 Q99 52 93 55 C76 63 44 62 26 52 Z" />
+      <path fill="url(#cp-crown)" d="M26 52 C24 28 42 12 63 11 C85 10 101 25 100 47 Q99 52 93 55 C76 63 44 62 26 52 Z" />
+      <!-- panel seams from the button -->
+      <g fill="none" stroke-linecap="round">
+        <path d="M63 11.5 C53 22 50 42 53 60.6" stroke="#000" stroke-opacity=".5" stroke-width=".7" />
+        <path d="M63 11.5 C78 20 86 36 86 57.6" stroke="#000" stroke-opacity=".45" stroke-width=".7" />
+        <path d="M63 11.5 C46 15 33 28 29 50" stroke="#000" stroke-opacity=".3" stroke-width=".6" />
+        <path d="M63 11.5 C85 16 97 30 99 47" stroke="#000" stroke-opacity=".3" stroke-width=".6" />
+        <path d="M64 12 C54 22.5 51 42 54 60.6" stroke="#fff" stroke-opacity=".08" stroke-width=".45" />
+        <path d="M64 12 C79 20.5 87 36 87 57.4" stroke="#fff" stroke-opacity=".06" stroke-width=".45" />
+      </g>
+      <circle cx="40" cy="25" r=".9" fill="#000" opacity=".55" /><circle cx="92" cy="27" r=".9" fill="#000" opacity=".5" />
+      <!-- brim: its back edge is the crown's front edge -->
+      <path class="brim" d="M26 52 C44 62 76 63 93 55 C91.5 64 71 74.5 46 74.5 C26 74.5 12 69 11 62.6 C11 58 18 54 26 52 Z" />
+      <path fill="url(#cp-brim)" d="M26 52 C44 62 76 63 93 55 C91.5 64 71 74.5 46 74.5 C26 74.5 12 69 11 62.6 C11 58 18 54 26 52 Z" />
+      <g clip-path="url(#cp-brimclip)"><path d="M24 52.6 C44 63 76 64 95 55.6" fill="none" stroke="#000" stroke-opacity=".75" stroke-width="5" filter="url(#cp-blur)" /></g>
+      <g fill="none" stroke="#fff" stroke-opacity=".11" stroke-width=".4" stroke-dasharray="1.1 .9">
+        <path d="M90 58.6 C88 65 69 72.2 46 72.2 C28 72.2 15.4 67.6 13.8 63" />
+        <path d="M87.6 60.6 C85 65 68 70 46 70 C30 70 18.4 66.4 16.6 63" />
+      </g>
+      <path d="M26 52 C44 62 76 63 93 55" fill="none" stroke="#000" stroke-opacity=".6" stroke-width=".8" />
+      <path class="edge" d="M11.2 63.6 C12.6 70.4 26 75.8 46 75.8 C71 75.8 91.6 65.4 93.2 56" />
+      <ellipse cx="63" cy="11.7" rx="3.3" ry="1.4" fill="#000" opacity=".45" />
+      <ellipse class="btn" cx="63" cy="11" rx="3" ry="1.3" />
+    </svg>
+    <svg class="mk emb" viewBox="0 0 32 32"><use href="#mark" /></svg>
+  </div>
+</div>

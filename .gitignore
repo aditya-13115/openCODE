@@ -59,3 +59,6 @@ Thumbs.db
 /.agents/skills/real-sfx/styles/
 /.agents/skills/real-sfx/vendor/venv/
 /.agents/skills/real-sfx/vendor/models/
+
+# brand-identity-visual ships its demo logos in folders named "build", which the rule above would leave out
+!/.agents/skills/brand-identity-visual/templates/demo/**/build/
