@@ -645,3 +645,18 @@
 - **Errors:** ERR-026.
 - **Remaining risks:** the first use of `impeccable` downloads the author's new helper program (checksum checked). `claude-api` now prefers Anthropic's hosted agents, which cost extra. Image generation in the Figma skills uses Figma AI credits.
 - **Outcome:** COMPLETE.
+
+## [2026-12-26] Task: Add Emil Kowalski's three new skills
+
+- **User request / acceptance criteria:** add `fix-layout-shift`, `interrupt-ui` and `ui-research`, push them, and have them in OpenCode and Claude Code too.
+- **Starting state:** `main` at `615ec72`, level with GitHub, nothing uncommitted.
+- **Changes made:**
+  - `.agents/skills/` - the three skills with `npx skills add`, commit `82d613b`, the same version as the author's other skills here.
+  - `skills-lock.json` - three entries. The installer reorders the whole file, so the old order was restored.
+  - `README.md`, `generate-skills-doc.py`, `docs/SKILLS.md` - lists and counts.
+  - `~/.claude/skills` - three junctions, like the others.
+- **Checks run:** all three read in full, except the catalog of `fix-layout-shift`, which was scanned for commands and links: instructions only, no scripts. Files identical to the author's - PASS. Claude Code lists them - PASS. OpenCode (`opencode api GET /api/skill`) lists them - PASS. `pick-skills` tests 5 of 5, `git diff --check` - PASS.
+- **Not run:** the skills on a real app.
+- **Errors:** None encountered.
+- **Note:** `fix-layout-shift` starts Google Chrome in its example. Text kept as the author wrote it; the rule to use Microsoft Edge comes first.
+- **Outcome:** COMPLETE.

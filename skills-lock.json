@@ -615,6 +615,13 @@
       "computedHash": "0228c6280d442bb76e7c7cd6bfe294cee853f163376261825cb4c51c70081fe5",
       "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95"
     },
+    "fix-layout-shift": {
+      "source": "emilkowalski/skills",
+      "sourceType": "github",
+      "skillPath": "skills/fix-layout-shift/SKILL.md",
+      "computedHash": "57a1f1741c907424a0ffe759b4385dfa1b92521c1516e79cfda9412a62846564",
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95"
+    },
     "founder-board": {
       "source": "Jakeschincariol/founder-skill",
       "sourceType": "github",
@@ -924,6 +931,13 @@
       "skillPath": "skills/influencer-marketing/SKILL.md",
       "computedHash": "6af66c88c80c4ccc4683ecbdfea454b0063259f02d610303fef43f75ffdf918a",
       "commit": "52e78c716af775e50b80f72025413872aa0b09b5"
+    },
+    "interrupt-ui": {
+      "source": "emilkowalski/skills",
+      "sourceType": "github",
+      "skillPath": "skills/interrupt-ui/SKILL.md",
+      "computedHash": "8a61bd5d47d4270cd559a3d9d5aa2316300a300bca9c71adb36ebd111305b702",
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95"
     },
     "investigate-first": {
       "source": "JuliusBrussee/caveman",
@@ -1331,6 +1345,13 @@
       "sourceType": "github",
       "skillPath": "skills/trl-training/SKILL.md",
       "computedHash": "b58fa35f7631e6355fe0b53e0df638372aa0e8fce8dcd68f70e6bece2c89475b"
+    },
+    "ui-research": {
+      "source": "emilkowalski/skills",
+      "sourceType": "github",
+      "skillPath": "skills/ui-research/SKILL.md",
+      "computedHash": "8e48f4168e89545e4ae8e392e6d50cb8f8add1dbb1d4a4b77ca54d2510776cc9",
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95"
     },
     "ui-styling": {
       "source": "nextlevelbuilder/ui-ux-pro-max-skill",
