@@ -249,3 +249,14 @@ No errors recorded yet. The first task (2026-10-26, Claude Code config mirror) e
 - **Status:** RESOLVED
 
 **ERR-020, later the same day:** the user preferred fewer tokens over seeing every description, so the limit is back to its default (live settings, setup script and checklist). Instead, a `SessionStart` hook has Claude ask once whether to go through all skills; after a yes, `pick-skills` lets a Haiku subagent read them. Status: RESOLVED this way.
+
+## [2026-12-25] ERR-021: a `design-system` test fails when the repo and the temp folder are on different drives
+
+- **Context:** the updated `design-system` skill, `scripts/tests/test_generate_slide_tokens_link.py`.
+- **Expected:** all tests pass.
+- **Observed:** `test_link_resolves_from_a_custom_output_folder` fails: the page links to `file:///D:/…/design-tokens.css`, and the test reads that path as `D:CODIN PLAYGROUND/…`.
+- **Classification:** ENVIRONMENT
+- **Root cause:** there is no relative path between C: (temp folder) and D: (repo), so the script writes a full `file:///` link. The link is right; the test doesn't handle that form on Windows.
+- **Resolution:** none here, because the file belongs to the author. The skill itself isn't affected.
+- **Verification:** the same test passes in the author's copy on C:, where both folders share a drive.
+- **Status:** OPEN (in the author's test only)

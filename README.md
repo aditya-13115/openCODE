@@ -111,7 +111,7 @@ agent-browser close
 
 ### Additional skills: Marketing
 
-`.agents/skills/` holds all 53 skills from [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) (MIT, commit `1f83744`). They cover CRO, copywriting, SEO, analytics, paid ads, email, pricing, launches, sales and growth. They were installed with `npx skills add coreyhaines31/marketingskills --skill '*' --agent opencode -y` and are tracked in `skills-lock.json`. Claude Code reaches them through junctions in `~/.claude/skills`.
+`.agents/skills/` holds all 53 skills from [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) (MIT, commit `52e78c7`). They cover CRO, copywriting, SEO, analytics, paid ads, email, pricing, launches, sales and growth. They were installed with `npx skills add coreyhaines31/marketingskills --skill '*' --agent opencode -y` and are tracked in `skills-lock.json`. Claude Code reaches them through junctions in `~/.claude/skills`.
 
 - Several names are generic (`image`, `video`, `ads`, `schema`, `launch`, `pricing`, `events`, `social`), and the model can invoke all 53 when a request matches their descriptions.
 - `reverse-engineer-marketing/scripts/teardown.mjs` is a Node script the skill runs to research a competitor through public sources (Wayback Machine, SEC, job boards, ad libraries). It writes CSV only when given `--out`, and reads `GITHUB_TOKEN` or `SCRAPECREATORS_API_KEY` from the environment when set.
@@ -152,7 +152,7 @@ All are in `.agents/skills/` and reach Claude Code through junctions in `~/.clau
 
 | Source | Skills | Installed with | Needs |
 |---|---|---|---|
-| [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (MIT, `b73ee96`) | `ui-ux-pro-max`, `ui-styling`, `design`, `design-system`, `brand`, `slides`, `banner-design` | `npx skills add`, in `skills-lock.json` | Python 3 for the scripts. Logo and icon generation in `design` needs an image API key (Gemini and others). |
+| [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (MIT, `ec6f956`) | `ui-ux-pro-max`, `ui-styling`, `design`, `design-system`, `brand`, `slides`, `banner-design` | `npx skills add`, in `skills-lock.json` | Python 3 for the scripts. Logo and icon generation in `design` needs an image API key (Gemini and others). |
 | [pbakaus/impeccable](https://github.com/pbakaus/impeccable) (Apache-2.0, `2fc5e14`) | `impeccable` | `npx skills add`, in `skills-lock.json` | Nothing for the skill. The optional hook and `npx impeccable` CLI are not installed. |
 | [Nutlope/hallmark](https://github.com/Nutlope/hallmark) (MIT, `04977e1`) | `hallmark` | `npx skills add`, in `skills-lock.json` | Node 18+. Image generation needs `TOGETHER_API_KEY`; browser checks need `puppeteer-core` and Chrome. |
 | [google-labs-code/stitch-skills](https://github.com/google-labs-code/stitch-skills) (Apache-2.0, `75f4696`) | 16: eight `stitch-*` (renamed from `stitch::*`), plus `design-md`, `enhance-prompt`, `react-vite-dashboard`, `remotion`, `shadcn-ui`, `site-md`, `stitch-loop`, `taste-design` | Copied by hand, not in `skills-lock.json` | The `stitch` MCP server for 15 of them. It is configured in both tools; you only need to set `STITCH_API_KEY` (below). |
@@ -221,7 +221,11 @@ python scripts\listen.py tag-index
 
 Grow the library with `video-sound-design/library_plan.json` (or one `--query`): `openverse_fetch.py` downloads candidates into `_incoming`, then `vet_with_earshot.py` (run with `%APPDATA%\uv\tools\earshot\Scripts\python.exe`) gives each one an Earshot reading and files it or rejects it. The commands are in the skill.
 
-The snapshot recorded in this workspace included 38 selected Matt Pocock skills, 25 selected Hugging Face skills, and the Agent Browser skill under `.agents/skills/`. Counts can change as skills are added or removed; check `skills-lock.json` for the current selected-skill inventory.
+The snapshot recorded in this workspace included 41 selected Matt Pocock skills (commit `688f28b`), 25 selected Hugging Face skills (commit `a369959`), and the Agent Browser skill under `.agents/skills/`. Counts can change as skills are added or removed; check `skills-lock.json` for the current selected-skill inventory.
+
+Nine of these skills are no longer in their authors' repositories. They are kept here on purpose, so don't run a full reinstall that would drop them: `chief-of-staff` and `setup-pre-commit` (Matt Pocock), and `huggingface-best`, `huggingface-community-evals`, `huggingface-llm-trainer`, `huggingface-local-models`, `huggingface-lora-space-builder`, `huggingface-paper-publisher` and `huggingface-tool-builder` (Hugging Face).
+
+After updating `video` from the marketing pack, put its **Local rule** line about Remotion back: the installer replaces the whole file.
 
 ## How the components differ
 

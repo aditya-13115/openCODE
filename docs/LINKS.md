@@ -1,6 +1,6 @@
 # Links
 
-Every link behind this workspace: 55 saved by hand, 149 Git repositories used or mentioned in the skills, and 11 MCP servers they mention. Written by `generate-links-doc.py`; run it again after adding a skill or a link. What is installed, and how, is in [`TOOLS.md`](TOOLS.md).
+Every link behind this workspace: 55 saved by hand, 160 Git repositories used or mentioned in the skills, and 12 MCP servers they mention. Written by `generate-links-doc.py`; run it again after adding a skill or a link. What is installed, and how, is in [`TOOLS.md`](TOOLS.md).
 
 A link here only means that a skill mentions it. It has not been checked, and nothing here is a reason to install it.
 
@@ -89,12 +89,13 @@ A link here only means that a skill mentions it. It has not been checked, and no
 | [axismaps/colorbrewer](https://github.com/axismaps/colorbrewer) | `ui-ux-pro-max` |
 | [benhoepner/National-Park](https://github.com/benhoepner/National-Park) | `canvas-design`, `ui-styling` |
 | [benjitaylor/liveline](https://github.com/benjitaylor/liveline) | `pick-ui-library` |
+| [benjitaylor/skills](https://github.com/benjitaylor/skills) | `image` |
 | [birep/bb865b2799d3f86d55fde62d7911afbb](https://github.com/birep/bb865b2799d3f86d55fde62d7911afbb) | `ai-slop-guard` |
 | [blader/humanizer](https://github.com/blader/humanizer) | `humanizer` |
 | [Bomx/super-video-maker-skill](https://github.com/Bomx/super-video-maker-skill) | `ad-creative` |
 | [catdad/canvas-confetti](https://github.com/catdad/canvas-confetti) | `figma-implement-motion` |
 | [ConversionKit/conversion-tracking](https://github.com/ConversionKit/conversion-tracking) | `conversion-tracking` |
-| [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | `ad-creative`, `ads`, `ai-seo`, `analytics`, `attribution`, `churn-prevention` and 21 more |
+| [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | `ad-creative`, `ads`, `ai-seo`, `analytics`, `aso`, `attribution` and 24 more |
 | [cyrealtype/Lora-Cyrillic](https://github.com/cyrealtype/Lora-Cyrillic) | `canvas-design`, `ui-styling` |
 | [danielgatis/rembg](https://github.com/danielgatis/rembg) | `ui-libraries-start-here` |
 | [Dao-AILab/flash-attention](https://github.com/Dao-AILab/flash-attention) | `huggingface-spaces`, `huggingface-zerogpu` |
@@ -104,6 +105,12 @@ A link here only means that a skill mentions it. It has not been checked, and no
 | [eifetx/Pixelify-Sans](https://github.com/eifetx/Pixelify-Sans) | `canvas-design`, `ui-styling` |
 | [elayadesign/ai-design-skills](https://github.com/elayadesign/ai-design-skills) | `landing-page-design` |
 | [elayadesign/redesign-skill](https://github.com/elayadesign/redesign-skill) | `landing-page-design` |
+| [en/actions](https://github.com/en/actions) | `software-factory` |
+| [en/billing](https://github.com/en/billing) | `software-factory` |
+| [en/copilot](https://github.com/en/copilot) | `software-factory` |
+| [en/enterprise-server](https://github.com/en/enterprise-server) | `software-factory` |
+| [en/organizations](https://github.com/en/organizations) | `software-factory` |
+| [en/rest](https://github.com/en/rest) | `software-factory` |
 | [excalidraw/excalidraw](https://github.com/excalidraw/excalidraw) | `ui-libraries-start-here` |
 | [facebookresearch/demucs](https://github.com/facebookresearch/demucs) | `huggingface-spaces` |
 | [facebookresearch/map-anything](https://github.com/facebookresearch/map-anything) | `map-anything` |
@@ -126,6 +133,7 @@ A link here only means that a skill mentions it. It has not been checked, and no
 | [gooseworks-ai/gooseworks-ads-skills](https://github.com/gooseworks-ai/gooseworks-ads-skills) | `ad-creative` |
 | [gradio-app/trackio](https://github.com/gradio-app/trackio) | `huggingface-trackio` |
 | [graphdeco-inria/diff-gaussian-rasterization](https://github.com/graphdeco-inria/diff-gaussian-rasterization) | `huggingface-spaces` |
+| [hcengineering/huly-selfhost](https://github.com/hcengineering/huly-selfhost) | `software-factory` |
 | [huggingface/diffusers](https://github.com/huggingface/diffusers) | `huggingface-lora-space-builder` |
 | [huggingface/hf-mount](https://github.com/huggingface/hf-mount) | `hf-cli` |
 | [huggingface/skills](https://github.com/huggingface/skills) | `huggingface-spaces` |
@@ -166,6 +174,7 @@ A link here only means that a skill mentions it. It has not been checked, and no
 | [modelcontextprotocol/registry](https://github.com/modelcontextprotocol/registry) | `directory-submissions` |
 | [modelcontextprotocol/typescript-sdk](https://github.com/modelcontextprotocol/typescript-sdk) | `mcp-builder` |
 | [mrdoob/three.js](https://github.com/mrdoob/three.js) | `3dviz-pro-max` |
+| [MrLesk/Backlog.md](https://github.com/MrLesk/Backlog.md) | `software-factory` |
 | [needle-tools/three-animation-pointer](https://github.com/needle-tools/three-animation-pointer) | `3dviz-pro-max` |
 | [noirblancrouge/YoungSerif](https://github.com/noirblancrouge/YoungSerif) | `canvas-design`, `ui-styling` |
 | [Nutlope/hallmark](https://github.com/Nutlope/hallmark) | `hallmark` |
@@ -193,6 +202,7 @@ A link here only means that a skill mentions it. It has not been checked, and no
 | [rough-stuff/rough](https://github.com/rough-stuff/rough) | `ui-libraries-start-here` |
 | [shadcn-ui/ui](https://github.com/shadcn-ui/ui) | `shadcn-ui`, `ui-libraries-start-here` |
 | [shinyobjectz/raea](https://github.com/shinyobjectz/raea) | `saved-for-later` |
+| [steveyegge/beads](https://github.com/steveyegge/beads) | `software-factory` |
 | [storytold/craft-anything](https://github.com/storytold/craft-anything) | `craft-anything` |
 | [sverweij/dependency-cruiser](https://github.com/sverweij/dependency-cruiser) | `setup-ts-deep-modules` |
 | [tailwindlabs/tailwindcss](https://github.com/tailwindlabs/tailwindcss) | `ui-libraries-start-here` |
@@ -215,6 +225,7 @@ A link here only means that a skill mentions it. It has not been checked, and no
 | [wrong-nebula/sculta](https://github.com/wrong-nebula/sculta) | `sculta` |
 | [xai-org/x-algorithm](https://github.com/xai-org/x-algorithm) | `social` |
 | [xotypeco/big_shoulders](https://github.com/xotypeco/big_shoulders) | `canvas-design`, `ui-styling` |
+| [zstvns/design-skills](https://github.com/zstvns/design-skills) | `ad-creative`, `copywriting`, `image`, `sales-enablement`, `social` |
 
 ## MCP servers mentioned in the skills
 
@@ -226,6 +237,7 @@ The ones set up here are in [`TOOLS.md`](TOOLS.md#mcp-servers). The rest are exa
 | `https://mcp.asana.com/sse` | `claude-api` |
 | `https://mcp.atlassian.com/v2/mcp` | `claude-api` |
 | `https://mcp.box.com` | `claude-api` |
+| `https://mcp.heygen.com/mcp/v1` | `video` |
 | `https://mcp.intercom.com/mcp` | `claude-api` |
 | `https://mcp.linear.app/mcp` | `claude-api` |
 | `https://mcp.linear.app/sse` | `claude-api` |

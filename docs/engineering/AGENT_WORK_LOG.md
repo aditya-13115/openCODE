@@ -546,3 +546,25 @@
 - **Outcome:** COMPLETE. Not committed.
 
 - **Approval, 2026-12-25:** the user asked to commit and push all of the work above, and their own three waiting `lessons-learned` lessons too (as their own commit).
+
+## [2026-12-25] Task: Update four outside skill packs and add their new skills
+
+- **User request / acceptance criteria:** bring the marketing, Matt Pocock, Hugging Face and UI/UX Pro Max packs up to date and add their new skills.
+- **Starting state:** `main` at `7402e09`, level with GitHub, nothing uncommitted.
+- **Investigation:** every skill compared with its author's newest version. No hidden characters in the new lines; the changed scripts are fixes and additions. The only file of ours in these packs is `video/SKILL.md`.
+- **Changes made:**
+  - `.agents/skills/` — 73 skills updated: marketing 43 (`52e78c7`), Matt Pocock 19 (`688f28b`), Hugging Face 6 (`a369959`), UI/UX Pro Max 5 (`ec6f956`).
+  - `.agents/skills/ea`, `perfect-docs`, `software-factory` — new, from Matt Pocock's in-progress folder, linked in `~/.claude/skills`.
+  - `.agents/skills/video/SKILL.md` — the local rule about Remotion put back.
+  - `skills-lock.json` — original key order kept. `README.md`, `generate-skills-doc.py`, `docs/SKILLS.md`, `docs/LINKS.md` — versions, counts, and the nine skills kept after their authors moved or removed them.
+- **Not added:** five Hugging Face skills under `mcp-skills/` (`hf-jobs`, `hf-sandbox`, `hf-share-trace`, `hf-space-artifact`, `hf-space-static`). They are written for Hugging Face's own MCP server, and three are still drafts.
+- **Checks run:**
+  - Installed files against the copies that were read, 76 skills — PASS, identical (before the `video` line).
+  - Packs' own tests, with a temporary `pytest` outside the repo: `brand` 48, `design` 42, `ui-ux-pro-max` 270 here and 46 in the author's full repo (six files need its root) — PASS; `design-system` 101 passed, 1 failed (ERR-021).
+  - Links to missing files — 36 before, 37 now, nearly all to folders in the authors' repos.
+- **Errors:** ERR-021.
+- **Remaining risks / unverified behavior:** the updated texts were scanned and compared, not each tried in a real task. Skills that need paid keys or a Hugging Face login were not run.
+- **Outcome:** COMPLETE. Not committed.
+
+- **OpenCode and Claude Code, 2026-12-25:** OpenCode lists 352 skills, the three new ones included; Claude Code reaches them through junctions.
+- **Approval, 2026-12-26:** the user saw the summary of the changes and asked to commit them and push to `main`.
