@@ -33,6 +33,8 @@ Work top to bottom. The order matters: a problem higher in the list explains sym
 
 Check the change history against every movement. A metric that moved the day after a budget edit, a bid strategy switch, or a new ad launch probably moved because of it.
 
+Platform changes don't show in your change history. **Audit every new default the week it ships**, because the platform may have changed your ads without anyone on the team touching them. Current Meta examples (product browsing on existing ads, promo codes from your website, Product showcase on API-built ads, Threads placements) are in [the Meta change checks](meta-andromeda-playbook.md#december-2026-meta-change-checks); Google's are in [the December 2026 change checks](google-ads-audit-checklist.md#december-2026-change-checks).
+
 Recent days undercount conversions on any account with conversion lag. Read the last few days as incomplete, and never call a trend from them alone.
 
 **One period against one period is not a trend.** A week that looks bad against last week is often just last week having been unusually good. Before calling anything other than HOLD on a performance metric, check where this period sits against the trailing 6–8 periods: inside that range is normal variance; outside it, or three or more periods moving the same way, is a movement worth a FIX, TEST or INVESTIGATE. Spend, tracking, and broken-page problems are exceptions: those are facts, not trends, and don't need a baseline. So are explicit stop thresholds measured against a target, such as cost per qualified lead above 1.5× TCPL in the [Meta decision system](meta-decision-system.md): they fire against the target even when the metric sits inside its own 6–8 period range, because a persistently bad ad is normal for itself. The Meta decision system's creative-fatigue bands (frequency, cost, and CTR against their own windows) and its rolling-reach guardrail are exempt for the same reason: they already measure over weeks, not one period.
@@ -60,7 +62,7 @@ Every call ends with three short lists: **facts** (in the data), **hypotheses** 
 
 ## The Friday readout
 
-Close the week with a readout a stakeholder can read in a minute. Keep it under 200 words.
+Close the week with a readout a stakeholder can read in a minute.
 
 1. **Results vs target.** One line per account or program, marked green, amber, or red against the target CPA, ROAS, or pipeline goal.
 2. **What moved and why.** The top two or three movers, each with a likely cause and a confidence level (high, medium, low).

@@ -2,7 +2,7 @@
 name: directory-submissions
 description: "When the user wants to list a product in startup, SaaS, AI, MCP, and review directories, or asks which directories are worth it or whether listings are working: Product Hunt, G2, Capterra, AlternativeTo, MCP registries, awesome lists, and a submission tracker. For the broader launch, see launch. For other link building, see link-building."
 metadata:
-  version: 2.2.0
+  version: 2.2.3
 ---
 
 # Directory Submissions
@@ -40,8 +40,7 @@ Never submit to a directory until the landing page it will link to is live, inde
 - Logo assets in PNG + SVG + square 1024×1024 + favicon.
 - 5–8 real product screenshots at 1920×1080 (not marketing mockups).
 - A 60–90 second demo video — products with video on Product Hunt get **2.7× more upvotes**.
-- FAQ schema markup (AI engines heavily weight `FAQPage` JSON-LD for answer extraction).
-- Structured data: `Organization`, `Product`, `SoftwareApplication`.
+- Supported structured data matching visible content (`Organization`, `Product`, `SoftwareApplication`). Check the **schema** skill's Google feature-support guidance before adding extra types — Google stopped showing FAQ rich results on May 7, 2026, and states that ["Structured data isn't required for generative AI search"](https://developers.google.com/search/docs/appearance/ai-features).
 
 ### Rule 2: Destination pages before directories
 Directories are the *source* of link equity. You need *destinations* that can convert the resulting traffic. Minimum destinations before submitting to anything:
@@ -76,7 +75,7 @@ Ask the user these 9 questions. If any are "no", they're not ready — help them
 3. Are privacy policy + terms live?
 4. Logo assets in PNG + SVG + square + favicon?
 5. 5–8 real screenshots + 60–90s demo video?
-6. Landing pages GEO-ready (single H1, sequential hierarchy, FAQ schema, structured data)?
+6. Landing pages GEO-ready (single H1, sequential hierarchy, supported structured data)?
 7. At least 3 alternative pages and 3 use-case pages live and indexed?
 8. Template gallery or lead magnet asset (if applicable to category)?
 9. At least 20 beta/early users who could leave a review on G2?
@@ -150,6 +149,7 @@ The safety gate above still applies to every step. On top of it:
 - **Contact hygiene.** Directories get scraped and resold. Use the brand name, a role email on the product domain, and the contact page URL. Leave phone and street address blank unless the directory requires them, and never use a home address or a personal phone number.
 - **No spending.** Use free tiers only. If the only path is paid, log `skipped_paid_only` and move on unless the user has approved that specific paid listing.
 - **Close verification loops.** Many listings stay unpublished until an email link or code is confirmed. Tell the user which inbox to check, or check it if you have access, the same day.
+- **Read the status, not only the response code.** A submission API can answer with success while the listing is still pending review. Report it as pending, don't resubmit a pending proposal, and record a listing as published only after you have seen the public page. A `/llms.txt` file alone doesn't prove a submission API exists, and an endpoint is never inferred from a site's other APIs.
 - **Awesome-list PRs.** Before opening one, read the list's `CONTRIBUTING.md`, PR template, CI checks, and the last few merged PRs. Respect lists that don't accept AI-written PRs or commercial products. Edit the real source file (some lists generate the README from data files), match the ordering and punctuation, strip `?ref=` and UTM parameters, and submit one PR per list, with the user's approval.
 
 ### Filling Web Forms with Browser or Computer Use
@@ -261,7 +261,7 @@ Competitor alternative pages convert at **5–15%**, often hitting 15–30% for 
 - `/alternatives/[competitor-3]`
 - `/alternatives/[competitor-4]`
 
-Each page needs: honest feature comparison table, "when to choose X over us," "when to choose us over X," pricing comparison, 3–5 use-case examples, strong FAQ with schema.
+Each page needs: honest feature comparison table, "when to choose X over us," "when to choose us over X," pricing comparison, 3–5 use-case examples, strong visible FAQ section.
 
 **Critical:** Be honest. AI engines cross-reference competitor feature claims and de-rank pages that lie.
 
@@ -297,7 +297,7 @@ In 2026, 30–50% of "research a tool" queries happen inside ChatGPT, Claude, Pe
 
 1. **One H1 per page, sequential heading hierarchy.** 2.8× higher citation rate. 87% of cited pages use a single H1.
 2. **Dense, factual content with citable stats.** AI engines prefer specific numbers ("3× faster than X") over vague claims.
-3. **FAQ schema on every landing page.** AI engines heavily weight `FAQPage` JSON-LD for answer extraction.
+3. **Visible FAQ sections on key landing pages.** Answer buyer questions in plain text; do not treat `FAQPage` JSON-LD as an AI-ranking lever or a route to retired Google FAQ rich results (see the **schema** skill's Google feature-support guidance).
 4. **Comparison tables.** Extractable, structured — exactly what an AI answer needs.
 5. **Explicit "what it is" paragraph in the first 100 words.**
 6. **Get cited on Reddit and Hacker News.** Claude and Perplexity index these heavily. Genuine mentions on r/SaaS and HN count as training fuel.
@@ -435,4 +435,4 @@ Keep the plan actionable. Every item should be something the user can do today.
 - **content-strategy** — editorial content that attracts "best of" listicle inclusions
 - **free-tools** — lead magnets for destination pages
 - **community-marketing** — Reddit, Indie Hackers, Slack community mechanics
-- **schema** — FAQ + Product + Organization JSON-LD for GEO
+- **schema** — supported structured data (`Organization`, `Product`, `SoftwareApplication`) and Google feature-support guidance
