@@ -31,9 +31,16 @@ Added with `-Extras`:
 
 | Program | For | Notes |
 |---|---|---|
-| [Blender](https://www.blender.org/download/) | `blender-*`, `mcp-for-blender`, `3d-property-site` | `winget install --id BlenderFoundation.Blender -e`. The `blender-*` skills need 5.2 or newer; `3d-property-site` keeps its own 4.5 |
+| [Blender](https://www.blender.org/download/) | `blender-*`, `blender-anything`, `mcp-for-blender`, `3d-property-site` | `winget install --id BlenderFoundation.Blender -e`. The `blender-*` skills need 5.2 or newer; `3d-property-site` keeps its own 4.5 |
 | [Craft Anything](https://github.com/storytold/craft-anything) 0.7.0 | `craft-anything` | Checksum and signature are checked, then it is unpacked to `%LOCALAPPDATA%\Programs` |
 | Earshot's listening models | `earshot`, `real-sound`, `video-sound-design` | About 1.1 GB, `earshot doctor --fetch` |
+
+Installed by hand, not by the script:
+
+| Program | For | Install | Notes |
+|---|---|---|---|
+| [SleepyToken](https://github.com/erkamyaman/sleepytoken) 1.1.0 | Unfinished ideas, worked on at night | `npm install -g sleepytoken@1.1.0` | Read [the README section](../README.md#additional-tool-sleepytoken) first. Kept switched off until the owner asks |
+| [Explainer Video](https://github.com/doorlessai/explainer-video)'s engine, `e01d841` | `explainer-video` | [Four commands in the README](../README.md#additional-skills-explainer-videos-and-pixel-art) | About 520 MB in `~/.cache/doorlessai` |
 
 Run on demand, nothing to install: [Sculta](https://github.com/wrong-nebula/sculta) (`npx -y sculta-3d@0.5.1`), [gltf-transform](https://github.com/donmccurdy/glTF-Transform) (`npx @gltf-transform/cli`), the [skills CLI](https://github.com/vercel-labs/skills) (`npx skills`).
 
@@ -90,7 +97,7 @@ Every other source, with its skills and notes, is in [`SKILLS.md`](SKILLS.md).
 
 ## Kept for later
 
-Saved, not installed: [rea-video](https://github.com/JuneYaooo/rea-video), [Remotion](https://github.com/remotion-dev/remotion), [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft), [raea](https://github.com/shinyobjectz/raea) and [agentmemory](https://github.com/rohitg00/agentmemory). The [`saved-for-later`](../.agents/skills/saved-for-later/SKILL.md) skill tells agents when to suggest one, and to wait for a yes before using it.
+Saved, not installed: [rea-video](https://github.com/JuneYaooo/rea-video), [Remotion](https://github.com/remotion-dev/remotion), [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft), [raea](https://github.com/shinyobjectz/raea), [agentmemory](https://github.com/rohitg00/agentmemory) and [Hindsight](https://github.com/hindsightai/hindsight) (only when you ask for it by name). The [`saved-for-later`](../.agents/skills/saved-for-later/SKILL.md) skill tells agents when to suggest one, and to wait for a yes before using it.
 
 ## Keys
 

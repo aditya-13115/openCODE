@@ -1,6 +1,6 @@
 ---
 name: saved-for-later
-description: "Use when a task could use a tool the user has saved but not installed: breaking down or remaking an existing video (rea-video), making videos or motion graphics in code (Remotion, video-shotcraft, raea), or memory shared between coding agents (agentmemory). Also when the user asks which tools are saved, or says to save one for later."
+description: "Use when a task could use a tool the user has saved but not installed: breaking down or remaking an existing video (rea-video), making videos or motion graphics in code (Remotion, video-shotcraft, raea), or memory shared between coding agents (agentmemory). Also when the user asks for Hindsight. Also when the user asks which tools are saved, or says to save one for later."
 ---
 
 # Saved for later
@@ -26,8 +26,9 @@ Every command here is for after the yes.
 | [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft) | A product promo from the user's own pages and screenshots, cut to music | Apache-2.0, but built on Remotion, so the same company licence. It can also post to social media: never without a separate yes |
 | [raea](https://github.com/shinyobjectz/raea) ([site](https://raea.io)) | Video, motion graphics, 3D or a small game drawn on the graphics card, or an editor to change the result by hand | Free app, paid extras; FSL-1.1 licence (not for building a rival product). New and unstable on Windows. Its installer adds its own skills to `~/.claude/skills` |
 | [agentmemory](https://github.com/rohitg00/agentmemory) | The user keeps repeating the same background in Claude Code and OpenCode, or wants one memory for both | Apache-2.0. **It records coding sessions through hooks**, on this computer by default, so client data can end up in it. It overlaps with `lessons-learned` and Claude's own memory. Once installed, `agentmemory connect <agent> --dry-run` shows its changes first |
+| [Hindsight](https://github.com/hindsightai/hindsight) ([docs](https://hindsight.ai/oss)) | **Never suggest it: only when the user asks for it by name** (their decision, 26 December 2026) | MIT. Long-term memory for agents, or for an app you build. Runs on this computer (`pip` or Docker, Windows supported) with its own database, and needs a model: an API key, a Claude plan or a local model. Its coding-agent package reads Git history and past sessions **by itself**, so client data ends up in it, and the text goes to the model you choose. Point clients at `http://localhost:8888`, because some use the paid Hindsight Cloud by default. It overlaps with `lessons-learned` and Claude's own memory; pick one of Hindsight and agentmemory |
 
-Read on 25 December 2026. These projects change quickly: check the README again before suggesting a command.
+Read on 25 and 26 December 2026. These projects change quickly: check the README again before suggesting a command.
 
 ## Save another one
 

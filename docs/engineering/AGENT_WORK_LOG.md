@@ -710,3 +710,40 @@
 - **Errors:** ERR-029, ERR-030.
 - **Remaining risks:** few runs per task. `npx skills update` replaces the Instagram scripts, so the `Local fix` lines must be put back. The pack's hook and caption scores are the author's rules of thumb.
 - **Outcome:** COMPLETE.
+
+## [2026-12-26] Task: Blender Anything, Immersive Section, Explainer Video, Pixelcore and SleepyToken
+
+- **User request / acceptance criteria:** add these five projects.
+- **Starting state:** `main` at `76967fb`, level with GitHub, nothing uncommitted.
+- **Investigation:** all five downloaded to a scratch folder and checked before installing. Instructions and READMEs read in full; scripts searched for network calls, started programs and deletions, and the flagged lines read. No hidden characters. `skill_security_auditor.py`: PASS for Immersive Section, WARN for Blender Anything (it removes its own old output files), FAIL for Explainer Video and Pixelcore. The flagged lines read there start ffmpeg, Node and the browser, or match text; no harmful code seen. SleepyToken's Windows program has the same SHA-256 in npm and in the GitHub release.
+- **Changes made:**
+  - `.agents/skills/blender-anything` (`6b7f379`), `immersive-section` (`ff352f7`), `explainer-video` (`e01d841`), `pixelcore` (`8c77ab4`) and `skills-lock.json` - with `npx skills add`; same files as the checked copies. The lock file's old order was restored: 4 entries added, none changed. Each skill keeps its author's `LICENSE`.
+  - `pixelcore/scripts/harness.mjs` - two `Local fix` lines (ERR-031). `explainer-video/SKILL.md` and `blender-anything/SKILL.md` - a `Local note` each (ERR-032; Blender 4.5.10).
+  - `README.md`, `docs/TOOLS.md`, `generate-skills-doc.py`, `docs/SKILLS.md` (768 skills), `links.txt`, `docs/LINKS.md`.
+  - Outside the repository: 4 junctions in `~/.claude/skills`; Explainer Video's engine in `~/.cache/doorlessai/explainer-video`; `sleepytoken@1.1.0` with npm, and `~/.sleepytoken/config.toml`. The user then decided to keep SleepyToken unused for now, so every agent is switched off there until they ask.
+- **Checks run:**
+  - Blender Anything: its 32 tests - PASS. Sample courtyard solved, built and rendered in Blender 4.5.10; two views compared with the filmed frames by eye, shapes line up - PASS.
+  - Explainer Video: layout check in both shapes - PASS. A 20 s sample film with voice, 1920x1080, in Edge - PASS after ERR-032. Loudness -15.7 LUFS, not the promised -14.
+  - Pixelcore: self-check, 0 failed; first page photographed in Edge through the Claude Code link - PASS after ERR-031.
+  - SleepyToken: `status`, `config`, `run --help` - PASS. No night and no dry run started.
+  - `pick-skills` tests 5 of 5, `git diff --check`, no keys or private details in the new files - PASS. OpenCode lists 799 skills, the 4 new ones among them; Claude Code lists them - PASS.
+  - `slop_scan.py` - 118 BLOCK, 48 WARN. All BLOCK are the author's code in Pixelcore: 116 `any` types in comments and 2 empty catches around browser features. Kept, so that updates stay easy.
+- **Not run:** Blender Anything on a real phone video; Immersive Section on a page; Pixelcore beyond its plain first page; Explainer Video with its own topic; a SleepyToken night.
+- **Errors:** ERR-031, ERR-032.
+- **Remaining risks:** SleepyToken has no sandbox on Windows. A live Pixelcore page can start slowly for visitors on Windows. `npx skills update` removes the local notes and fixes. Pixelcore adds 17 MB to the repository.
+- **Outcome:** COMPLETE. The user approved the commit and push to `main`.
+
+## [2026-12-26] Task: Karpathy's four rules, and Hindsight saved for later
+
+- **User request / acceptance criteria:** add `multica-ai/andrej-karpathy-skills`; then "add all things, make sure everything is there". Keep `hindsightai/hindsight`, but don't use it until asked.
+- **Starting state:** `main` at `76967fb`; the five-project task above not committed yet.
+- **Investigation:** Karpathy project read in full at `2c60614`. MIT by its README, `plugin.json` and `SKILL.md`; no licence file. `karpathy-coder` already held the same rules, but `AGENTS.md`, which is always on, had nothing on simplicity. First only the missing points were added, reworded; the user then asked for everything. Hindsight: README and repository facts read, nothing run.
+- **Changes made:**
+  - `AGENTS.md` here and `~/.config/opencode/AGENTS.md` - new section 16 with all four rules word for word, in place of the shorter part.
+  - `.agents/skills/karpathy-guidelines` and `skills-lock.json` - the skill, with the project's examples, `CLAUDE.md`, READMEs and Cursor rule. Left out: only its plugin packaging files. Junction in `~/.claude/skills`.
+  - `.agents/skills/saved-for-later/SKILL.md`, `docs/TOOLS.md` - Hindsight, not installed, only when the user asks by name.
+  - `README.md`, `generate-skills-doc.py`, `docs/SKILLS.md`, `links.txt`, `docs/LINKS.md`.
+- **Checks run:** every line of the original `CLAUDE.md` found in `AGENTS.md`, with only the four headings renumbered; both `AGENTS.md` files identical; copied files same as the originals; `git diff --check` - PASS. OpenCode lists the new skill - PASS.
+- **Not run:** a before-and-after test of how agents behave with the rules.
+- **Errors:** None encountered.
+- **Outcome:** COMPLETE. The user approved the commit and push to `main`.

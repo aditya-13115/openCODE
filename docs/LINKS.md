@@ -1,6 +1,6 @@
 # Links
 
-Every link behind this workspace: 56 saved by hand, 235 Git repositories used or mentioned in the skills, and 16 MCP servers they mention. Written by `generate-links-doc.py`; run it again after adding a skill or a link. What is installed, and how, is in [`TOOLS.md`](TOOLS.md).
+Every link behind this workspace: 63 saved by hand, 239 Git repositories used or mentioned in the skills, and 17 MCP servers they mention. Written by `generate-links-doc.py`; run it again after adding a skill or a link. What is installed, and how, is in [`TOOLS.md`](TOOLS.md).
 
 A link here only means that a skill mentions it. It has not been checked, and nothing here is a reason to install it.
 
@@ -19,6 +19,13 @@ A link here only means that a skill mentions it. It has not been checked, and no
 - <https://github.com/Jakeschincariol/founder-skill>
 - <https://github.com/Jakeschincariol/instagram-agent-skill>
 - <https://github.com/lemomo-ai/lemo-opuscar>
+- <https://github.com/TiElixir/blender-anything>
+- <https://github.com/DanteboIz420/immersive-section-skill>
+- <https://github.com/doorlessai/explainer-video>
+- <https://github.com/xikhar/pixelcore>
+- <https://github.com/erkamyaman/sleepytoken>
+- <https://github.com/multica-ai/andrej-karpathy-skills>
+- <https://github.com/hindsightai/hindsight>
 - <https://github.com/elayadesign/ai-design-skills>
 - <https://github.com/figma/mcp-server-guide>
 - <https://github.com/emilkowalski/skills>
@@ -119,6 +126,7 @@ A link here only means that a skill mentions it. It has not been checked, and no
 | [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) | `zero-hallucination-coder` |
 | [dimillian/skills](https://github.com/dimillian/skills) | `ai-slop-guard` |
 | [dolanmiu/docx](https://github.com/dolanmiu/docx) | `grants`, `litreview`, `syllabus` |
+| [doorlessai/explainer-video](https://github.com/doorlessai/explainer-video) | `explainer-video` |
 | [duartp/gloock](https://github.com/duartp/gloock) | `canvas-design`, `ui-styling` |
 | [duncan-buildroom/freeskills](https://github.com/duncan-buildroom/freeskills) | `fable-goal` |
 | [EasternJournalist/utils3d](https://github.com/EasternJournalist/utils3d) | `huggingface-spaces` |
@@ -142,6 +150,7 @@ A link here only means that a skill mentions it. It has not been checked, and no
 | [firecrawl/firecrawl](https://github.com/firecrawl/firecrawl) | `universal-scraping-architect` |
 | [Fonthausen/CrimsonPro](https://github.com/Fonthausen/CrimsonPro) | `canvas-design`, `ui-styling` |
 | [FormidableLabs/spectacle](https://github.com/FormidableLabs/spectacle) | `md-slides` |
+| [forrestchang/andrej-karpathy-skills](https://github.com/forrestchang/andrej-karpathy-skills) | `karpathy-guidelines` |
 | [Forward-Future/loop-library](https://github.com/Forward-Future/loop-library) | `loop-library` |
 | [garrytan/gbrain-evals](https://github.com/garrytan/gbrain-evals) | `skillopt-sleep` |
 | [getsentry/XcodeBuildMCP](https://github.com/getsentry/XcodeBuildMCP) | `ai-slop-guard` |
@@ -170,6 +179,7 @@ A link here only means that a skill mentions it. It has not been checked, and no
 | [hcengineering/huly-selfhost](https://github.com/hcengineering/huly-selfhost) | `software-factory` |
 | [heydamir/unslop](https://github.com/heydamir/unslop) | `ai-slop-guard`, `ui-libraries-start-here` |
 | [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | `video-animatic`, `video-director` |
+| [hindsightai/hindsight](https://github.com/hindsightai/hindsight) | `saved-for-later` |
 | [huggingface/diffusers](https://github.com/huggingface/diffusers) | `huggingface-lora-space-builder` |
 | [huggingface/hf-mount](https://github.com/huggingface/hf-mount) | `hf-cli` |
 | [huggingface/pytorch-image-models](https://github.com/huggingface/pytorch-image-models) | `senior-computer-vision` |
@@ -223,6 +233,7 @@ A link here only means that a skill mentions it. It has not been checked, and no
 | [modelcontextprotocol/typescript-sdk](https://github.com/modelcontextprotocol/typescript-sdk) | `mcp-builder` |
 | [mrdoob/three.js](https://github.com/mrdoob/three.js) | `3dviz-pro-max` |
 | [MrLesk/Backlog.md](https://github.com/MrLesk/Backlog.md) | `software-factory` |
+| [multica-ai/multica](https://github.com/multica-ai/multica) | `karpathy-guidelines` |
 | [Myndex/apca-w3](https://github.com/Myndex/apca-w3) | `brand-identity-visual` |
 | [needle-tools/three-animation-pointer](https://github.com/needle-tools/three-animation-pointer) | `3dviz-pro-max` |
 | [newren/git-filter-repo](https://github.com/newren/git-filter-repo) | `commit-craft` |
@@ -320,6 +331,7 @@ The ones set up here are in [`TOOLS.md`](TOOLS.md#mcp-servers). The rest are exa
 | `https://mcp.linear.app/mcp` | `claude-api` |
 | `https://mcp.linear.app/sse` | `claude-api` |
 | `https://mcp.notion.com/mcp` | `claude-api` |
+| `https://mcp.openspeaker.ai/mcp` | `explainer-video` |
 | `https://mcp.sentry.dev/mcp` | `claude-api` |
 | `https://mcp.slack.com/mcp` | `claude-api` |
 | `https://staging-stitch.sandbox.googleapis.com/mcp` | `stitch-upload-to-stitch` |

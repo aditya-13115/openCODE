@@ -361,3 +361,25 @@ No errors recorded yet. The first task (2026-10-26, Claude Code config mirror) e
 - **Resolution:** joiners between two emoji, Arabic or Indic characters are kept, and `detect.py` no longer counts them (lines marked `Local fix`).
 - **Verification:** Hindi and emoji sample: 6 joiners before, 6 after. English sample with 3 hidden characters: 0 after.
 - **Status:** RESOLVED
+
+## [2026-12-26] ERR-031: Pixelcore finds no browser on Windows, then hangs on the first picture
+
+- **Context:** `pixelcore/scripts/selftest.mjs`, then `shot.mjs` on a new project.
+- **Expected:** the self-check passes and a picture is saved.
+- **Observed:** "Chrome/Chromium not found"; with Edge named by hand, "page busy for 30 s".
+- **Classification:** PRE-EXISTING (author's code; the slow start is in the author's changelog)
+- **Root cause:** `harness.mjs` lists only macOS and Linux browser paths. In Edge, Direct3D 11 needs 20-90 s to compile the light shaders on every start with an empty profile.
+- **Resolution:** Edge's paths added, and Vulkan used for the hardware mode on Windows (lines marked `Local fix`).
+- **Verification:** same page: Direct3D 70 s, OpenGL over 60 s, software 11.5 s, Vulkan 7.3 s, measured side by side; 2.7 s with the fix, alone. Self-check: 0 failed, 0 warnings.
+- **Status:** RESOLVED for the agent's previews. OPEN for a live page opened by a visitor on Windows.
+
+## [2026-12-26] ERR-032: Explainer Video uses the wrong browser and lacks Python packages on Windows
+
+- **Context:** `core/build-film.mjs` in the engine.
+- **Expected:** a film with a voice, made in Edge.
+- **Observed:** `findChromeExecutable()` returns nothing, so Playwright's own Chromium starts. The build stops with "No module named 'scipy'"; without `edge-tts` the voice falls back to silence.
+- **Classification:** PRE-EXISTING (author's code) and ENVIRONMENT
+- **Root cause:** the engine looks for Edge only in `Program Files`, not `Program Files (x86)`, and the skill doesn't list its Python packages.
+- **Resolution:** a `Local note` in `SKILL.md` sets `CHROME_PATH` and `EXPLAINER_PYTHON`; the engine has its own `.venv` with `edge-tts`, `pillow`, `numpy` and `scipy`.
+- **Verification:** a 20 s sample film, 1920x1080, 30 frames a second, with voice and sound, built in 107 s.
+- **Status:** RESOLVED

@@ -1527,6 +1527,41 @@
       "sourceType": "github",
       "skillPath": "skills/in-progress/writing-shape/SKILL.md",
       "computedHash": "7e06f4ca8a96c83b5b9a540c0279e998ba449e74586c77d44f9b8183c1bd8ef8"
+    },
+    "blender-anything": {
+      "commit": "6b7f37916a9d6ca59ec1fb385ed9f99f24a19459",
+      "computedHash": "46545af6ebdff462d19dca9c187cb65eab3bf3299bd86dc63b7756139996e9ab",
+      "skillPath": "skills/blender-anything/SKILL.md",
+      "source": "TiElixir/blender-anything",
+      "sourceType": "github"
+    },
+    "explainer-video": {
+      "commit": "e01d8419b920ccc7f8f8406b6bb21a48ff40942d",
+      "computedHash": "52f0c8cce8f7abda8c8818a40f0872f7b945f0eae972f6b6bfc14b9b5c9584ac",
+      "skillPath": "skills/explainer-video/SKILL.md",
+      "source": "doorlessai/explainer-video",
+      "sourceType": "github"
+    },
+    "immersive-section": {
+      "commit": "ff352f733b12d7769806bb68f2d31861d750ace7",
+      "computedHash": "1bda25c548056ad32b08b9966f6435156c11b17f6adb4d0891dd208b104f1679",
+      "skillPath": "skills/immersive-section/SKILL.md",
+      "source": "DanteboIz420/immersive-section-skill",
+      "sourceType": "github"
+    },
+    "pixelcore": {
+      "commit": "8c77ab403d5a7bcc9e23e34b65d0e24f82d043ac",
+      "computedHash": "10da3d2e5656860437f2c46b24cb173d731931e252611fe0fe89c7818af70f66",
+      "skillPath": "skills/pixelcore/SKILL.md",
+      "source": "xikhar/pixelcore",
+      "sourceType": "github"
+    },
+    "karpathy-guidelines": {
+      "commit": "2c606141936f1eeef17fa3043a72095b4765b9c2",
+      "computedHash": "e64131803b0a34b8c39afc11338a74f8305cf8f69f750620bdf6cb38f6865c52",
+      "skillPath": "skills/karpathy-guidelines/SKILL.md",
+      "source": "multica-ai/andrej-karpathy-skills",
+      "sourceType": "github"
     }
   }
 }

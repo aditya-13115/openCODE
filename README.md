@@ -152,6 +152,36 @@ agent-browser close
 - Needs Node 20+, ffmpeg 7+ and Python 3.11+ (or uv). Styles marked ✦ also need an image generator.
 - Upstream `tools/directory/SKILL.md` (same name) was not installed: it is the unbuilt template for the plugin-directory edition, which bundles the library instead of downloading it. Details and every `setup.sh` command: [`docs/SKILLS.md`](docs/SKILLS.md#lemomo-ailemo-opuscar-1).
 
+### Additional skills: Explainer videos and pixel art
+
+| You want | Skill | Project | Needs |
+|---|---|---|---|
+| An animated explainer with voice, captions and sound, in one of 133 ready styles, or a thumbnail | `explainer-video` | [explainer-video](https://github.com/doorlessai/explainer-video) (MIT, `e01d841`) | The engine below, Node, FFmpeg, Edge |
+| Pixel art: a still, a loop, a small game, a character or a game screen | `pixelcore` | [Pixelcore](https://github.com/xikhar/pixelcore) (MIT, `8c77ab4`) | Node 22+, Edge; FFmpeg for MP4 and GIF |
+
+- **Explainer Video's engine** (about 520 MB) is not stored here. Once per computer, in Git Bash:
+
+  ```bash
+  D="$HOME/.cache/doorlessai/explainer-video"
+  git clone https://github.com/doorlessai/explainer-video.git "$D" && git -C "$D" checkout e01d8419b920ccc7f8f8406b6bb21a48ff40942d
+  cd "$D" && npm ci --ignore-scripts
+  uv venv --python 3.12 .venv && uv pip install --python .venv/Scripts/python.exe edge-tts==7.4.3 pillow==13.0.0 numpy scipy
+  ```
+
+  Its `SKILL.md` has a `Local note` with the settings for Edge and Python. The free voice sends the narration to Microsoft's speech service. The styles are inspired by known channels: use the look, not their names, logos or characters.
+- **Pixelcore** has two lines marked `Local fix` in `scripts/harness.mjs`: it now finds Edge, and starts in about 3 seconds instead of 70 by using Vulkan. That only helps the agent's own previews: a live Pixelcore page can still take 20 to 90 seconds to start the first time a visitor opens it on Windows, so publish an MP4 or GIF. It plans 45 to 90 minutes of work unless you name a time.
+- After `npx skills update`, put the `Local note` and `Local fix` lines back.
+
+### Additional tool: SleepyToken
+
+[SleepyToken](https://github.com/erkamyaman/sleepytoken) (MIT) lets coding agents work through your unfinished ideas at night, with the usage left in your plan. It is a program, not a skill: `npm install -g sleepytoken@1.1.0`. **Installed but switched off: agents must not run it or turn it on until the owner asks.**
+
+- **Before the first night:** turn off paid extra usage in your Claude account, or it can cost money.
+- **There is no real fence on Windows.** Its sandbox option doesn't work on Windows. Claude Code may then run any command, with only `git push`, `gh`, `npm publish` and `cargo publish` blocked, and those blocks can be bypassed. Everything else is only an instruction in the prompt.
+- **To turn it on,** set `enabled = true` for `claude` in `~/.sleepytoken/config.toml`. Leave OpenCode off, because it would run with nothing blocked, and Copilot too.
+- It takes ideas from your agent sessions of the last 21 days, your notes, TODO comments and GitHub issues, client work included. Fixes go to a new local branch and are never pushed by the tool itself.
+- Look first, then start small: `sleepytoken ideas`, `sleepytoken run --dry-run`, `sleepytoken run --max-tasks 1 --for 2h`. The report is in `~/sleepytoken/<date>/REPORT.md`.
+
 ### Additional skills: Design
 
 `.agents/skills/` holds `figma-designer` and `landing-page-design` from [elayadesign/ai-design-skills](https://github.com/elayadesign/ai-design-skills) (MIT, commit `456d9e0`), installed with `npx skills add elayadesign/ai-design-skills --skill '*' --agent opencode -y` and tracked in `skills-lock.json`. Claude Code reaches them through junctions in `~/.claude/skills`. `landing-page-design` matches almost any UI work; `figma-designer` needs the Figma MCP. See [`docs/SKILLS.md`](docs/SKILLS.md).
@@ -204,16 +234,19 @@ Skills in `.agents/skills/`. Nine were written here, each for one outside projec
 | Anything in Blender: modelling, materials, light, rigging, animation, cloth, hair, weather, geometry nodes, render, video, export | `blender-core` and 27 more `blender-*` | [blender-skills](https://github.com/EL4CTEO/blender-skills) (`04fbfe6`), with `npx skills add`, in `skills-lock.json` | Blender 5.2 or newer | MIT |
 | To work with the agent in an open Blender window | `mcp-for-blender` | [MCP for Blender](https://github.com/ahujasid/mcp-for-blender), [Blender](https://www.blender.org/download/) | Blender, uv; added per project | GPL-3.0 |
 | A free texture, sky or model | `poly-haven` | [Poly Haven](https://polyhaven.com/) | Python 3 | CC0 |
+| A room, shop or street rebuilt in Blender at real size from a phone video | `blender-anything` | [Blender Anything](https://github.com/TiElixir/blender-anything) (`6b7f379`), with `npx skills` | Blender, FFmpeg, uv, and one known size in the video | MIT |
+| One 3D website section that moves as you scroll, from a picture and an idea | `immersive-section` | [Immersive Section](https://github.com/DanteboIz420/immersive-section-skill) (`ff352f7`), with `npx skills` | A browser; pages load three.js from the internet | **Its own licence:** free for client work, but the skill itself may not be sold or put in a paid product |
 | One photo turned into a 3D object | `hunyuan3d` | [Hunyuan3D-2](https://github.com/Tencent-Hunyuan/Hunyuan3D-2) | Online demo, or a GPU with 16 GB for texture | Not for the EU, UK or South Korea, results included |
 | Photos of a real place turned into a rough 3D scan | `map-anything` | [MapAnything](https://github.com/facebookresearch/map-anything) | Online demo, or a GPU | The default model and the demo are non-commercial; use the Apache model for client work |
 | Your own version of a site, with a score against the original | `craft-anything` | [Craft Anything](https://github.com/storytold/craft-anything) | Its desktop app 0.7.0, unpacked in `%LOCALAPPDATA%\Programs` | MIT or Apache-2.0; only sites you own or may study |
 | A page in the style of a known brand | `awesome-design-md` | [awesome-design-md](https://github.com/VoltAgent/awesome-design-md) | Python 3 | MIT; no logos, names or licensed fonts |
 | To check your own chatbot against jailbreaks | `llm-jailbreak-testing` | [jailbreaks catalogue](https://github.com/togg53192-cmd/jailbreaks) (reference only) | Python 3 and a test copy of the bot | No licence, so nothing from it is stored here |
 
-- The `blender-*` skills are the one outside pack here: all 28 from EL4CTEO/blender-skills. Read and scanned before adding, but **not yet run on this computer**.
+- The `blender-*` skills are an outside pack: all 28 from EL4CTEO/blender-skills. Read and scanned before adding, but **not yet run on this computer**.
 - The Blender developers also have an [official connector for Claude](https://projects.blender.org/lab/blender_mcp) ([announcement](https://www.anthropic.com/news/claude-for-creative-work)). `mcp-for-blender` says when to use which.
-- **Saved, not installed:** [rea-video](https://github.com/JuneYaooo/rea-video), [Remotion](https://github.com/remotion-dev/remotion), [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft), [raea](https://github.com/shinyobjectz/raea), [agentmemory](https://github.com/rohitg00/agentmemory). The `saved-for-later` skill lets agents suggest one when it fits. They use it only after you say yes. The `remotion` and `video` skills carry a one-line local rule saying the same; put it back if you reinstall them.
-- For a whole apartment or villa website, use `3d-property-site`. For 3D explainers and data scenes, use `3dviz-pro-max`.
+- **Saved, not installed:** [rea-video](https://github.com/JuneYaooo/rea-video), [Remotion](https://github.com/remotion-dev/remotion), [video-shotcraft](https://github.com/Vincentwei1021/video-shotcraft), [raea](https://github.com/shinyobjectz/raea), [agentmemory](https://github.com/rohitg00/agentmemory) and [Hindsight](https://github.com/hindsightai/hindsight) (only when you ask for it by name). The `saved-for-later` skill lets agents suggest one when it fits. They use it only after you say yes. The `remotion` and `video` skills carry a one-line local rule saying the same; put it back if you reinstall them.
+- `blender-anything` is for a place you filmed; `map-anything` gives a rougher scan from photos. Film slowly, walk instead of turning on the spot, and include the floor. Mirrors, glass and trees work badly. Its sample courtyard was rebuilt here with Blender 4.5.10; a real phone video has not been tried yet.
+- For a whole apartment or villa website, use `3d-property-site`; `immersive-section` makes one section of a page. For 3D explainers and data scenes, use `3dviz-pro-max`.
 - **Don't clone the jailbreaks catalogue into a workspace.** Its root `AGENTS.md` is itself a jailbreak prompt, OpenCode loads such a file by itself, and one of its files once carried a hidden malicious instruction ([issue 69](https://github.com/togg53192-cmd/jailbreaks/issues/69)).
 - On another computer, `start-from-zero.ps1 -Extras` adds Blender and Craft Anything.
 
@@ -785,11 +818,13 @@ Adjust the `git add` command if your repository's tracked file layout differs. D
 - The source-clone folders (`addyosmani-agent-skills`, `anthropic-skills`, `mlflow-skills`, and `openagents-repo`) should remain ignored by the outer Git repository. They are fetched locally by the setup script.
 - Review the license terms in each upstream repository before redistributing copied skill content. Some repositories or individual skill folders may have additional restrictions.
 - `Clipwing/skills` (`real-sfx`) has no licence file upstream; it is kept here as a personal copy. Earshot is MIT. Sounds in the library are CC0 or CC BY only; CC BY sounds must be credited where a film is published (`CREDITS.md` in the library has the lines).
+- `immersive-section` is **not open source**. Its licence allows sharing it only free of charge, with its `LICENSE` file and a link to [the original](https://github.com/DanteboIz420/immersive-section-skill). Never put it in a paid product, course or template pack.
 - OpenAgents optional plugins/tools and skill scripts may execute code. Inspect source code and install dependencies deliberately. Do not put secrets directly in Markdown, JSONC, or Git history.
 - Keep fixes made inside ignored source clones in a fork you control or in a reviewed patch under a tracked directory; otherwise those changes will not be included in commits to this workspace.
 
 ## Upstream projects
 
+- [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills) (`2c60614`; MIT by its README, no licence file) — its four rules are word for word in `AGENTS.md`, section 16, so they apply in every project. The `karpathy-guidelines` skill holds the project's own files: examples, a `CLAUDE.md` to drop into another project, and the Cursor rule. `karpathy-coder` has tools that check code against the same rules
 - [obra/superpowers](https://github.com/obra/superpowers)
 - [mattpocock/skills](https://github.com/mattpocock/skills)
 - [huggingface/skills](https://github.com/huggingface/skills)
@@ -799,5 +834,6 @@ Adjust the `git add` command if your repository's tracked file layout differs. D
 - [remcocats/opencode-agents](https://github.com/remcocats/opencode-agents)
 - [vercel-labs/agent-browser](https://github.com/vercel-labs/agent-browser) — additional skill/tool, separate from the seven core projects above
 - [EL4CTEO/blender-skills](https://github.com/EL4CTEO/blender-skills) (MIT)
+- [TiElixir/blender-anything](https://github.com/TiElixir/blender-anything), [doorlessai/explainer-video](https://github.com/doorlessai/explainer-video), [xikhar/pixelcore](https://github.com/xikhar/pixelcore) and [erkamyaman/sleepytoken](https://github.com/erkamyaman/sleepytoken) (MIT); [DanteboIz420/immersive-section-skill](https://github.com/DanteboIz420/immersive-section-skill) (its own licence)
 - 3D and design tools, each with a skill written here: [wrong-nebula/sculta](https://github.com/wrong-nebula/sculta), [storytold/craft-anything](https://github.com/storytold/craft-anything), [VoltAgent/awesome-design-md](https://github.com/VoltAgent/awesome-design-md), [facebookresearch/map-anything](https://github.com/facebookresearch/map-anything), [ahujasid/mcp-for-blender](https://github.com/ahujasid/mcp-for-blender), [Tencent-Hunyuan/Hunyuan3D-2](https://github.com/Tencent-Hunyuan/Hunyuan3D-2), [Poly Haven](https://polyhaven.com/) and [Claude 3D Builds](https://claude.com/resources/articles/claude-3d-builds)
 - [Clipwing/skills](https://github.com/Clipwing/skills), [Leonxlnx/earshot](https://github.com/Leonxlnx/earshot) and [WordPress/openverse](https://github.com/WordPress/openverse) — sound design for videos (`real-sfx`, Earshot, the Openverse audio API)
