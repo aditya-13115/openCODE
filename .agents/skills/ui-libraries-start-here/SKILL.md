@@ -59,6 +59,7 @@ Use these for marketing pages and hero sections, not for app UI people use all d
 | Sketchy diagrams or wireframes inside an app | [Excalidraw](https://excalidraw.com) ([repo](https://github.com/excalidraw/excalidraw)) | `@excalidraw/excalidraw` | MIT | React component. For a one-off diagram, use excalidraw.com and export instead. |
 | Infinite canvas or whiteboard as a product feature | [tldraw](https://tldraw.dev) ([repo](https://github.com/tldraw/tldraw)) | `tldraw` | Own licence | Free in development. Production use needs a licence key from tldraw.dev. |
 | Hand-drawn look for shapes, charts or SVG | [Rough.js](https://roughjs.com) ([repo](https://github.com/rough-stuff/rough)) | `roughjs` | MIT | Small, works on canvas and SVG. |
+| Small line illustration that answers the pointer (hero, empty state) | [Hairline](https://hairline.lucasmarkes.com) ([repo](https://github.com/lucasmarkes/hairline)) | `@lucasmarkes/hairline` | MIT | 33 isometric line figures, no dependencies, React 18+ optional (`/react`), ESM only. Set `--hairline-plate` to the page background. With `prefers-reduced-motion` nothing plays by itself, but figures still answer the pointer. |
 | Fluid, smoke or ink background | [WebGL Fluid Simulation](https://github.com/PavelDoGreat/WebGL-Fluid-Simulation) | No npm package; copy `script.js` (shaders are inline) and drop its `dat.gui` panel | MIT | GPU heavy. Turn it off for `prefers-reduced-motion` and on low-power devices. |
 | Cut a subject out of an image (remove background) | [rembg](https://github.com/danielgatis/rembg) | `pip install "rembg[cpu,cli]"`, then `rembg i input.png output.png` | MIT | Python, runs locally. Downloads its model on first run. Use `[gpu]` instead of `[cpu]` with an NVIDIA GPU. |
 | 3D scenes, explainers, interactive models | Skill `3dviz-pro-max` | Three.js or Blender, chosen by the skill | MIT | Its Python helpers need Python 3. |
@@ -83,5 +84,6 @@ Several installed skills claim general UI work. Pick one per task so their rules
 
 ## Not installed
 
+- **Unslop** ([heydamir/unslop](https://github.com/heydamir/unslop)): cleans up AI-looking screens, the same job as `impeccable` and `ai-slop-guard`. In a test on one dashboard it did no better and made up month names and amounts. Its two useful parts (when to repair instead of redo, and rules for Arabic, Hebrew, Chinese, Japanese and Korean) are in `ai-slop-guard`.
 - **Figma Context MCP** ([GLips/Figma-Context-MCP](https://github.com/GLips/Figma-Context-MCP)): does the same job as the official Figma MCP and needs a Figma access token. Use the official one.
 - **Astryx** ([meta/astryx](https://github.com/meta/astryx)): Meta's open design system (React 19 and StyleX, MIT, in beta). Its skill expects the `astryx` CLI (`npm i -g @astryxdesign/cli`), so it isn't installed. Use it only in a project that adopts Astryx (`npx @astryxdesign/cli init`).

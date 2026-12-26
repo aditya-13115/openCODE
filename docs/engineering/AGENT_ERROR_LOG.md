@@ -339,3 +339,25 @@ No errors recorded yet. The first task (2026-10-26, Claude Code config mirror) e
 - **Resolution:** run it in PowerShell, and ask again when the list is empty.
 - **Verification:** second call, 782 skills, `production-ready` among them.
 - **Status:** MITIGATED
+
+## [2026-12-26] ERR-029: Instagram scripts stop on "₹" on Windows
+
+- **Context:** `ig-reel/hookscore.py` and `ig-caption/caption.py`, output captured by the agent.
+- **Expected:** a score and a caption check.
+- **Observed:** `'charmap' codec can't encode character '\u20b9'`, exit 1.
+- **Classification:** ENVIRONMENT
+- **Root cause:** Python on Windows writes captured output in the old Windows character set, which has no rupee sign (the same cause as ERR-027).
+- **Resolution:** the six scripts of the pack now set their input and output to UTF-8 (lines marked `Local fix`).
+- **Verification:** all six run with "₹" and "·" in the text, without extra options.
+- **Status:** RESOLVED
+
+## [2026-12-26] ERR-030: `ig-human` breaks family emoji and changes Hindi text
+
+- **Context:** `ig-human/humanize.py` deletes "invisible characters" as an AI fingerprint.
+- **Expected:** hidden watermark characters removed, the visible text unchanged.
+- **Observed:** the family emoji came apart into three people, the heart on fire into a heart and a fire, and the joiners in three Hindi words were lost.
+- **Classification:** PRE-EXISTING (author's code)
+- **Root cause:** the zero-width joiner and non-joiner are deleted everywhere, though emoji and Arabic and Indic scripts use them as part of the text.
+- **Resolution:** joiners between two emoji, Arabic or Indic characters are kept, and `detect.py` no longer counts them (lines marked `Local fix`).
+- **Verification:** Hindi and emoji sample: 6 joiners before, 6 after. English sample with 3 hidden characters: 0 after.
+- **Status:** RESOLVED

@@ -1,6 +1,6 @@
 # Links
 
-Every link behind this workspace: 55 saved by hand, 233 Git repositories used or mentioned in the skills, and 16 MCP servers they mention. Written by `generate-links-doc.py`; run it again after adding a skill or a link. What is installed, and how, is in [`TOOLS.md`](TOOLS.md).
+Every link behind this workspace: 56 saved by hand, 235 Git repositories used or mentioned in the skills, and 16 MCP servers they mention. Written by `generate-links-doc.py`; run it again after adding a skill or a link. What is installed, and how, is in [`TOOLS.md`](TOOLS.md).
 
 A link here only means that a skill mentions it. It has not been checked, and nothing here is a reason to install it.
 
@@ -17,6 +17,7 @@ A link here only means that a skill mentions it. It has not been checked, and no
 - <https://github.com/JuliusBrussee/caveman>
 - <https://github.com/coreyhaines31/marketingskills>
 - <https://github.com/Jakeschincariol/founder-skill>
+- <https://github.com/Jakeschincariol/instagram-agent-skill>
 - <https://github.com/lemomo-ai/lemo-opuscar>
 - <https://github.com/elayadesign/ai-design-skills>
 - <https://github.com/figma/mcp-server-guide>
@@ -167,6 +168,7 @@ A link here only means that a skill mentions it. It has not been checked, and no
 | [gradio-app/trackio](https://github.com/gradio-app/trackio) | `huggingface-trackio` |
 | [graphdeco-inria/diff-gaussian-rasterization](https://github.com/graphdeco-inria/diff-gaussian-rasterization) | `huggingface-spaces` |
 | [hcengineering/huly-selfhost](https://github.com/hcengineering/huly-selfhost) | `software-factory` |
+| [heydamir/unslop](https://github.com/heydamir/unslop) | `ai-slop-guard`, `ui-libraries-start-here` |
 | [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | `video-animatic`, `video-director` |
 | [huggingface/diffusers](https://github.com/huggingface/diffusers) | `huggingface-lora-space-builder` |
 | [huggingface/hf-mount](https://github.com/huggingface/hf-mount) | `hf-cli` |
@@ -204,6 +206,7 @@ A link here only means that a skill mentions it. It has not been checked, and no
 | [Lightricks/LTX-2](https://github.com/Lightricks/LTX-2) | `huggingface-lora-space-builder` |
 | [Lightricks/LTX-Video](https://github.com/Lightricks/LTX-Video) | `huggingface-lora-space-builder` |
 | [lihanglogan/code-to-prd](https://github.com/lihanglogan/code-to-prd) | `code-to-prd` |
+| [lucasmarkes/hairline](https://github.com/lucasmarkes/hairline) | `ui-libraries-start-here` |
 | [lucide-icons/lucide](https://github.com/lucide-icons/lucide) | `ui-libraries-start-here` |
 | [lukeed/clsx](https://github.com/lukeed/clsx) | `pick-ui-library` |
 | [magicuidesign/magicui](https://github.com/magicuidesign/magicui) | `ui-libraries-start-here` |

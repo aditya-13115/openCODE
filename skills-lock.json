@@ -883,6 +883,97 @@
       "computedHash": "519077f033cf511b24df63607b0d3cb334154fb41cf6a1f9936a7fed9d6387d8",
       "commit": "772ddef05eaca885ea74a24eb3ff56c96a200a3b"
     },
+    "ig-audit": {
+      "source": "Jakeschincariol/instagram-agent-skill",
+      "sourceType": "github",
+      "skillPath": "skills/ig-audit/SKILL.md",
+      "computedHash": "73a2ed8c0a6563bf98995c19f179669580813189f8fc44c51b964cf86bf8f9fb",
+      "commit": "d03c56bb598be770c60b201f94237e5d1a4268a6"
+    },
+    "ig-caption": {
+      "source": "Jakeschincariol/instagram-agent-skill",
+      "sourceType": "github",
+      "skillPath": "skills/ig-caption/SKILL.md",
+      "computedHash": "d1b6eb532690657cfb7a47228d486b6e8deda047ae03c017278860eeffc9fbbd",
+      "commit": "d03c56bb598be770c60b201f94237e5d1a4268a6"
+    },
+    "ig-carousel": {
+      "source": "Jakeschincariol/instagram-agent-skill",
+      "sourceType": "github",
+      "skillPath": "skills/ig-carousel/SKILL.md",
+      "computedHash": "38cb1a4a9a92b649c8c031217c0a82cc766aa888ae7e84e6b42fb651cd54d382",
+      "commit": "d03c56bb598be770c60b201f94237e5d1a4268a6"
+    },
+    "ig-comment": {
+      "source": "Jakeschincariol/instagram-agent-skill",
+      "sourceType": "github",
+      "skillPath": "skills/ig-comment/SKILL.md",
+      "computedHash": "8fa4c7dbea13fb86a41134b419b90c979247760039cab4148c4e8713f04bfc9b",
+      "commit": "d03c56bb598be770c60b201f94237e5d1a4268a6"
+    },
+    "ig-dm": {
+      "source": "Jakeschincariol/instagram-agent-skill",
+      "sourceType": "github",
+      "skillPath": "skills/ig-dm/SKILL.md",
+      "computedHash": "5eb376096bee31e1fb94eee39cc80558e47a00b826b5c0fbf377f80f393056fc",
+      "commit": "d03c56bb598be770c60b201f94237e5d1a4268a6"
+    },
+    "ig-human": {
+      "source": "Jakeschincariol/instagram-agent-skill",
+      "sourceType": "github",
+      "skillPath": "skills/ig-human/SKILL.md",
+      "computedHash": "c3970397e0a189ac1726cd4cd29163802b40dc99d304c438a945fd5a0d5f6ec8",
+      "commit": "d03c56bb598be770c60b201f94237e5d1a4268a6"
+    },
+    "ig-plan": {
+      "source": "Jakeschincariol/instagram-agent-skill",
+      "sourceType": "github",
+      "skillPath": "skills/ig-plan/SKILL.md",
+      "computedHash": "7f3d0472480e553a908c4d624d899c66bb4188852c6f793f3e9fbb1a7743e76d",
+      "commit": "d03c56bb598be770c60b201f94237e5d1a4268a6"
+    },
+    "ig-profile": {
+      "source": "Jakeschincariol/instagram-agent-skill",
+      "sourceType": "github",
+      "skillPath": "skills/ig-profile/SKILL.md",
+      "computedHash": "6182f07343269b3d81c9b5fc2ee86341af6f86abc954ffd29668e47954886c0b",
+      "commit": "d03c56bb598be770c60b201f94237e5d1a4268a6"
+    },
+    "ig-reel": {
+      "source": "Jakeschincariol/instagram-agent-skill",
+      "sourceType": "github",
+      "skillPath": "skills/ig-reel/SKILL.md",
+      "computedHash": "9e32045b0e8bf6c4d663aec6c12116639c746de3b7951bb94ebc5dd4318c3b10",
+      "commit": "d03c56bb598be770c60b201f94237e5d1a4268a6"
+    },
+    "ig-reply": {
+      "source": "Jakeschincariol/instagram-agent-skill",
+      "sourceType": "github",
+      "skillPath": "skills/ig-reply/SKILL.md",
+      "computedHash": "1dfff3c0a0a2a4e1054cf65335cb00ee9d7db29a834d3be83829c1650c8d8590",
+      "commit": "d03c56bb598be770c60b201f94237e5d1a4268a6"
+    },
+    "ig-repurpose": {
+      "source": "Jakeschincariol/instagram-agent-skill",
+      "sourceType": "github",
+      "skillPath": "skills/ig-repurpose/SKILL.md",
+      "computedHash": "ab22298daecc842de07ce9334fd98ed11ced41692e0923f18b70b9c168d55ec8",
+      "commit": "d03c56bb598be770c60b201f94237e5d1a4268a6"
+    },
+    "ig-story": {
+      "source": "Jakeschincariol/instagram-agent-skill",
+      "sourceType": "github",
+      "skillPath": "skills/ig-story/SKILL.md",
+      "computedHash": "c3fce47b3bb585a896275ef9db096bf44658e1c7b93041823d313f5bd9d32524",
+      "commit": "d03c56bb598be770c60b201f94237e5d1a4268a6"
+    },
+    "ig-viral": {
+      "source": "Jakeschincariol/instagram-agent-skill",
+      "sourceType": "github",
+      "skillPath": "skills/ig-viral/SKILL.md",
+      "computedHash": "7ba57f5ddaaff8d8d58008e233f2f0d354eea848bb68d6d2fbe2ee0bf1f2f332",
+      "commit": "d03c56bb598be770c60b201f94237e5d1a4268a6"
+    },
     "image": {
       "source": "coreyhaines31/marketingskills",
       "sourceType": "github",

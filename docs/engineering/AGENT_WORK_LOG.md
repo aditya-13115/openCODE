@@ -682,3 +682,31 @@
 - **Not run:** the skill through a whole build or a real launch; OpenCode with its own models.
 - **Errors:** ERR-027, ERR-028.
 - **Outcome:** COMPLETE.
+
+## [2026-12-26] Task: Instagram skills, Hairline, and the useful parts of Unslop in `ai-slop-guard`
+
+- **User request / acceptance criteria:** add Hairline to the UI libraries guide; put anything unique from Unslop into `ai-slop-guard`; also add `Jakeschincariol/instagram-agent-skill`. Commit and push to `main`.
+- **Starting state:** `main` at `55756d9`, level with GitHub, nothing uncommitted.
+- **Investigation:**
+  - Unslop (`7b01aa9`, CC BY 4.0) read in full and compared with the guard's UI cards. Four gaps were tested with the guard as it was, one run each, small model:
+    - a designed page with five small tells: brand colour, font and layout were replaced - FAIL.
+    - Arabic page: `+12%` and `-1` drawn with the sign on the wrong side - FAIL. Japanese page: fake italic, Latin font first - FAIL.
+    - picture prompt for a landing page: concrete and without the usual glowing robots - PASS, so Unslop's picture rules were not added.
+  - On one very bad dashboard, `ai-slop-guard`, Unslop and `impeccable` all removed the tells; Unslop made up month names and amounts. So Unslop itself is not installed.
+  - Instagram pack (`d03c56b`, MIT): all 13 skills and 6 scripts read. No network, no login, nothing posted, no hidden characters. `skill_security_auditor.py` - PASS for all 13. Two faults found by running the scripts: ERR-029, ERR-030.
+- **Changes made:**
+  - `.agents/skills/ai-slop-guard/references/ui-visual.md`, `SKILL.md` - decide repair, redo or nothing before touching an existing screen; mixed number formats as a tell.
+  - `.agents/skills/ai-slop-guard/references/non-latin-scripts.md` - new card for Arabic, Persian, Urdu, Hebrew, Chinese, Japanese and Korean. Reworded, with credit to the author.
+  - `.agents/skills/ui-libraries-start-here/SKILL.md` - Hairline row; Unslop under "Not installed" with the reason.
+  - `.agents/skills/ig-*` (13) and `skills-lock.json` - with `npx skills add`. The installer reorders the lock file, so the old order was restored: 13 entries added, none changed. Two local fixes in the scripts, marked `Local fix`.
+  - `README.md`, `generate-skills-doc.py`, `docs/SKILLS.md` (764 skills), `links.txt`, `docs/LINKS.md` - lists and counts.
+  - `~/.claude/skills` - 13 junctions, like the others.
+- **Checks run:**
+  - The same tasks with the new text, small model: designed page, 3 runs, colours, font and layout kept each time - PASS. The first two missed `640.00` next to `410`; after the number rule, the third fixed it - PASS. Arabic, 2 runs, signs right - PASS; the first left the page too wide for a phone, so the repair rule now names that check, and the second fits - PASS. Japanese - PASS. Very bad dashboard, larger model: still redesigned - PASS.
+  - The six Instagram scripts with "₹", Hindi and family emoji, run as the skills say - PASS.
+  - `pick-skills` tests 5 of 5, `git diff --check`, card links - PASS. `slop_scan.py` - 0 BLOCK, 1 WARN (`noqa` on a late import, the author's code, read and kept).
+  - OpenCode lists 795 skills, the 13 new ones among them - PASS. Claude Code lists them - PASS.
+- **Not run:** the Instagram skills on a real account; Hairline in a project; the new card on Hebrew, Chinese or Korean; a native reader's check of the Arabic and Japanese; OpenCode's own models.
+- **Errors:** ERR-029, ERR-030.
+- **Remaining risks:** few runs per task. `npx skills update` replaces the Instagram scripts, so the `Local fix` lines must be put back. The pack's hook and caption scores are the author's rules of thumb.
+- **Outcome:** COMPLETE.

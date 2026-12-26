@@ -125,6 +125,25 @@ agent-browser close
 
 - `founder-cfo`, `founder-consumer`, `founder-pricing` and `founder-plan` ship Python scripts (standard library only, local file I/O). `founder-plan/compile.py` imports `../founder-cfo/unit_economics.py`, so keep the skills side by side.
 
+### Additional skills: Instagram
+
+`.agents/skills/` holds all 13 `ig-*` skills from [Jakeschincariol/instagram-agent-skill](https://github.com/Jakeschincariol/instagram-agent-skill) (MIT, commit `d03c56b`), installed with `npx skills add Jakeschincariol/instagram-agent-skill --skill '*' --agent opencode -y` and tracked in `skills-lock.json`. Claude Code reaches them through junctions in `~/.claude/skills`. They only write text: none of them logs in, posts, comments or sends messages.
+
+| You want | Use |
+|---|---|
+| A Reel: three scored hooks, the script, the on-screen text and its timing | `/ig-reel` |
+| The Reels that are working in your niche, ranked against each account's own normal | `/ig-viral` |
+| A caption, with the part the feed shows before "more" | `/ig-caption` |
+| A carousel, or today's Stories | `/ig-carousel`, `/ig-story` |
+| Your profile scored out of 100, or a review of past posts | `/ig-profile`, `/ig-audit` |
+| The week's plan, or one long video turned into a week of posts | `/ig-plan`, `/ig-repurpose` |
+| Comments, replies and direct messages to send yourself | `/ig-comment`, `/ig-reply`, `/ig-dm` |
+| A draft that sounds less like AI, with a score | `/ig-human` |
+
+- **Start with your voice:** give the agent three of your own Reels or captions and say "write my voice.md from these". It is saved in `~/.claude/instagram/`, outside this repository, and the other skills read it.
+- **Local fixes in six scripts:** they now read and print UTF-8, because on Windows a "₹" in a hook or caption stopped them. `ig-human` also keeps the hidden joiners that Hindi, Persian and family emoji need. After `npx skills update`, put the lines marked `Local fix` back.
+- The skills call `python3`; use `python` where that name doesn't exist. The scores are the author's own rules of thumb, not Instagram's.
+
 ### Additional skill: Lemo-Opuscar
 
 `.agents/skills/lemo-opuscar/` holds the `lemo-opuscar` skill from [lemomo-ai/lemo-opuscar](https://github.com/lemomo-ai/lemo-opuscar) (commit `3a7132b`; code MIT, Markdown CC BY-NC 4.0, see the upstream `LICENSE`). It directs short films rendered in code in one of 99 styles. It was installed with `npx skills add lemomo-ai/lemo-opuscar --skill lemo-opuscar --agent opencode -y` and is tracked in `skills-lock.json`. Claude Code reaches it through a junction in `~/.claude/skills`.
@@ -585,7 +604,7 @@ In a new `claude` session, run `/skills`, `/agents`, and `/memory`, and type `/`
   - the rules;
   - a recipe for "fix the problem, not the warning";
   - a report format (PASS / FAIL / NOT RUN);
-  - a reference card per area under `references/`;
+  - a reference card per area under `references/`, including one for Arabic, Hebrew, Chinese, Japanese and Korean screens;
   - 20 checks to run before saying "done";
   - the [research report](.agents/skills/ai-slop-guard/references/research-report.md) behind it.
 - **The guard.** `scripts/slop_scan.py --hook` runs before every shell command an agent runs, through a Claude Code hook and an OpenCode plugin, and stops destructive ones.

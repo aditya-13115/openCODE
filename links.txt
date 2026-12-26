@@ -11,6 +11,7 @@ https://github.com/blader/humanizer
 https://github.com/JuliusBrussee/caveman
 https://github.com/coreyhaines31/marketingskills
 https://github.com/Jakeschincariol/founder-skill
+https://github.com/Jakeschincariol/instagram-agent-skill
 https://github.com/lemomo-ai/lemo-opuscar
 https://github.com/elayadesign/ai-design-skills
 https://github.com/figma/mcp-server-guide

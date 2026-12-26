@@ -6,6 +6,20 @@ Load when building or restyling any page, screen, component or landing page.
 
 Convention is not slop. Dashboards, forms and settings screens should look familiar. The bans below apply to marketing and brand surfaces, unless the brief asks for them.
 
+## An existing screen: decide how much to change first
+
+List every tell with where it lives. Then imagine the screen without them and look at what is left:
+
+| What is left | Do |
+|---|---|
+| Its own palette, type and layout, with consistent spacing | **Repair.** Fix the listed tells and every failed check (contrast, sideways scroll at 390 px), and nothing else. Every other colour, font, size, radius, section and position keeps its exact value, however many tells you listed. Bigger ideas go in the report as suggestions |
+| Only defaults: the tells *are* the palette, background and type | **Redo** the surface with the steps below. Keep the product's name, features, content and section order |
+| Nothing to fix | Say so. Suggest at most three small changes with exact values, and apply none until the owner agrees |
+
+**Repair check:** compare the colours, fonts, sizes, radii and sections before and after. Each changed value names the tell or the failed check that required it. Put back any that can't.
+
+**Redo check:** put another product's name on the finished screen. If it still fits, it is the next template. Take the neutral tint, the accent and one small repeated detail from this product's own world.
+
 ## Before writing UI
 
 1. **Existing codebase:** read the token source (`tailwind.config.*`, CSS variables, `theme.*`) and `components/ui` (or equivalent) first. Use only existing tokens and components. Add no new colour, font, radius or spacing values outside the config.
@@ -13,7 +27,7 @@ Convention is not slop. Dashboards, forms and settings screens should look famil
 3. Decide on the one memorable element. Spend boldness there and nowhere else.
 4. Content is either real or visibly marked as a placeholder (`[PLACEHOLDER: customer quote]`). Don't mix the two, and don't make anything up.
 
-## Scan the diff for (3+ on one surface = redo)
+## Scan the diff for (3+ on a surface you are designing = redo)
 
 | Tell | Detect | Do instead |
 |---|---|---|
@@ -26,6 +40,7 @@ Convention is not slop. Dashboards, forms and settings screens should look famil
 | Fabricated proof | "Trusted by 10,000+", "99.9%", star ratings, greyscale logo bars, testimonials with no source, "John Doe", "Acme" | Real data with a source, or a marked placeholder |
 | Placeholder hosts and dead images | `pravatar.cc` `randomuser.me` `ui-avatars.com` `source.unsplash.com` (deprecated: renders broken) `placehold.co` `via.placeholder.com` | Local assets, or a neutral box clearly marked as a placeholder |
 | Buzzword or leaked copy | "Unlock" "Elevate" "Seamless" "Supercharge" "Revolutionize" "Empower" "Next-gen" "Unleash"; implementation details leaking into marketing ("100% client-side WASM") | Say what it does and for whom, in words the founder would say out loud. Swap test: if a competitor's logo fits the headline, rewrite it |
+| Mixed number formats | `640.00` next to `410`, `₹4,82,100` next to `₹61,450.00`; digits that don't line up in a column | One format per kind of number on the whole screen, with `tabular-nums` in columns |
 | Drift in an existing design system | Raw `#hex`/`rgb()` in feature code, arbitrary values `p-[13px]`, `style={{`, new `font-family`, Tailwind v3 syntax in a v4 project, duplicate Button/Card | Tokens and existing components only; token lint |
 
 ## Verify (rendered, not imagined)
@@ -38,4 +53,5 @@ Evidence (full citations in `research-report.md`):
 - Krebs's Playwright scan of 1,590 Show HN sites found 22% with 4+ tells [M].
 - Per-tell rates [V, secondhand]: gradient hero 28%, shadcn look 23.5%, centred Inter hero 23.5%, purple 10.7%.
 - Anthropic's frontend-design skill names the avoid-unless-briefed clusters, including its own `#D97757` [O].
+- The repair, redo and nothing-to-fix split is adapted from [Unslop](https://github.com/heydamir/unslop) by Damir Sokolovsky, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), reworded. Before it was added, a test agent sent to clean five small tells off a designed page replaced its brand colour, font and layout; the next three runs, with it, kept them (local test, 26 Dec 2026).
 - Prototypical layouts are rated most beautiful (Tuch 2012), which is why convention is acceptable for tools [M].

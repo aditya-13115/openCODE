@@ -19,6 +19,7 @@ AI-written code fails where a demo can't show the defect: error paths, authoriza
 | Touching | Read |
 |---|---|
 | New or restyled UI, landing pages, components | `references/ui-visual.md` |
+| Arabic, Persian, Urdu, Hebrew, Chinese, Japanese or Korean text, or a screen translated into one of them | `references/non-latin-scripts.md` |
 | Forms, modals, buttons, async actions, states, responsive layouts | `references/ux-a11y-states.md` |
 | React/Next/Vue/Svelte, TypeScript, CSS/Tailwind | `references/frontend.md` |
 | Handlers, jobs, webhooks, retries, third-party APIs | `references/backend-api.md` |
@@ -56,7 +57,7 @@ Silencing moves include `eslint-disable`, `@ts-ignore`, `as any`, `#checkov:skip
 - **Authorization is server-side, owner-scoped and deny-by-default.** Probe as a second user and as an anonymous client.
 - **Secrets never go** in client bundles, code, logs, commits or defaults.
 - **Accessibility:** use native elements first, and give icon-only buttons an `aria-label` naming the action and the object. Check every text and icon colour pair with `scripts/contrast.py`, not by eye or mental arithmetic, because both are often wrong. For example, `gray-400` on white is 2.5:1, which fails both text (4.5:1) and icons (3:1).
-- **UI:** three or more template tells on one surface (see `ui-visual.md`) means the design was never decided, so redo that surface. Content is either real or marked as a placeholder, never invented.
+- **UI:** on a screen that already exists, first decide between repair and redo in `ui-visual.md`: a designed screen with slop on it gets only the slop removed. On a surface you are designing, three or more template tells means the design was never decided, so redo it. Content is either real or marked as a placeholder, never invented.
 - **Tests are a contract.** Never delete, skip or weaken one to get green. For a bug, show the test failing on the old code before you fix it.
 - **Make the smallest diff that solves the request.** After two failed attempts at the same symptom, stop, reproduce it and state a hypothesis.
 
