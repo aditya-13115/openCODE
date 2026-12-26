@@ -317,3 +317,25 @@ No errors recorded yet. The first task (2026-10-26, Claude Code config mirror) e
 - **Resolution:** the file saved with CRLF. It is the only `.cmd`, `.bat` or `.ps1` among the copied files.
 - **Verification:** `file` shows CRLF, and Git's hash of the file equals the author's. The launcher was not run.
 - **Status:** RESOLVED
+
+## [2026-12-26] ERR-027: `skill_validator.py` stops with a character error on Windows
+
+- **Context:** checking the new `production-ready` skill with `skill-tester/scripts/skill_validator.py`, its output sent to a file.
+- **Expected:** a validation report.
+- **Observed:** `'charmap' codec can't encode character '\u2713'`, exit 1, no report.
+- **Classification:** ENVIRONMENT
+- **Root cause:** Python on Windows writes to a file in the old Windows character set, which has no tick mark. `-I` also ignores `PYTHONUTF8`.
+- **Resolution:** run it with `python -I -X utf8`. The author's script was not changed.
+- **Verification:** the report prints with that option.
+- **Status:** MITIGATED
+
+## [2026-12-26] ERR-028: `opencode api GET /api/skill` fails in Git Bash, and its first answer is empty
+
+- **Context:** checking that OpenCode lists the new skill.
+- **Expected:** the full skill list.
+- **Observed:** in Git Bash, "Expected an operation name or an HTTP method and path". In PowerShell, the first call returned `"data":[]`, the next one the whole list.
+- **Classification:** ENVIRONMENT
+- **Root cause:** Git Bash probably turned `/api/skill` into a Windows path (not confirmed). The empty first answer probably came while OpenCode was still loading its skills (not confirmed).
+- **Resolution:** run it in PowerShell, and ask again when the list is empty.
+- **Verification:** second call, 782 skills, `production-ready` among them.
+- **Status:** MITIGATED

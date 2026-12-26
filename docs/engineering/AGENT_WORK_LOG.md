@@ -660,3 +660,25 @@
 - **Errors:** None encountered.
 - **Note:** `fix-layout-shift` starts Google Chrome in its example. Text kept as the author wrote it; the rule to use Microsoft Edge comes first.
 - **Outcome:** COMPLETE.
+
+## [2026-12-26] Task: New skill `production-ready`
+
+- **User request / acceptance criteria:** turn a list of 32 "make my app production ready" prompts into a proper global skill: sorted into now, before launch, and only when a number calls for it; each item with when it applies, how to prove it and when to skip it; handing off to `ship-gate` and `ai-slop-guard`. Test it, link it into Claude Code, commit and push to `main`.
+- **Starting state:** `main` at `c24d5b7`, level with GitHub, nothing uncommitted.
+- **Investigation:**
+  - About 26 of the 32 items are already mentioned in seven existing skills (keyword search). Missing: Brotli, page transitions, horizontal scaling, stateless servers, load balancing, circuit breakers.
+  - `ship_gate_scanner.py` on a sample FastAPI app with planted faults found the SQL injection and the weak password hash. It has no check for forged or repeated payment webhooks, access to another customer's record, missing timeouts, or cookies without flags, and it skipped the plain JavaScript page. Without `--no-interactive` it counts every unanswered question as a failure.
+  - Ten plans written by agents without the skill (6 strong model, 4 small; sample invoice app, photo site, new gym app): the app's planted holes were found and scaling was left out. Missing: a proof for each item, numbers for the "later" items, `ship-gate`, and a record for the next session. The skill is built round those four, not round advice agents already follow.
+- **Changes made:**
+  - `.agents/skills/production-ready/SKILL.md` - facts, scan plus five checks the scanner lacks, one table (item, stage, why, proof, state), order of work.
+  - `.agents/skills/production-ready/references/items.md` - 42 items with when they apply, the proof and the skip reason. The numbers (p95 500 ms, CPU 70%, 200 rows) are starting points chosen here, not standards.
+  - `README.md`, `generate-skills-doc.py`, `docs/SKILLS.md` - lists and counts (751 skills).
+  - `~/.claude/skills/production-ready` - junction, like the others.
+- **Checks run:**
+  - With the skill, 6 runs - every open row had a proof; found by itself from "mere app ko production ready bana do"; asked for a quick "yes, it's ready", the line to read out named all three unproved items (without the skill, one).
+  - One of the 6 put the backup 12th on an app with live data. Order rule added; also: judge scanner findings by the app's facts, release new password hashes in two steps, and only needed rows when no list was given. 3 more runs, small model - PASS, backup first each time.
+  - `skill_security_auditor.py` - PASS. `slop_scan.py` - 0 findings. `pick-skills` tests 5 of 5. `git diff --check` - PASS. OpenCode lists 782 skills, the new one among them.
+  - `skill_validator.py` - 33 of 100: it wants a README, a `scripts` folder and 100 lines. Not followed; the skill needs none of them.
+- **Not run:** the skill through a whole build or a real launch; OpenCode with its own models.
+- **Errors:** ERR-027, ERR-028.
+- **Outcome:** COMPLETE.
